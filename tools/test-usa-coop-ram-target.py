@@ -677,9 +677,9 @@ print("USA co-op executable bank placement guards: OK")
 # Contact classification is intentionally detection-only: floor contact is
 # accepted for downward motion at P1's >=$14 landing threshold; ceiling
 # contact requires upward motion and a >=$15 solid collision.
-classify_start = prg1.index("CoopP2ClassifyVerticalContacts_PRG1:")
-classify_end = prg1.index("CoopP2GetCollisionTypeAtPosition:", classify_start)
-classify = prg1[classify_start:classify_end]
+classify_start = prg4.index("CoopP2ClassifyVerticalContacts_PRG4:")
+classify_end = prg4.index("InitCoopPRGRAM_PRG4:", classify_start)
+classify = prg4[classify_start:classify_end]
 assert "sta CoopP2FloorContact" in classify and "sta CoopP2CeilingContact" in classify
 assert classify.index("lda CoopP2YVel") < classify.index("bmi CoopP2ClassifyVerticalContacts_Ceiling")
 assert "cmp #$14" in classify and "cmp #$15" in classify
