@@ -2133,6 +2133,38 @@ MainGameCHRBankTable:
 	.db $40,$42,$44,$46
 .endif
 
+.ifdef VER_COOP
+; Isolated P2 horizontal helper in PRG1's executable tail.
+; PRG7 maps $32/$33 only for this call and restores the active level bank.
+CoopP2UpdateX_PRG1:
+	lda CoopModeFlag
+	beq CoopP2UpdateX_PRG1_Exit
+	lda CoopP2Mode
+	beq CoopP2UpdateX_PRG1_Exit
+	lda CoopP2JoypadCur
+	and #JOY_LEFT
+	beq CoopP2UpdateX_PRG1_CheckRight
+	sec
+	lda CoopP2X
+	sbc #$01
+	sta CoopP2X
+	bcs CoopP2UpdateX_PRG1_Exit
+	dec CoopP2XHi
+	rts
+CoopP2UpdateX_PRG1_CheckRight:
+	lda CoopP2JoypadCur
+	and #JOY_RIGHT
+	beq CoopP2UpdateX_PRG1_Exit
+	clc
+	lda CoopP2X
+	adc #$01
+	sta CoopP2X
+	bcc CoopP2UpdateX_PRG1_Exit
+	inc CoopP2XHi
+CoopP2UpdateX_PRG1_Exit:
+	rts
+.endif
+
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$47 bytes of free space available
