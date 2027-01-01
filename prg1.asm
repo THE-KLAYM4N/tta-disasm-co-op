@@ -2238,23 +2238,20 @@ CoopP2ProbeVerticalGeometry_PRG1:
 	;Capture type, tile ID and out-of-bounds status for both centerline probes.
 	;The query is side-effect-free: no special-tile pickup or destruction.
 	lda #$00
-	sta CoopP2CollBottomOOB
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottom
 	sty CoopP2CollBottomTile
 	bcc CoopP2ProbeVerticalGeometry_Top
-	lda #$01
-	sta CoopP2CollBottomOOB
+	ora #$80
+	sta CoopP2CollBottom
 CoopP2ProbeVerticalGeometry_Top:
-	lda #$00
-	sta CoopP2CollTopOOB
 	lda #$01
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollTop
 	sty CoopP2CollTopTile
 	bcc CoopP2ProbeVerticalGeometry_Done
-	lda #$01
-	sta CoopP2CollTopOOB
+	ora #$80
+	sta CoopP2CollTop
 CoopP2ProbeVerticalGeometry_Done:
 	rts
 
