@@ -65,3 +65,33 @@ At minimum, do not treat these as safe player-context bytes without call-site re
 - CI must continue assembling USA, EUR and JPN after shared-source changes.
 
 No P2 state allocation or gameplay behavior is implemented by this audit.
+
+
+## Expanded USA player-state symbol inventory
+
+A second source pass over `vars.asm` confirms that the player state is scattered across zero page and multiple WRAM regions. The following is an address inventory, not an approved snapshot list. Prefix matching alone is not sufficient to classify ownership.
+
+### Candidate player-local fields
+
+| Region | Symbols / addresses |
+|---|---|
+| Zero page | `PlayerXLo $60`, `PlayerX $61`, `PlayerXHi $62`, `PlayerXVelLo $63`, `PlayerXVel $64`, `PlayerMode $66`, `PlayerHurtFlag $67`, `PlayerYLo $68`, `PlayerY $69`, `PlayerYHi $6A`, `PlayerYVelLo $6B`, `PlayerYVel $6C`, `PlayerWallJumpTimer $6E`, `PlayerWallJumpProps $6F`, `PlayerInAirFlag $70`, `PlayerXSpeed $71`, `PlayerMaxXSpeed $73`, `PlayerXDirection $74`, `PlayerWallClimbTimer $75`, `PlayerWallJumpFlag $76`, `PlayerWallLandTimer $77`. |
+| $05xx | `PlayerDeathTimer $05A3`, splash coordinates `$05AB-$05AC`, `PlayerPlatformFlag $05AD`, death wait `$05B9`, eyes state `$05BC-$05BF`, wall direction `$05CD`, wall/idle animation state `$05F9-$05FF`. |
+| $061x-$062x | Run/slide/animation/fly/invincibility state `$0619-$0629`; `PlayerSlideFlag $062A`, `PlayerPoundFlag $062B`, `PlayerPlatformIndex $062C`, `PlayerTurnFlag $062E`. |
+| $063x-$066x | `PlayerScreenYHi $0636`, `PlayerJumpLandTimer $066B`, spin state `$066D-$066E`, `PlayerInAirTimer $066F`. |
+| $06xx | Swap/attack/stomp state `$06A8-$06AB`, Plucky swim state `$06AC-$06AF`, dive/wall eject/collision state `$06B0-$06B6`, water animation `$06C0-$06C2`, water/quicksand/swim state `$06C8-$06CD`, sprite/death/splash state `$06CE-$06D2`. |
+
+### Explicitly not safe to snapshot as ordinary player-local state
+
+- `CurCharacter $2B` and `OtherCharacter $2C` are global character-selection state; they require a deliberate per-player identity binding and must be restored around character-dependent code only if every call site is accounted for.
+- `CameraShakeTimer $05CE`, `CameraShakeY $05CF`, `BubbleSpawnTimer $07D5`, `BubbleAnimTimer $07D6`, `BubblePRNGValue $07D7`, and `PlayerPowerActiveFlag $07DB` participate in once-per-frame or shared effects. Their names do not make them per-player.
+- `SoundWaterFlag $03F8` is global audio state, not a second player's water-state storage.
+- `CurHP $07E4` is the current global HP byte. A second HP value needs an independently proven location and explicit HUD/damage/death ownership.
+- `PlayerPlatformFlag $05AD` and `PlayerPlatformIndex $062C` are currently consumed by shared enemy/platform update logic. They cannot simply be duplicated in a context snapshot without changing the platform carry path.
+- `PlayerScreenYHi $0636` is a projection/output value and should be recomputed into a dedicated P2 render record, not treated as authoritative world position.
+
+### Context-switch requirements
+
+If the existing P1 engine is reused through save/restore, the implementation must capture every mutable player-local field that can be read after the switch, including transient collision/animation/water state. It must also bind the input pair and character identity explicitly. Shared-world fields, camera, audio, PRNG, enemy arrays, attack/effect slots and one-per-frame timers must remain outside the snapshot unless redesigned.
+
+This inventory does not prove that the candidate RAM range `$05E3-$05EF` is safe, does not allocate it, and does not justify a second `ControlPlayer` call. The full runtime write-watch gate remains mandatory.
