@@ -21,13 +21,13 @@ reset_start = prg7.index("Reset:")
 reset_end = prg7.index(";Clear RAM", reset_start)
 reset = prg7[reset_start:reset_end]
 assert ".ifdef VER_COOP" in reset, "PRG-RAM setup must be co-op-build-only"
-assert "lda #$3B\n\tjsr LoadPRGBank" in reset, "reset must map the PRG5 helper bank"
-assert "jsr InitCoopPRGRAM_PRG5" in reset and "jsr RestorePRGBank" in reset, (
-    "reset must call and restore the PRG5 RAM initialization helper"
+assert "lda #$39\n\tjsr LoadPRGBank" in reset, "reset must map the PRG4 helper bank"
+assert "jsr InitCoopPRGRAM_PRG4" in reset and "jsr RestorePRGBank" in reset, (
+    "reset must call and restore the PRG4 RAM initialization helper"
 )
-ram_init_start = prg5.index("InitCoopPRGRAM_PRG5:")
-ram_init_end = prg5.index("rts", ram_init_start)
-ram_init = prg5[ram_init_start:ram_init_end]
+ram_init_start = prg4.index("InitCoopPRGRAM_PRG4:")
+ram_init_end = prg4.index("rts", ram_init_start)
+ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
