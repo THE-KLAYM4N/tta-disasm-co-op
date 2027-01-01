@@ -4,6 +4,7 @@
 local hooks = {}
 local frame = 0
 local pc = 0
+local coop_mode = 0
 local csv = ""
 local exit_callback
 
@@ -17,7 +18,7 @@ memory = {
     end,
     readbyte = function(address)
         assert(address == 0x0026)
-        return 1
+        return coop_mode
     end
 }
 
@@ -47,6 +48,9 @@ emu = {
         ram_write(0x05E5, 0xC123)
         ram_write(0x05E6, 0xE123)
 
+        -- Switch the live flag and prove later writes snapshot the new mode.
+        coop_mode = 1
+
         -- PRG mode 1: slots 0/1/2/3 -> 14/bank7/bank6/15.
         mapper_write(0x8000, 0x46)
         mapper_write(0x8001, 0x29) -- physical bank 9 after 16-bank mask
@@ -56,6 +60,11 @@ emu = {
         ram_write(0x05E8, 0xA123)
         ram_write(0x05E9, 0xC123)
         ram_write(0x05EA, 0xE123)
+        ram_write(0x05EB, 0x8123)
+        ram_write(0x05EC, 0xA123)
+        ram_write(0x05ED, 0xC123)
+        ram_write(0x05EE, 0xE123)
+        ram_write(0x05EF, 0x8123)
 
         frame = 36000
     end
@@ -81,14 +90,19 @@ exit_callback()
 
 assert(csv:find("frame,pc,prg_bank_8k,coop_mode,address,value", 1, true))
 local expected = {
-    "$8123,3,$01,$05E3",
-    "$A123,5,$01,$05E4",
-    "$C123,14,$01,$05E5",
-    "$E123,15,$01,$05E6",
+    "$8123,3,$00,$05E3",
+    "$A123,5,$00,$05E4",
+    "$C123,14,$00,$05E5",
+    "$E123,15,$00,$05E6",
     "$8123,14,$01,$05E7",
     "$A123,7,$01,$05E8",
     "$C123,9,$01,$05E9",
-    "$E123,15,$01,$05EA"
+    "$E123,15,$01,$05EA",
+    "$8123,14,$01,$05EB",
+    "$A123,7,$01,$05EC",
+    "$C123,9,$01,$05ED",
+    "$E123,15,$01,$05EE",
+    "$8123,14,$01,$05EF"
 }
 for _, fragment in ipairs(expected) do
     assert(csv:find(fragment, 1, true), "missing CSV fragment: " .. fragment)
