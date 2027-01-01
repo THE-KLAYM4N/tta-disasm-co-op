@@ -10678,7 +10678,8 @@ TitlePasswordCheck_PRG4_Loop:
 	bne TitlePasswordCheck_PRG4_Clear
 	;Increment password offset
 	iny
-	sty StageSelectOffset,x
+	tya
+	sta StageSelectOffset,x
 	;Check for end of password
 	lda ($00),y
 	cmp #$FF
