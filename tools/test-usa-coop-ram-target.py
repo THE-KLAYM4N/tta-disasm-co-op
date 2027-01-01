@@ -60,6 +60,28 @@ assert "lda JoypadCur+1\n\tsta $6001" in read_input, (
 assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
     "P2 snapshot must only occur after co-op mode is selected"
 )
+# The P2 geometry adapter must source coordinates exclusively from P2 PRG-RAM,
+# preserve the caller's collision-offset index, and bypass P1 special-tile effects.
+p2_query_start = prg7.index("CoopP2GetCollisionTypeAtPosition:")
+p2_query_end = prg7.index(".endif", p2_query_start)
+p2_query = prg7[p2_query_start:p2_query_end]
+assert p2_query.splitlines()[1].strip() == "pha", (
+    "P2 collision adapter must preserve the incoming collision-offset index"
+)
+for token in (
+    "lda CoopP2YHi", "sta $10", "lda CoopP2XHi", "sta $12",
+    "lda CoopP2Y", "sta $01", "lda CoopP2X", "sta $00",
+    "pla", "jmp GetCollisionTypeAtPosition",
+):
+    assert token in p2_query, f"P2 collision adapter missing: {token}"
+assert "PlayerX" not in p2_query and "PlayerY" not in p2_query, (
+    "P2 collision adapter must never read P1 world coordinates"
+)
+assert "PlayerGetCollisionType" not in p2_query and "CheckSpecialTile" not in p2_query, (
+    "P2 geometry query must not trigger P1 special-tile side effects"
+)
+print("USA P2 explicit collision-query adapter invariants: OK")
+
 print("USA co-op RAM target source invariants: OK")
 
 
