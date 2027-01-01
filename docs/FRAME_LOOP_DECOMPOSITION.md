@@ -72,26 +72,20 @@ The current `CurHP` is `$07E4`. The fall path in `UpdatePlayerScreenPosition` wr
 
 ## Input ownership
 
-The fixed-bank `ReadInput` routine samples both hardware ports into temporary bytes, but the committed regional paths do not publish both pads identically:
+USA is the only active co-op target. In the USA build, `ReadInput_Set` publishes both controller records; when `CoopModeFlag` is nonzero, the routine bypasses the original `JoypadIndex` copy so pad 1 and pad 2 remain independent. In 1P mode the original selected-controller behavior is preserved. The USA title helper maps pad-1 START to 1P and pad-2 START to co-op.
 
-- USA/EUR call `ReadInput_Set` for both controller records. When `CoopModeFlag` is nonzero, they bypass the original `JoypadIndex` copy; in 1P they preserve the original selected-controller behavior.
-- JPN compiles out the second `ReadInput_Set` call entirely. Only the first logical controller record is refreshed. It is therefore **not yet a two-controller input path**.
-- The title helper now allows pad-2 START to select co-op only in USA/EUR. JPN remains pad-1-only and explicitly selects 1P.
+EUR/JPN are compatibility builds only. Do not add co-op gameplay behavior to them. JPN retains its original pad-1-only path; EUR compatibility is checked by assembly CI, not a co-op target. The DMC input-mismatch workaround remains unchanged. Runtime input verification on USA hardware/emulator is still pending.
 
-The DMC input-mismatch workaround still clears both records. Runtime input verification remains pending in every region.
-
-For co-op in USA/EUR:
+For USA co-op:
 - keep `JoypadDown/Cur` and `JoypadDown/Cur+1` intact as P1/P2 input;
 - bypass the JoypadIndex overwrite only while `CoopModeFlag` is nonzero;
 - preserve the existing JoypadIndex overwrite for 1P;
-- ensure gameplay routines that read `JoypadDown/Cur` are run with the intended player's logical input selected, or refactor them to accept a player input pointer/index;
+- ensure each player simulation pass receives the intended logical input, or refactor routines to accept a player input pointer/index;
 - do not change the DMC input-mismatch workaround that clears both pads.
-
-JPN requires a separate, verified second-controller input implementation before its title menu can offer co-op.
 
 ## Safe implementation sequence
 
-1. **Input ownership patch — implemented:** USA/EUR conditionally bypasses the JoypadIndex overwrite when co-op is selected; JPN already retains both pad pairs. Pad-2 START selects co-op in all regions. USA/EUR/JPN assembly CI passes. Runtime controller verification is still pending.
+1. **USA input ownership patch — implemented as a prerequisite:** USA conditionally bypasses the JoypadIndex overwrite when co-op is selected; pad-2 START selects co-op. EUR/JPN are compatibility builds only. Assembly CI passes for all three variants; runtime controller verification is still pending.
 2. **Shared-work extraction:** move/guard camera shake, bubble timers, attack/effect simulation and camera scroll so they execute once. Verify the original 1P path remains byte-for-byte behaviorally equivalent in emulator.
 3. **Dedicated P2 storage and initialization:** allocate only explicitly audited bytes; initialize P2 at a safe spawn point and add a separate character/HP/render record.
 4. **Second physics pass:** add explicit player context switching or refactor player routines; do not copy all WRAM. Add collision and platform tests.
