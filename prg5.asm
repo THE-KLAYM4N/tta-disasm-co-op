@@ -11293,11 +11293,6 @@ UpdatePlayerSharedFrame_USA_PRG5_NoShake:
 	inc BubbleAnimTimer
 UpdatePlayerSharedFrame_USA_PRG5_Exit:
 	rts
-
-.ifdef VER_COOP
-
-
-
 .endif
 
 
