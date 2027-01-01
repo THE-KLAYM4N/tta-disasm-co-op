@@ -57,3 +57,33 @@ The P2 physics pass may call the read-only layer repeatedly. Special-tile mutati
 - Scratch-byte aliasing across nested bank calls and NMI timing needs a complete audit before extracting the query.
 - Boss-specific collision and level-3 wrap behavior need explicit regression coverage.
 - No second-player state is allocated; no P2 movement/collision behavior is implemented.
+
+## USA call-site inventory
+
+A repository-wide scan of the eight assembly source files found 21 direct calls to `PlayerGetCollisionType`, all in `prg0.asm`. No direct calls were found in PRG1-PRG7. The callers group as follows:
+
+| Routine / call sites | Purpose | P2 implication |
+|---|---|---|
+| `InitPlayer` (line 47) | Initial middle-body water classification | Initialization query; should use geometry-only query for P2 and resolve any entry interaction separately. |
+| `PlayerModeSub1` wall-hit handling (lines 215, 226) | Two side collision checks while resolving a wall-hit state | Geometry-only; no special-tile effect is required by the local caller. |
+| `HandlePlayerCollision` (lines 1583, 1589) | Left/right wall-ejection clearance | Geometry-only. |
+| `HandlePlayerCollision` (line 1604) | Middle-body water/quicksand classification | Geometry query; subsequent water/quicksand state is player-local. |
+| `HandlePlayerCollision` (lines 1735, 1799, 1805, 1813, 1861, 1901, 1909, 2017) | Main body, ceiling, slope, and ground collision tests | Geometry-only at the call sites; tile interaction must not be coupled to every probe. |
+| `HandlePlayerWallCollision` (lines 2393, 2401, 2506) | Front/top wall clearance and wall contact | Geometry-only. |
+| `HandlePlayerDeathCollision` (lines 5328, 5351, 5357) | Death-state floor and slope tests | Geometry-only; the P2 death resolver must own any death/health mutation. |
+
+The line numbers refer to the current branch snapshot at the time of this audit and may shift as code changes.
+
+### Concrete extraction boundary
+
+The current USA `PlayerGetCollisionType` wrapper performs two conceptually separate operations: it loads P1's global coordinates and calls `GetCollisionTypeAtPosition`, then stores the result and invokes `CheckSpecialTile`. The 21 callers above consume collision classifications for movement, water, slope, wall, or death logic; none is an explicit, intentional “pick up/destroy the tile under this player” operation.
+
+This means the existing geometry routine is the appropriate primitive for a future P2 collision pass, but it is not sufficient by itself to implement P2 interactions. The P2 pass must load its own coordinates into the documented scratch inputs (`$00/$01/$10/$12`), call `GetCollisionTypeAtPosition`, and consume the returned type/tile ID without entering the P1-special-tile path. A separate interaction decision must be made once per relevant player action, rather than as an accidental side effect of each collision probe.
+
+### Important limitations
+
+- The inventory is a direct-call scan, not a proof that every indirect caller or aliased entry point has been found.
+- The routine still uses shared scratch bytes and global level pointers. It is not re-entrant; P1 and P2 collision queries must not be nested or interrupted by another user of those scratch locations.
+- The P1 caller logic itself remains tightly bound to global P1 fields (including collision offsets and collision result storage). A P2 pass still needs a player-context binding layer before these routines can be reused safely.
+- This audit does not claim that P2 movement, collision, death, or special-tile interaction is implemented.
+
