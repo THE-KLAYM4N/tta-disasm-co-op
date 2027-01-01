@@ -35,7 +35,7 @@ assert "sta PlayerPlatformIndex" not in hurt, (
 gameplay = section(
     prg7,
     "RunGameSubmode_MainGamePlay_NoSecretAnim:",
-    "SecretBossPaletteAnimInit:",
+    "RunGameSubmode_MainGamePlay_NoPlayerPlatform:",
 )
 for token in ("sta PlayerPlatformFlag", "jsr ControlPlayer_L", "jsr UpdateEnemies"):
     assert token in gameplay, f"main gameplay frame missing {token}"
