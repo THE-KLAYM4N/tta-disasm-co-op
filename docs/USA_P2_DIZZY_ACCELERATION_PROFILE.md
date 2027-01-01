@@ -33,14 +33,15 @@ The index is adjusted dynamically; it is not correct to select one constant acce
 
 ## Applying the selected acceleration
 
-The table supplies a two-byte signed fixed-point increment. For Dizzy, the B-off block (16-19) and B-on block (20-23) contain the same four value pairs in this source revision; the B flag still changes the table base and the selection logic remains state-dependent. The table supplies:
+The two table bytes are combined as a signed fixed-point increment: `PlayerAccelLoData,y` is the low byte and `PlayerAccelData,y` is the high byte. Left acceleration forms the two's-complement negative value; right acceleration uses the table value directly. The B-off block (16-19) and B-on block (20-23) are identical for Dizzy in this source revision, but B still selects a separate block and affects max-speed/run-meter handling.
 
-- `PlayerAccelLoData,y` is the low byte.
-- `PlayerAccelData,y` is the high byte.
-- Left acceleration forms the two's-complement negative value.
-- Right acceleration uses the table value directly.
+The selected entry is not simply always index 18. The control flow is:
+- Base index is 16 (B off) or 20 (B on).
+- With no left/right input, airborne movement exits this acceleration subroutine; grounded movement selects acceleration opposing the current velocity sign (base index) to decelerate.
+- With directional input, the routine first adds 2 to the index. If the input direction matches `PlayerXDirection`, this index is used directly (base+2).
+- If input opposes the current direction, it compares current speed to the selected maximum. At max speed it exits; if airborne and below max it clamps velocity to the max; otherwise it adjusts the index before applying the opposite-direction acceleration. The final index depends on grounded state and the speed comparison.
 
-The routine applies this to the fractional/high velocity representation. The movement pass subsequently applies `PlayerXAccel` around `MovePlayerX` and clears that accumulator. The X velocity is capped separately by the selected max-speed table and by `MovePlayerX`'s absolute $40 safety clamp.
+Crucially, `AccelPlayerXSub` writes directly to `PlayerXVelLo` and `PlayerXVel`; it does not write `PlayerXAccel`. The latter is a separate slope-slide accumulator, applied around `MovePlayerX` by `HandlePlayerMovementX` and cleared after the movement. The X velocity is also capped by the selected max-speed table and by `MovePlayerX`'s absolute $40 safety clamp.
 
 Dizzy's speed caps from the existing character tables remain:
 - ground normal: $18
