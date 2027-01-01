@@ -9476,7 +9476,10 @@ ReadInput:
 	inx
 .ifndef VER_JPN
 	jsr ReadInput_Set
-	;Check for joypad 2 input
+	;In co-op, preserve controller 1 and controller 2 independently
+	lda CoopModeFlag
+	bne ReadInput_Exit
+	;Original single-player controller selection
 	lda JoypadIndex
 	beq ReadInput_Exit
 	;Copy joypad 2 input to joypad 1 input
