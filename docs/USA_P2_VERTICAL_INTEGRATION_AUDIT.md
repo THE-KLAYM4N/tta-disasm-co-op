@@ -67,3 +67,6 @@ This stage is also deliberately not called by the gameplay loop. Source checks v
 Added `CoopP2ClassifyVerticalContacts_PRG1` after the geometry sampler. It clears two P2-owned contact flags, then classifies the sampled bottom geometry as a floor contact only while P2 is not moving upward and the collision type meets the original landing threshold (`$14`). A ceiling contact is classified only while P2 is moving upward and the top collision type is solid (`$15` or higher).
 
 The flags occupy `$6022` (floor) and `$6023` (ceiling). This routine deliberately does not move P2, change velocity, mark P2 grounded, or call any P1 routine. It is detection-only; exact floor/ceiling snapping and platform/slope semantics still require a separately tested resolver before activation.
+
+
+The detection-only classifier was relocated from PRG1 to the remaining PRG4 helper space after the co-op build exposed a PRG1 bank overflow. Its caller must map PRG4 before invoking it; the routine itself only reads/writes the dedicated P2 PRG-RAM bytes.
