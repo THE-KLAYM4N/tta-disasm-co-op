@@ -10756,9 +10756,7 @@ CoopP2ClassifyVerticalContacts_PRG4:
 	sta CoopP2FloorContact
 	rts
 CoopP2ClassifyVerticalContacts_Ceiling:
-	;Only upward motion can establish a ceiling contact.
-	lda CoopP2YVel
-	bpl CoopP2ClassifyVerticalContacts_Exit
+	;This path is reached only for upward motion.
 	lda CoopP2CollTop
 	cmp #$15
 	bcc CoopP2ClassifyVerticalContacts_Exit
