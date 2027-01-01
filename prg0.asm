@@ -97,7 +97,6 @@ MaskJoypadBits:
 HandlePlayerMode:
 .ifdef VER_USA
 	;Shared camera shake timer was advanced by the fixed-bank wrapper.
-	lda CameraShakeTimer
 .else
 	;Check if camera shake timer 0
 	lda CameraShakeTimer
