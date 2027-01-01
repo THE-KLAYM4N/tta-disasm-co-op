@@ -106,3 +106,30 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr Resto
     "the PRG5 bank must be restored after the P2 initializer returns"
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
+
+p2_move_start = prg4.index("CoopP2UpdateX_PRG4:")
+p2_move_end = prg4.index(".endif", p2_move_start)
+p2_move = prg4[p2_move_start:p2_move_end]
+assert "lda CoopP2JoypadCur" in p2_move, "P2 movement must consume the independent P2 held-button snapshot"
+assert "sta CoopP2XVel" in p2_move and "sta CoopP2X" in p2_move, (
+    "P2 horizontal input must update only P2 velocity and world X"
+)
+assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
+    "left/right movement must propagate through the P2 world-X coordinate"
+)
+assert "jmp CoopP2UpdateX_Exit" in p2_move, (
+    "leftward borrow must not fall through into rightward movement"
+)
+assert all(symbol not in p2_move for symbol in ("PlayerX", "PlayerXVel", "JoypadCur")), (
+    "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
+)
+main_start = prg7.index("RunGameSubmode_MainGamePlay:")
+main_end = prg7.index("RunGameSubmode_MainGamePlay_NoPlayerPlatform:", main_start)
+main = prg7[main_start:main_end]
+assert main.index("jsr ControlPlayer_L") < main.index("jsr CoopP2UpdateX_PRG4"), (
+    "P2 horizontal prototype must run after P1's original player update"
+)
+assert "lda #$39\\n\\tjsr LoadPRGBank" in main, "P2 update must map the PRG4 helper bank"
+assert main.index("jsr CoopP2UpdateX_PRG4") < main.index("jsr RestorePRGBank"), (
+    "the original PRG bank must be restored after P2 horizontal update"
+)
