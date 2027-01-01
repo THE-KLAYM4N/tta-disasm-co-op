@@ -114,7 +114,7 @@ assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original playe
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
 p2_move_end = prg1.index(".endif", p2_move_start)
-p2_move = prg5[p2_move_start:p2_move_end]
+p2_move = prg1[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
 )
@@ -138,13 +138,17 @@ shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_end = prg7.index(".endif", shared_start)
 shared = prg7[shared_start:shared_end]
 assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared, (
-    "co-op shared-frame hook must map the PRG5 helper bank"
+    "co-op shared-frame hook must map the PRG5 and PRG1 helper banks"
 )
 assert "jsr UpdatePlayerSharedFrame_USA_PRG5" in shared
 assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared
-assert "jsr CoopP2UpdateX_PRG5" in shared
-assert shared.index("jsr CoopP2UpdateX_PRG5") < shared.index("jmp RestorePRGBank"), (
-    "the original bank must be restored after the P2 update"
+assert "lda #$32" in shared and "jsr LoadPRGBank" in shared
+assert "jsr CoopP2UpdateX_PRG1" in shared
+assert shared.index("jsr RestorePRGBank") < shared.index("lda #$32"), (
+    "PRG5 must be restored before mapping PRG1; LoadPRGBank has one SaveBank slot"
+)
+assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.rindex("jmp RestorePRGBank"), (
+    "the caller bank must be restored after the PRG1 P2 update"
 )
 control_start = prg7.index("ControlPlayer_L:")
 control_end = prg7.index("UpdatePlayerScrollScreenPos_L:", control_start)
@@ -166,9 +170,9 @@ assert "P2 vertical physics, jump, collision" in design
 # Execute the actual P2 horizontal helper in a tiny 6502 subset interpreter.
 # This catches carry/borrow regressions that simple source-string checks miss.
 def run_p2_x_helper(coop, active, buttons, x, x_hi):
-    source_lines = prg5.splitlines()
+    source_lines = prg1.splitlines()
     start = next(i for i, line in enumerate(source_lines)
-                 if line.strip() == "CoopP2UpdateX_PRG5:")
+                 if line.strip() == "CoopP2UpdateX_PRG1:")
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
