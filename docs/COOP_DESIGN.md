@@ -84,3 +84,9 @@ The PRG7 source contains explicit MMC3 register writes to $8000/$8001 (bank sele
 ## Current implementation status
 
 No gameplay assembly has been changed yet. The commits so far add design/audit documentation only. This is intentional: the player state is not contiguous, RAM overlaps across gameplay and non-gameplay modes, and the OAM path has shared scratch dependencies. The next code change should be a narrowly scoped, reversible menu-mode flag and UI change after locating the title-screen text/cursor VRAM update path; it should not yet activate a second physics pass.
+
+### Start-to-game transition
+
+The title START handler advances through the existing start-flash sequence into the intro/stage-select flow. In USA/EUR, the stage-select load routine initializes the normal campaign state: lives, character-select enable, Buster as current character, Plucky as the alternate character, and one global HP counter. The subsequent main-game state machine has a dedicated character-select submode before gameplay initialization.
+
+This makes the title screen a plausible place to choose 1P/2P, but the selected mode must survive the later `ClearRAM_48` / `ClearRAM_60` calls. A co-op flag cannot be placed in RAM that those routines clear. The safest initial implementation is to locate the exact clear ranges and reserve a persistent byte in a documented non-cleared area, or reinitialize the mode at a later point from a persistent title selection latch. This must be proven from the clear routines before adding the flag.
