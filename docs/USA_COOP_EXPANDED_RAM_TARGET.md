@@ -82,6 +82,5 @@ The compact PRG-RAM reset helper resides in PRG4's USA free-space region. Reset 
 
 The existing USA shared-frame hook now maps PRG5 once per frame, advances the original shared camera-shake/bubble timers there, then switches to PRG4 and calls `CoopP2UpdateX_PRG4`, which first checks both `CoopModeFlag` and `CoopP2Mode` so stale state cannot move P2 in a later one-player session. The prototype reads only P2's held-button snapshot and updates P2's own world-X bytes by one pixel per frame to the left or right; it does not write P1 input, coordinates or velocity. This is deliberately an early movement slice: no acceleration, collision, gravity, level-boundary clamp, camera tracking, rendering, health or character-specific actions are implemented yet. Static source invariants and all four ROM builds must pass before treating this as a usable build.
 
-## P2 vertical integration slice
 
-The USA P2 update now also consumes its own signed 4.4 vertical velocity, applies the original terminal-fall clamp `$38`, and integrates the result into P2's three-byte Y world coordinate. It uses shared arithmetic scratch only; it does not write P1's Y coordinate, velocity or acceleration. This is a movement primitive, not complete gravity/jump/collision behavior: P2 jump input does not yet produce vertical velocity, and no ground/ceiling collision resolves the integrated position.
+P2 vertical movement, gravity, jump input and collision remain unimplemented; the allocated Y state is reserved for that next player-local physics stage.
