@@ -834,7 +834,7 @@ SF2_PALTEMPO		.equ $08
 
 ;USA expanded co-op target PRG-RAM ($6000-$7FFF).
 ;The first two bytes are the independent physical P2 input snapshot.
-;Remaining fields form a dedicated P2 context; not yet consumed by gameplay.
+;Remaining fields form a dedicated P2 context; only X and its activation are currently consumed by gameplay.
 .ifdef VER_COOP
 CoopP2JoypadDown	.equ $6000
 CoopP2JoypadCur		.equ $6001
