@@ -652,7 +652,7 @@ probe = prg1[probe_start:probe_end]
 assert "lda #$00\\n\\tjsr CoopP2GetCollisionTypeAtPosition\\n\\tsta CoopP2CollBottom" in probe
 assert "lda #$01\\n\\tjsr CoopP2GetCollisionTypeAtPosition\\n\\tsta CoopP2CollTop" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
-assert "CoopP2CollBottom\\t.equ $6020" in vars_asm
+assert "CoopP2CollBottom\\t.equ $6020" in vars
 assert "CoopP2CollTop\\t\\t.equ $6021" in vars_asm
 print("USA P2 vertical geometry probe guards: OK")
 
