@@ -2208,6 +2208,21 @@ CoopP2IntegrateY_Positive:
 	adc CoopP2YHi
 	sta CoopP2YHi
 	rts
+
+;P2-only geometry adapter; caller maps this PRG1 helper bank.
+CoopP2GetCollisionTypeAtPosition:
+	;Preserve the caller's collision-offset index.
+	pha
+	lda CoopP2YHi
+	sta $10
+	lda CoopP2XHi
+	sta $12
+	lda CoopP2Y
+	sta $01
+	lda CoopP2X
+	sta $00
+	pla
+	jmp GetCollisionTypeAtPosition
 .endif
 
 ;UNUSED SPACE
