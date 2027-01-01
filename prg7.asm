@@ -9760,33 +9760,6 @@ TitleMenu2PStrip:
 
 
 
-;P2 vertical contact classification; fixed-bank helper.
-.ifdef VER_COOP
-CoopP2ClassifyVerticalContacts_PRG7:
-	;Detection only: do not mutate coordinates or P1 state.
-	lda #$00
-	sta CoopP2FloorContact
-	sta CoopP2CeilingContact
-	;Only downward/non-upward motion can establish a floor contact.
-	lda CoopP2YVel
-	bmi CoopP2ClassifyVerticalContacts_Ceiling
-	lda CoopP2CollBottom
-	cmp #$14
-	bcc CoopP2ClassifyVerticalContacts_Ceiling
-	lda #$01
-	sta CoopP2FloorContact
-	rts
-CoopP2ClassifyVerticalContacts_Ceiling:
-	;This path is reached only for upward motion.
-	lda CoopP2CollTop
-	cmp #$15
-	bcc CoopP2ClassifyVerticalContacts_Exit
-	lda #$01
-	sta CoopP2CeilingContact
-CoopP2ClassifyVerticalContacts_Exit:
-	rts
-.endif
-
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$19 bytes of free space available
