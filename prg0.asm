@@ -64,6 +64,13 @@ ControlPlayerDemo:
 	jmp UpdatePlayerScreenPosition
 
 ControlPlayer:
+.ifdef VER_USA
+	;Shared camera shake setup runs once in the fixed-bank USA wrapper.
+.else
+	;Clear camera shake Y position
+	lda #$00
+	sta CameraShakeY
+.endif
 	;If control is disabled, mask joypad bits
 	lda BossControlDisableFlag
 	beq ControlPlayer_NoMask
@@ -88,6 +95,26 @@ MaskJoypadBits:
 	rts
 
 HandlePlayerMode:
+.ifdef VER_USA
+	;Shared camera shake timer was advanced by the fixed-bank wrapper.
+	lda CameraShakeTimer
+.else
+	;Check if camera shake timer 0
+	lda CameraShakeTimer
+	beq HandlePlayerMode_NoMask
+	;Decrement camera shake timer
+	dec CameraShakeTimer
+	;Set camera shake Y position based on bit 1 of camera shake timer
+	lda CameraShakeTimer
+	and #$02
+	sta CameraShakeY
+	;If player grounded, mask joypad bits
+	lda PlayerInAirFlag
+	bne HandlePlayerMode_NoMask
+	;Mask joypad bits
+	jsr MaskJoypadBits
+	jmp HandlePlayerMode_NoMask
+.endif
 	;If camera shake is active and player grounded, mask joypad bits
 	lda CameraShakeTimer
 	beq HandlePlayerMode_NoMask
@@ -97,6 +124,13 @@ HandlePlayerMode:
 	;Mask joypad bits
 	jsr MaskJoypadBits
 HandlePlayerMode_NoMask:
+.ifdef VER_USA
+	;Bubble timer setup is part of the once-per-frame shared update.
+.else
+	;Set bubble spawn timer
+	lda #$01
+	sta BubbleSpawnTimer
+.endif
 	;Do jump table
 	lda PlayerMode
 	jsr DoJumpTable
@@ -107,6 +141,14 @@ PlayerModeJumpTable:
 	.dw PlayerModeSub3	;$03  Death
 ;$01: Main
 PlayerModeSub1:
+.ifdef VER_USA
+	;Bubble animation timer advances in the once-per-frame shared update.
+.else
+	;Decrement bubble spawn timer
+	dec BubbleSpawnTimer
+	;Increment bubble animation timer
+	inc BubbleAnimTimer
+.endif
 	;Clear player state
 	lda #$00
 	sta PlayerSlideFlag
