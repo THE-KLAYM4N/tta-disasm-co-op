@@ -2221,7 +2221,7 @@ MainGameLoadSub0:
 	;Create the independent P2 world-position seed after P1 spawn is known.
 	lda CoopModeFlag
 	beq MainGameLoadSub0_NoP2Init
-	jsr InitCoopPlayer2State
+	jsr InitCoopPlayer2State_L
 MainGameLoadSub0_NoP2Init:
 .endif
 	;Init player power
@@ -9749,36 +9749,16 @@ TitleMenu2PStrip:
 	.db $FF
 
 
+
+
+
 .ifdef VER_COOP
-;Seed P2 beside P1. Clear only the P2 context (preserve $6000-$6001 input).
-;P2 starts 16 pixels right of P1 at the same world Y.
-InitCoopPlayer2State:
-	ldx #$1D
-	lda #$00
-InitCoopPlayer2State_Clear:
-	sta CoopP2XLo,x
-	dex
-	bpl InitCoopPlayer2State_Clear
-	lda PlayerXLo
-	sta CoopP2XLo
-	lda PlayerXHi
-	sta CoopP2XHi
-	clc
-	lda PlayerX
-	adc #$10
-	sta CoopP2X
-	bcc InitCoopPlayer2State_NoXCarry
-	inc CoopP2XHi
-InitCoopPlayer2State_NoXCarry:
-	lda PlayerYLo
-	sta CoopP2YLo
-	lda PlayerY
-	sta CoopP2Y
-	lda PlayerYHi
-	sta CoopP2YHi
-	lda #$01
-	sta CoopP2Mode
-	rts
+;Load the co-op P2 initializer from the USA PRG4 helper bank.
+InitCoopPlayer2State_L:
+	lda #$39
+	jsr LoadPRGBank
+	jsr InitCoopPlayer2State_PRG4
+	jmp RestorePRGBank
 .endif
 
 ;UNUSED SPACE
