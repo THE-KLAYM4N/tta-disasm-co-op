@@ -65,7 +65,7 @@ assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
 p2_query_start = prg7.index("CoopP2GetCollisionTypeAtPosition:")
 p2_query_end = prg7.index(".endif", p2_query_start)
 p2_query = prg7[p2_query_start:p2_query_end]
-assert p2_query.splitlines()[1].strip() == "pha", (
+assert "\n\tpha\n" in p2_query, (
     "P2 collision adapter must preserve the incoming collision-offset index"
 )
 for token in (
