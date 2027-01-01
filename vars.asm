@@ -870,6 +870,4 @@ CoopP2EffectMode	.equ $601E
 CoopP2EffectTimer	.equ $601F
 CoopP2CollBottom	.equ $6020
 CoopP2CollTop		.equ $6021
-CoopP2FloorContact	.equ $6022
-CoopP2CeilingContact	.equ $6023
 .endif
