@@ -3040,6 +3040,9 @@ RunGameSubmode_MainGamePlay_Exit:
 
 ;MISC GAME MODE ROUTINES
 InitTitle:
+	;Default to original single-player mode on every title entry
+	lda #$00
+	sta CoopModeFlag
 	;Next mode ($05: Main game)
 	lda #$05
 	sta GameMode
