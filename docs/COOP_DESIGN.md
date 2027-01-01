@@ -39,15 +39,15 @@ The HUD currently occupies fixed OAM entries and displays one HP value (`CurHP`)
 
 ## Implementation milestones
 
-1. Preserve and document the clean MMC3 build; add a build/test checklist for USA/EUR.
-2. Reserve and verify RAM for player-2 context and co-op mode flags.
-3. Add title-screen 1 PLAYER / 2 PLAYERS selection without changing the existing one-player path.
-4. Implement player context save/restore and a second independent update pass.
+1. Preserve the clean MMC3/USA baseline and establish reproducible local plus CI assembly checks.
+2. Complete a safe internal-RAM liveness/overlay audit for a compact P2 context. The stock USA NES-TLROM-03 board has 0 KB WRAM, so $6000-$7FFF is unavailable; an expanded-RAM emulator/flash-cart target would be a separate optional build.
+3. Title-screen 1 PLAYER / 2 PLAYERS selection and USA pad ownership are implemented as a preliminary mode-selection/input milestone; verify visually and in emulator before marking complete.
+4. Implement player-context save/restore only after the context buffer and all transient/shared fields are proven safe; then add the second independent update pass.
 5. Implement midpoint camera tracking and level-bound clamping.
 6. Add player-specific star transformations and collision/item ownership.
 7. Extend HUD and OAM drawing for player 2; verify sprite limits on busy scenes.
 8. Test death, respawn, pause, transitions, bosses, vertical areas, and one-player regression.
-9. Evaluate and port MMC5 only after the co-op build is stable, unless a concrete MMC5 feature is shown to be necessary.
+9. Evaluate MMC5 only if a concrete feature is required; do not migrate as a shortcut for RAM.
 
 ## Validation checklist
 
@@ -58,6 +58,14 @@ The HUD currently occupies fixed OAM entries and displays one HP value (`CurHP`)
 - Test stars, damage, HP, death and respawn independently.
 - Inspect OAM usage and scanline sprite overflow in the busiest levels.
 - Verify bank switching and IRQ timing after any mapper-related change.
+
+## USA-only implementation status and revised memory decision
+
+- Active co-op gameplay target is USA only. EUR/JPN are compatibility builds; shared-source edits must not break their assembly, but no new co-op behavior is being added there.
+- USA title UI and START-based mode selection exist, and USA input preservation keeps pad 1 and pad 2 independently readable when co-op mode is latched. This is not a second player simulation.
+- `CoopModeFlag` is only a mode latch. It is not yet consumed by a P2 movement, rendering, collision, HP, or camera implementation.
+- The USA retail board is NES-TLROM-03 with MMC3C and 0 KB WRAM according to the USA cartridge record in NesCartDB (https://nescartdb.com/profile/view/264/tiny-toon-adventures); NES Directory also identifies the USA release as NES-TLROM-03 (https://nesdir.github.io/99DDDB04_USA.html). The iNES header's legacy byte-8 default does not establish physical RAM. Do not use `$6000-$7FFF` on the stock target.
+- Consequently the next blocking engineering task is a full internal 2 KiB RAM liveness/overlay analysis. Candidate buffers such as the VRAM update buffer, OAM page, sound state, enemy arrays, and level buffers are not free merely because their contents are temporary. If no safe overlay exists, the project must either reduce the required P2 context through a carefully proven shared-state design or define a separate expanded-hardware target; it must not claim stock-cartridge compatibility while depending on absent WRAM.
 
 ## Follow-up source audit: title flow, player loop and OAM
 
