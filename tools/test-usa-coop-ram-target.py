@@ -150,8 +150,8 @@ assert control.index("jsr UpdatePlayerSharedFrame_USA") < control.index("jsr Loa
     "shared frame and P2 update must run before the original P1 control pass"
 )
 
-p2_y_start = prg5.index("CoopP2UpdateY_PRG6_Move:")
-p2_y_end = prg5.index("rts", p2_y_start)
+p2_y_start = prg6.index("CoopP2UpdateY_PRG6_Move:")
+p2_y_end = prg6.index("rts", p2_y_start)
 p2_y = prg5[p2_y_start:p2_y_end]
 assert "lda CoopP2YAccel" in p2_move and "sta CoopP2YAccel" in p2_move, (
     "P2 vertical acceleration must be local and consumed by the P2 update"
