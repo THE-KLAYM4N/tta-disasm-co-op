@@ -9535,12 +9535,12 @@ ReadInput:
 	ldx #$00
 	jsr ReadInput_Set
 	inx
-.ifndef VER_JPN
+.ifdef VER_USA
 	jsr ReadInput_Set
-	;In co-op, preserve controller 1 and controller 2 independently
+	;USA co-op preserves controller 1 and controller 2 independently
 	lda CoopModeFlag
 	bne ReadInput_Exit
-	;Original single-player controller selection
+	;Original USA single-player controller selection
 	lda JoypadIndex
 	beq ReadInput_Exit
 	;Copy joypad 2 input to joypad 1 input
@@ -9549,6 +9549,17 @@ ReadInput:
 	lda JoypadCur+1
 	sta JoypadCur
 ReadInput_Exit:
+	rts
+.elseif VER_EUR
+	;Keep the original European single-player controller selection
+	jsr ReadInput_Set
+	lda JoypadIndex
+	beq ReadInput_EUR_Exit
+	lda JoypadDown+1
+	sta JoypadDown
+	lda JoypadCur+1
+	sta JoypadCur
+ReadInput_EUR_Exit:
 	rts
 .endif
 ReadInput_Set:
