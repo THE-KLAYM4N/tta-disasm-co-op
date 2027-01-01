@@ -378,8 +378,14 @@ for player_x, expected_x, expected_x_hi in (
         0x6002: 0x34, 0x6003: expected_x, 0x6004: expected_x_hi,
         0x6007: 0x56, 0x6008: 0x78, 0x6009: 0x09, 0x600C: 1,
     })
-    assert all(result[address] == value for address, value in expected_state.items()), (
-        "P2 initialization must clear unused context bytes and seed only the defined fields"
+    mismatches = {
+        f"${address:04X}": (result[address], value)
+        for address, value in expected_state.items()
+        if result[address] != value
+    }
+    assert not mismatches, (
+        "P2 initialization must clear unused context bytes and seed only the defined fields: "
+        f"{mismatches}"
     )
     assert result[0x6002] == 0x34 and result[0x6004] == expected_x_hi, (
         "P2 spawn must copy P1's low/high world-X bytes and propagate +16px carry"
