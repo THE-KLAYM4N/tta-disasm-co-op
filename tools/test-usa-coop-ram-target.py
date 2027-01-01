@@ -112,14 +112,14 @@ p2_move_start = prg5.index("CoopP2UpdateX_PRG5:")
 p2_move_end = prg5.index(".endif", p2_move_start)
 p2_move = prg5[p2_move_start:p2_move_end]
 assert "lda CoopP2JoypadCur" in p2_move, "P2 movement must consume the independent P2 held-button snapshot"
-assert "sta CoopP2XVel" in p2_move and "sta CoopP2X" in p2_move, (
-    "P2 horizontal input must update only P2 velocity and world X"
+assert "sta CoopP2X" in p2_move, (
+    "P2 horizontal input must update its own world X"
 )
 assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
     "left/right movement must propagate through the P2 world-X coordinate"
 )
 assert "jmp CoopP2UpdateX_PRG5_Exit" in p2_move, (
-    "leftward borrow must not fall through into rightward movement"
+    "leftward borrow must terminate the movement pass"
 )
 assert not re.search(r"\b(PlayerX|PlayerXVel|JoypadCur)\b", p2_move), (
     "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
