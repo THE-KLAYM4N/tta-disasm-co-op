@@ -15,7 +15,8 @@ PRNGValue		.equ $21
 GlobalTimer2		.equ $23
 PRNGValue2		.equ $24
 StageSelectFlags	.equ $25
-;Unused: $26-$27
+CoopModeFlag		.equ $26	;0 = original 1P, 1 = co-op
+;Unused: $27 (legacy InitDummy scratch only)
 DemoIndex		.equ $28
 SaveBank		.equ $29
 SoundMutex		.equ $2A
