@@ -10761,7 +10761,7 @@ CoopP2UpdateX_Left:
 	sta CoopP2X
 	bcs CoopP2UpdateX_Exit
 	dec CoopP2XHi
-	bne CoopP2UpdateX_Exit
+	jmp CoopP2UpdateX_Exit
 CoopP2UpdateX_Right:
 	lda #$10
 	sta CoopP2XVel
