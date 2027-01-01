@@ -173,3 +173,17 @@ The `CoopModeFlag` remains reserved at zero-page $26. Its reset was folded into 
 Next implementation must place the new menu logic/data into verified free space across all regional banks (or relocate existing routines), rather than append code to the nearly full title banks. The second-player runtime should be developed only after a compact menu/mode latch is integrated and all three region builds remain green.
 
 Current CI result: all three regional ROMs assemble and pass header/size checks. This is build validation only; no emulator or hardware playtest has yet been performed, and co-op gameplay is not implemented.
+
+## Verified common-bank free-space budget
+
+The disassembly's unused-space annotations give the following approximate free bytes at the ends of PRG banks (JPN / EUR / USA):
+- PRG0: 63 / 19 / 2
+- PRG1: 71 / 211 / 211
+- PRG2: 22 / 42 / 42
+- PRG3: 9 / 9 / 9
+- PRG4: 177 / 98 / 98
+- PRG5: 61 / 165 / 165
+- PRG6: 1 / 44 / 1
+- PRG7: 25 / 0 / 85
+
+This explains why the naive title patch overflowed: PRG0 and PRG7 do not offer a common contiguous region. Future common code should target a bank with enough space in the tightest regional build (PRG1/PRG4/PRG5 are the best current candidates), with region-aware bank-switch wrappers and data access. These figures are source annotations, not a guarantee of usable contiguous space after additional code; every patch must be confirmed by all three CI builds.
