@@ -83,7 +83,7 @@ The PRG7 source contains explicit MMC3 register writes to $8000/$8001 (bank sele
 
 ## Current implementation status
 
-No gameplay assembly has been changed yet. The commits so far add design/audit documentation only. This is intentional: the player state is not contiguous, RAM overlaps across gameplay and non-gameplay modes, and the OAM path has shared scratch dependencies. The next code change should be a narrowly scoped, reversible menu-mode flag and UI change after locating the title-screen text/cursor VRAM update path; it should not yet activate a second physics pass.
+No player physics, enemy, HUD, or OAM gameplay assembly has been changed yet. One minimal assembly foundation change now names and initializes the persistent co-op mode byte; the remaining work is still design/audit and title-flow preparation. This is intentional: the player state is not contiguous, RAM overlaps across gameplay and non-gameplay modes, and the OAM path has shared scratch dependencies. The next code change should be a narrowly scoped, reversible menu-mode flag and UI change after locating the title-screen text/cursor VRAM update path; it should not yet activate a second physics pass.
 
 ### Start-to-game transition
 
@@ -98,3 +98,13 @@ The full source scan confirmed that zero-page $26 is only read by the legacy `In
 The fork now names $26 as `CoopModeFlag` and initializes it to 0 in `InitTitle`. This is a deliberately inert foundation change: 0 means the original 1-player path, and no co-op behavior is enabled yet. Re-entering the title resets the selection to 1P. The mode latch survives `ClearRAM_48` and `ClearRAM_60`, so a later title selection can carry it through stage/game initialization. The legacy `InitDummy` copy to $27 remains untouched.
 
 This change does not yet provide a visible menu choice or a second player. Before using $27 or any larger RAM area for P2, its remaining lifecycle and aliases still need a separate audit.
+
+## Title-screen UI and input findings
+
+The title nametable is loaded by `WriteTitleNametableDataSub` in `prg0.asm`. It clears both nametables, writes nametable index $02, then writes VRAM strip $05 (palette data). The title's existing "PUSH START" prompt is VRAM strip $03 at PPU address $228B. The strip pointer table already has entries $06 and $07 marked UNUSED, but both currently point to the existing push-start strip. These are potential extension slots for mode text, not yet repurposed.
+
+The existing text strips establish the game's font tile mapping: the "PLAYER NO DAMAGE" strip uses P=$1A, L=$16, A=$0B, Y=$23, E=$0F, R=$1C, N=$18, O=$19, D=$0E, M=$17, G=$11. This is enough to spell the proposed English labels using existing font tiles, but placement must be checked against the title nametable and all regional builds before writing to VRAM. A safe next UI prototype can use existing strip infrastructure rather than editing title nametable binary data.
+
+Input detail: `ReadInput` reads both controllers into `JoypadDown/Cur` and their +1 counterparts. In USA/EUR, when `JoypadIndex=1`, it then copies controller 2's values over controller 1's logical input. The title START handler currently uses the raw `TempJoypadDown` values before setting that index. A menu implementation must consciously choose which controller owns menu navigation and must not accidentally mistake the existing controller-selection behavior for 2P mode selection. In co-op gameplay, the controller-2 raw input must remain available instead of being overwritten/treated as the sole logical player input.
+
+No visible menu strings or selection controls have been added in this audit step. The next code change should first implement and test the title selection state and VRAM text update in the existing MMC3 build, preserving the original 1P default and original start flow.
