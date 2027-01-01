@@ -35,4 +35,18 @@ assert reset.index("sta $A001") < reset.index("Reset_ClearPRGRAM"), (
 assert reset.index("Reset_ClearPRGRAM") < reset.index("sta $00\n\tsta $01"), (
     "normal internal-RAM clear pointer initialization must follow PRG-RAM clear"
 )
+
+read_input_start = prg7.index("ReadInput:")
+read_input_end = prg7.index("ReadInput_Set:", read_input_start)
+read_input = prg7[read_input_start:read_input_end]
+assert ".ifdef VER_COOP" in read_input, "P2 input snapshot must be co-op-build-only"
+assert "lda JoypadDown+1\\n\\tsta $6000" in read_input, (
+    "P2 pressed-this-frame mask must be snapshotted at $6000"
+)
+assert "lda JoypadCur+1\\n\\tsta $6001" in read_input, (
+    "P2 held-button mask must be snapshotted at $6001"
+)
+assert "lda CoopModeFlag\\n\\tbeq ReadInput_OriginalUSA" in read_input, (
+    "P2 snapshot must only occur after co-op mode is selected"
+)
 print("USA co-op RAM target source invariants: OK")
