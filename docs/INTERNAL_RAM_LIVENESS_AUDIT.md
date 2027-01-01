@@ -114,3 +114,18 @@ The symbol-use trace confirms that the two neighboring live regions have distinc
 - The inspected PRG7 startup clear writes pages `$0400,x` and `$0500,x` for every X from `$00` through `$FF`, so the gap is cleared along with both neighboring regions.
 
 This reduces the known direct and neighboring-symbol collision risk. It still does not rule out an unrelated generic pointer or indirect buffer base being aimed at the gap. A whole-source audit of all indirect pointer construction/use sites is still required before the gap can be allocated. The proposed compact record therefore remains documentation-only; no symbols or gameplay writes have been introduced.
+
+
+## Indirect-indexed pointer audit (source-level)
+
+A full scan of all eight PRG source files for 6502 indirect-indexed operands (`(...),Y`) found the following pointer families. The audit traced the pointer setup at representative consumers, rather than treating every indirect operand as if it addressed arbitrary RAM:
+
+- `($00),Y` and `($02),Y`: short-lived zero-page pointers populated from ROM table entries or level-data pointers before use (including player CHR/animation tables and level data). No inspected setup points these at `$05E3-$05EF`.
+- `($08),Y`, `($0A),Y`, `($0C),Y`, `($0E),Y`, `($10),Y`, and `($12),Y`: transient pointers used for level-area data, tile/attribute data, and player warp/graphics data. Their setup is from level/tileset pointer tables or ROM data pointers; they are not aliases of the candidate gap.
+- Named pointers `DialogDataPointer`, `NumberTileDataPointer`, `VRAMBlockDataPointer`, `LevelEnemyDataPointer`, `LevelTileDataPointer`, `LevelAttrDataPointer`, `LevelAreaInfoPointer`, `DemoDataPointer`, `TempSoundDataPointer`, and `IRQJumpTablePointer`: these address dialog/number/VRAM data, level ROM data, demo data, sound data, or IRQ jump tables. Their named zero-page storage is separate from the candidate WRAM addresses.
+- `($14),Y` in the score routine is explicitly initialized to `ScoreCurrent=$07F5` and writes the score buffer, not the candidate.
+- The sound engine's `($E2),Y` and `($E4),Y` use sound-data pointers in zero page; the candidate is not their pointer storage or documented target.
+
+No indirect-indexed operand itself names `$05E3-$05EF`; the candidate would only be at risk if a runtime pointer were deliberately or accidentally loaded with a target inside that range. The inspected pointer setup families above did not reveal such a target. This is a bounded source-level audit, not a proof against every computed pointer value: remaining proof must include all pointer construction paths and runtime mode transitions, plus an emulator trace or instrumentation check that watches writes to `$05E3-$05EF` during gameplay, map, demo, pause, death, and level transitions.
+
+**Current decision:** the 13-byte range is now a credible USA-only candidate for a compact P2 motion core, but is still not allocated. Before adding symbols, the next validation should be a runtime write watchpoint / emulator trace for the range over the listed modes. If the range remains untouched outside the startup clear, it can be allocated behind `.ifdef VER_USA` and initialized explicitly. EUR/JPN behavior remains unchanged.
