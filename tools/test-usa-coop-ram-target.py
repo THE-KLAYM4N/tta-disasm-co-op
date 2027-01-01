@@ -134,6 +134,9 @@ assert left_borrow < left_return < right_path, (
 assert not re.search(r"\b(PlayerX|PlayerXVel|JoypadCur)\b", p2_move), (
     "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
 )
+assert not re.search(r"\b(jsr|jmp)\b", p2_move), (
+    "PRG1 helper must not make nested calls while it temporarily replaces level data"
+)
 shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_end = prg7.index(".endif", shared_start)
 shared = prg7[shared_start:shared_end]
