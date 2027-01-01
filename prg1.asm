@@ -2234,40 +2234,6 @@ CoopP2ApplyYAcceleration_Integrate:
 	jsr CoopP2IntegrateY_PRG1
 	rts
 
-CoopP2ProbeVerticalGeometry_PRG1:
-	;Capture type, tile ID and out-of-bounds status for both centerline probes.
-	;The query is side-effect-free: no special-tile pickup or destruction.
-	lda #$00
-	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollBottom
-	sty CoopP2CollBottomTile
-	bcc CoopP2ProbeVerticalGeometry_Top
-	ora #$80
-	sta CoopP2CollBottom
-CoopP2ProbeVerticalGeometry_Top:
-	lda #$01
-	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollTop
-	sty CoopP2CollTopTile
-	bcc CoopP2ProbeVerticalGeometry_Done
-	ora #$80
-	sta CoopP2CollTop
-CoopP2ProbeVerticalGeometry_Done:
-	rts
-
-CoopP2GetCollisionTypeAtPosition:
-	;Preserve the caller's collision-offset index.
-	pha
-	lda CoopP2YHi
-	sta $10
-	lda CoopP2XHi
-	sta $12
-	lda CoopP2Y
-	sta $01
-	lda CoopP2X
-	sta $00
-	pla
-	jmp GetCollisionTypeAtPosition
 .endif
 
 ;UNUSED SPACE
