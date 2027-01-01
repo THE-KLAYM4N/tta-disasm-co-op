@@ -10737,6 +10737,9 @@ TitlePasswordCheck_PRG4_Done:
 
 
 
+
+
+;UNUSED SPACE
 .ifdef VER_COOP
 ;Minimal independent P2 horizontal input/motion prototype.
 ;One pixel per frame; collision and acceleration are intentionally deferred.
@@ -10775,7 +10778,6 @@ CoopP2UpdateX_Exit:
 	rts
 .endif
 
-;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$B1 bytes of free space available
 	;.db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
