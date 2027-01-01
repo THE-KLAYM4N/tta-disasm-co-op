@@ -10749,7 +10749,7 @@ InitCoopPRGRAM_PRG4:
 	lda #$80
 	sta $A001
 	lda #$00
-	ldx #$21
+	ldx #$25
 InitCoopPRGRAM_PRG4_Clear:
 	sta $6000,x
 	dex
