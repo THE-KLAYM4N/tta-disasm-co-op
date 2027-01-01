@@ -154,6 +154,30 @@ p1_y_move = prg0[p1_y_move_start:p1_y_move_end]
 assert "ldx #$08" in p1_y_move and "jmp MovePlayerX_EntY" in p1_y_move, (
     "P1 Y integration must continue to select the Y aliases through X=$08"
 )
+# The isolated P2 integrator must mirror the P1 signed 4.4 arithmetic,
+# update only P2's five-byte Y state, and remain unconnected until collision
+# response is implemented (otherwise a falling player could pass through floors).
+p2_y_integrator_start = prg1.index("CoopP2IntegrateY_PRG1:")
+p2_y_integrator_end = prg1.index("\n.endif", p2_y_integrator_start)
+p2_y_integrator = prg1[p2_y_integrator_start:p2_y_integrator_end]
+for token in (
+    "lda CoopP2YVel", "cmp #$38", "lda #$38",
+    "asl", "lsr", "ora #$F0", "adc CoopP2YLo",
+    "sta CoopP2YLo", "adc CoopP2Y", "sta CoopP2Y",
+    "adc CoopP2YHi", "sta CoopP2YHi", "\\trts",
+):
+    assert token in p2_y_integrator, (
+        f"P2 fixed-point Y integrator missing: {token}"
+    )
+for token in ("PlayerYLo", "PlayerYVel", "PlayerYHi", "PlayerXLo", "PlayerXHi"):
+    assert token not in p2_y_integrator, (
+        f"P2 Y integrator must not alias P1 state: {token}"
+    )
+assert "CoopP2IntegrateY_PRG1" not in prg7, (
+    "P2 Y integrator must not enter gameplay before collision response is implemented"
+)
+print("USA P2 isolated fixed-point Y integrator source audit: OK")
+
 print("USA P2 vertical fixed-point layout audit: OK")
 
 p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
