@@ -2,6 +2,7 @@
 """Static guardrails for the optional USA NES 2.0 / PRG-RAM target."""
 
 from pathlib import Path
+import re
 
 root = Path(__file__).resolve().parents[1]
 tta = (root / "tta.asm").read_text()
@@ -120,16 +121,19 @@ assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
 assert "jmp CoopP2UpdateX_Exit" in p2_move, (
     "leftward borrow must not fall through into rightward movement"
 )
-assert all(symbol not in p2_move for symbol in ("PlayerX", "PlayerXVel", "JoypadCur")), (
+assert not re.search(r"\\b(PlayerX|PlayerXVel|JoypadCur)\\b", p2_move), (
     "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
 )
 main_start = prg7.index("RunGameSubmode_MainGamePlay:")
 main_end = prg7.index("RunGameSubmode_MainGamePlay_NoPlayerPlatform:", main_start)
 main = prg7[main_start:main_end]
-assert main.index("jsr ControlPlayer_L") < main.index("jsr CoopP2UpdateX_PRG4"), (
+assert main.index("jsr ControlPlayer_L") < main.index("jsr CoopP2UpdateX_L"), (
     "P2 horizontal prototype must run after P1's original player update"
 )
-assert "lda #$39\\n\\tjsr LoadPRGBank" in main, "P2 update must map the PRG4 helper bank"
-assert main.index("jsr CoopP2UpdateX_PRG4") < main.index("jsr RestorePRGBank"), (
+wrapper_start = prg7.index("CoopP2UpdateX_L:")
+wrapper_end = prg7.index(".endif", wrapper_start)
+wrapper = prg7[wrapper_start:wrapper_end]
+assert "lda #$39\\n\\tjsr LoadPRGBank" in wrapper, "P2 update must map the PRG4 helper bank"
+assert wrapper.index("jsr CoopP2UpdateX_PRG4") < wrapper.index("jmp RestorePRGBank"), (
     "the original PRG bank must be restored after P2 horizontal update"
 )
