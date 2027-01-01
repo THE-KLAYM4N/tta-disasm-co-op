@@ -260,3 +260,20 @@ assert run_p2_x_helper(1, 0, 0x01, 0x55, 0x06) == (0x55, 0x06)
 # Left has priority if opposing directions are held simultaneously.
 assert run_p2_x_helper(1, 1, 0x03, 0x55, 0x06) == (0x54, 0x06)
 print("USA P2 horizontal helper behavior: OK")
+
+# Guard the current bank-space assumptions used when planning further P2 code.
+# These are source-declared tail budgets; the assembler's .org checks remain authoritative.
+for source, marker in (
+    (prg4, "$62 bytes of free space available"),
+    (prg5, "$A5 bytes of free space available"),
+    (prg6, "$01 bytes of free space available"),
+):
+    assert marker in source, f"Unexpected USA bank tail budget: expected {marker}"
+prg7_usa_tail = prg7[prg7.index(";UNUSED SPACE"):]
+assert "$55 bytes of free space available" in prg7_usa_tail, (
+    "Unexpected USA fixed-bank tail budget"
+)
+bank_audit = (root / "docs/USA_COOP_PRG_BANK_CAPACITY_AUDIT.md").read_text()
+for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively full"):
+    assert expected in bank_audit, f"PRG bank capacity audit is missing: {expected}"
+
