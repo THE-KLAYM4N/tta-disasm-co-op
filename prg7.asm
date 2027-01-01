@@ -6779,8 +6779,19 @@ InitPlayer_L:
 	lda #$30
 .endif
 	jsr LoadPRGBank
-	;Init player
-	jmp InitPlayer
+	;Init player and return to the fixed-bank wrapper.
+	jsr InitPlayer
+.ifdef VER_COOP
+	;Initialize P2 only after P1's spawn coordinates have been established.
+	lda CoopModeFlag
+	beq InitPlayer_L_NoCoop
+	lda #$39
+	jsr LoadPRGBank
+	jsr InitCoopPlayer2State_PRG4
+	jsr RestorePRGBank
+InitPlayer_L_NoCoop:
+.endif
+	jmp RestorePRGBank
 
 ;USA-only shared effects separated from the per-player mode update.
 ;A future second-player pass must not call this routine again.
