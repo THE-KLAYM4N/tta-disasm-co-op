@@ -58,3 +58,29 @@ The HUD currently occupies fixed OAM entries and displays one HP value (`CurHP`)
 - Test stars, damage, HP, death and respawn independently.
 - Inspect OAM usage and scanline sprite overflow in the busiest levels.
 - Verify bank switching and IRQ timing after any mapper-related change.
+
+## Follow-up source audit: title flow, player loop and OAM
+
+### Title-screen START behavior
+
+In the USA/EUR title routine, START on controller 1 sets `JoypadIndex=0`; START on controller 2 sets `JoypadIndex=1`. The routine then starts the original flash/character-select flow. This is a one-controller selection mechanism, not a 1P/2P mode selector. Co-op selection must be introduced explicitly and must not reinterpret `JoypadIndex` as a player count: downstream routines use it to choose which controller drives the existing player.
+
+A safe menu change needs its own mode flag, initialized to 1P on reset/title entry, and a visible selection cursor/text update. The original 1P path should continue to use the existing `JoypadIndex` semantics.
+
+### Gameplay update ordering
+
+The existing gameplay loop updates the player through `ControlPlayer_L`, then updates water audio state, effects, level scrolling, enemies, platform wall collision, and player screen position. This means a second player pass cannot simply be appended after the entire frame: player collision and platform handling are interleaved with world/enemy updates. The eventual co-op loop should define a clear shared-world update boundary and ensure player-vs-world collision is run for both players without updating shared enemies/effects twice.
+
+The player mode routine in `prg0.asm` performs hazard/death handling, horizontal and vertical movement, tile collision, slide, scroll, animation, screen position and run handling. It also reads/writes camera shake and shared enemy/player collision scratch. A context-switch prototype must account for scratch and side effects, not only the symbols prefixed `Player`.
+
+### OAM allocation
+
+`DrawEnemySprites` draws HUD first, then effects/special objects, then the main player from `Enemy_Sprite+$0F` using `CurCharacter`, `PlayerSpriteProps` and the player's screen coordinates. The current HUD clears/reserves OAM bytes $00-$2F (12 hardware sprites) and the main player begins at OAM offset $40 (sprite slot 16). A second player will need a separate OAM drawing pass and a dedicated sprite record/character selector. It must not reuse the main player's `Enemy_Sprite+$0F` slot or the global `CurCharacter`/screen coordinates.
+
+### Mapper evidence
+
+The PRG7 source contains explicit MMC3 register writes to $8000/$8001 (bank select/data), $A000 (mirroring), $C000/$C001 (IRQ latch/reload) and $E000/$E001 (IRQ disable/enable). The same file has separate CHR/PRG bank loader routines. This confirms that an MMC5 port is a substantial mapper-layer change. The 8x16 sprite setting is a PPUCTRL bit and should be tested independently from mapper work; do not globally set it until the CHR tile layout and sprite tile numbering have been checked.
+
+## Current implementation status
+
+No gameplay assembly has been changed yet. The commits so far add design/audit documentation only. This is intentional: the player state is not contiguous, RAM overlaps across gameplay and non-gameplay modes, and the OAM path has shared scratch dependencies. The next code change should be a narrowly scoped, reversible menu-mode flag and UI change after locating the title-screen text/cursor VRAM update path; it should not yet activate a second physics pass.
