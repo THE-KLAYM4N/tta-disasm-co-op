@@ -10652,6 +10652,51 @@ Enemy58:
 Enemy58_Exit:
 	rts
 
+;TITLE PASSWORD CHECK (SWITCHABLE PRG4)
+;Called from fixed PRG7 with PRG4 mapped at $8000-$BFFF.
+;All password tables remain in the fixed PRG7 window.
+TitlePasswordCheck_PRG4:
+	ldx #$00
+TitlePasswordCheck_PRG4_Loop:
+	;Get password data pointer
+	txa
+	asl
+	tay
+	lda PasswordDataPointerTable,y
+	sta $00
+	lda PasswordDataPointerTable+1,y
+	sta $01
+	;If no buttons pressed, go to next password
+	lda TempJoypadDown
+.ifndef VER_JPN
+	ora TempJoypadDown+1
+.endif
+	beq TitlePasswordCheck_PRG4_Next
+	;Check if buttons pressed match password data value
+	ldy StageSelectOffset,x
+	cmp ($00),y
+	bne TitlePasswordCheck_PRG4_Clear
+	;Increment password offset
+	iny
+	sty StageSelectOffset,x
+	;Check for end of password
+	lda ($00),y
+	cmp #$FF
+	bne TitlePasswordCheck_PRG4_Next
+	;Set password flags
+	lda StageSelectFlagTable,x
+	sta StageSelectFlags
+TitlePasswordCheck_PRG4_Clear:
+	;Clear password offset
+	lda #$00
+	sta StageSelectOffset,x
+TitlePasswordCheck_PRG4_Next:
+	;Loop for each password
+	inx
+	cpx #$03
+	bcc TitlePasswordCheck_PRG4_Loop
+	rts
+
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$B1 bytes of free space available
