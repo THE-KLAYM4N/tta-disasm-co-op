@@ -72,7 +72,7 @@ The current `CurHP` is `$07E4`. The fall path in `UpdatePlayerScreenPosition` wr
 
 ## Input ownership
 
-`ReadInput` reads controller 1 and controller 2 into separate `JoypadDown/Cur` pairs. In USA/EUR, it then checks `JoypadIndex`; when nonzero it copies controller 2 values over controller 1. This is the original single-player controller-selection feature.
+`ReadInput` reads controller 1 and controller 2 into separate `JoypadDown/Cur` pairs. In USA/EUR, it checks `CoopModeFlag` first: when nonzero it exits without overwriting controller 1, preserving both physical pad pairs for co-op. When zero, the original `JoypadIndex` behavior remains: a nonzero index copies controller 2 values over controller 1. This conditional was implemented in PRG7 and passes the three-region build workflow. This is the original single-player controller-selection feature.
 
 For co-op:
 - keep `JoypadDown/Cur` and `JoypadDown/Cur+1` intact as P1/P2 input;
@@ -85,7 +85,7 @@ Japan has no `JoypadIndex` block in this routine, so the conditional must remain
 
 ## Safe implementation sequence
 
-1. **Input ownership patch:** conditionalize only the USA/EUR joypad overwrite on `CoopModeFlag`; keep the JPN build path unchanged. Verify 1P behavior and all three builds.
+1. **Input ownership patch — implemented:** conditionalize only the USA/EUR joypad overwrite on `CoopModeFlag`; keep the JPN build path unchanged. USA/EUR/JPN assembly CI passes. Runtime controller verification is still pending.
 2. **Shared-work extraction:** move/guard camera shake, bubble timers, attack/effect simulation and camera scroll so they execute once. Verify the original 1P path remains byte-for-byte behaviorally equivalent in emulator.
 3. **Dedicated P2 storage and initialization:** allocate only explicitly audited bytes; initialize P2 at a safe spawn point and add a separate character/HP/render record.
 4. **Second physics pass:** add explicit player context switching or refactor player routines; do not copy all WRAM. Add collision and platform tests.
