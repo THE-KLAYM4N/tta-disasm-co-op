@@ -150,3 +150,11 @@ assert control.index("jsr UpdatePlayerSharedFrame_USA") < control.index("jsr Loa
     "shared frame and P2 update must run before the original P1 control pass"
 )
 
+
+
+# Keep the architecture record aligned with the implementation, not the original proposal.
+design = (root / "docs/USA_COOP_EXPANDED_RAM_TARGET.md").read_text()
+assert "partially implemented USA-only expanded-board prototype" in design
+assert "InitCoopPRGRAM_PRG4" in design and "PRG4's USA free-space region" in design
+assert "No emulator runtime session" in design
+assert "P2 vertical physics, jump, collision" in design
