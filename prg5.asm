@@ -11272,7 +11272,7 @@ InitCoopPlayer2State_NoCarry:
 
 ;P2 vertical geometry query; caller maps this PRG5 helper bank.
 .ifdef VER_COOP
-CoopP2ProbeVerticalGeometry_PRG4:
+CoopP2ProbeVerticalGeometry_PRG5:
 	;Capture type, tile ID and out-of-bounds status for both centerline probes.
 	;The query is side-effect-free: no special-tile pickup or destruction.
 	lda #$00
@@ -11306,6 +11306,7 @@ CoopP2GetCollisionTypeAtPosition:
 	sta $00
 	pla
 	jmp GetCollisionTypeAtPosition
+.endif
 
 ;UNUSED SPACE
 
