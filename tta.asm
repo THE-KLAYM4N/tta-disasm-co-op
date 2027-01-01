@@ -20,10 +20,17 @@ VER_USA = 1
 ;;;;;;;;;;;;;
 ;INES HEADER;
 ;;;;;;;;;;;;;
+.ifdef VER_COOP
+	;NES 2.0, mapper 4, 8 KiB volatile PRG-RAM, no PRG-NVRAM.
+	;This output requires a board/emulator configuration that provides PRG-RAM.
+	.db $4E,$45,$53,$1A,$08,$10,$40,$08
+	.db $00,$00,$07,$00,$00,$00,$00,$00
+.else
 .ifdef VER_JPN
 	.incbin "header_j.bin"
 .else ;VER_EUR or VER_USA
 	.incbin "header.bin"
+.endif
 .endif
 
 ;;;;;;;;;
