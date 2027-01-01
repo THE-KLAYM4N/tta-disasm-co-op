@@ -48,9 +48,24 @@ The normal airborne acceleration is applied directly to `PlayerYVel` in PRG0's `
 - Wall-hit path: for the applicable wall-hit timer state, replaces Y velocity with `$00` or `$04`, clears the fractional Y velocity byte, and skips the normal acceleration addition.
 - After this acceleration, fly-specific logic can further modify Y velocity.
 
-The routine is entered from `HandlePlayerJump` for airborne and relevant wall/quicksand cases. The regular movement pass later applies `PlayerYAccel` separately in `HandlePlayerMovementY`; the four PRG5 current writers feed that separate accumulator. Therefore the prior statement that the ordinary gravity source remained unknown was too broad: the default airborne gravity-like increment is identified as `$05`, with the slow-fall modifier `$01`. This is a per-invocation increment, not a universal constant for every movement mode.
+The routine is entered from `HandlePlayerJump`, which is called during `HandlePlayerMovementX`. In the normal `PlayerModeSub1` pass the order is `HandlePlayerMovementX` (and thus jump/air handling) followed by `HandlePlayerMovementY`, collision, slide, scroll, animation and projection. Thus the +$05 / +$01 airborne increment occurs in the horizontal movement stage, before the vertical acceleration accumulator is applied and before collision resolution. It is a per-pass increment, not a universal constant for every movement mode.
+
+The regular movement pass later applies `PlayerYAccel` separately in `HandlePlayerMovementY`; the four PRG5 current writers feed that separate accumulator. Therefore the prior statement that the ordinary gravity source remained unknown was too broad: the default airborne gravity-like increment is identified as `$05`, with the slow-fall modifier `$01`.
 
 For P2, reproducing ordinary airborne motion requires its own airborne update logic and cadence, plus independent slow-fall input handling. Do not copy the whole P1 routine: it also reads P1 quicksand, wall-hit, fly, character and input state.
+
+## Airborne/grounded lifecycle facts
+
+Direct `PlayerInAirFlag` writes found in PRG0 include:
+
+- `HandlePlayerCollision`: when no ground/platform is found while previously grounded, clears Y velocity and sets airborne.
+- `SetPlayerGrounded`: clears airborne state, Y velocity, fly-up timer, pound/stomp state and several wall/water animation states. It is reached through the landing checks after bottom collision probes and platform collision.
+- `SetPlayerInAir`: sets airborne and clears fly-wait/fly timers; jump setup writes jump velocity before calling it.
+- `SetPlayerStomp`: sets airborne, assigns Y velocity `$C0`, then enters airborne handling.
+- Water handling can write `$E0` to `PlayerInAirFlag` as a special swimming state; it is not a simple boolean and is excluded from P2 v0.
+- `AccelPlayerInWaterX` temporarily forces grounded state around the horizontal acceleration calculation, then restores the prior state. A P2 implementation must not reuse this routine with shared state.
+
+These paths show why the P2 motion mode cannot be represented solely as a grounded boolean if later water/wall mechanics are added. For the restricted v0, keep a clearly defined two-state ground/air model and exclude the special water sentinel.
 
 ## Important implications
 
@@ -74,7 +89,7 @@ The first Dizzy P2 motion milestone should explicitly support only ordinary grou
 
 ## Remaining work
 
-- Verify the exact call cadence of `HandlePlayerInAir` relative to `HandlePlayerMovementY` and other per-frame submodes before implementing the P2 airborne update.
+- Confirm any non-`PlayerModeSub1` callers of the movement routines and whether P2's chosen reduced frame pass should mirror the same order.
 - Trace the exact jump-edge and grounded-state lifecycle, including landing and collision response.
 - Verify whether PRG5 current interactions are scheduled before or after the player movement pass and how often the acceleration accumulator is consumed.
 - Validate the candidate P2 state range in an emulator before adding symbols or executable code.
