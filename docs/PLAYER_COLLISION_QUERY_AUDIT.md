@@ -87,3 +87,36 @@ This means the existing geometry routine is the appropriate primitive for a futu
 - The P1 caller logic itself remains tightly bound to global P1 fields (including collision offsets and collision result storage). A P2 pass still needs a player-context binding layer before these routines can be reused safely.
 - This audit does not claim that P2 movement, collision, death, or special-tile interaction is implemented.
 
+## USA geometry-query register and scratch contract
+
+Instruction-level review of `GetCollisionTypeAtPosition`, `GetCollisionOffsetSub`, and `GetCollisionTileSub` establishes this concrete calling contract for any future P2 caller:
+
+**Inputs**
+- A: collision-offset index (the routine doubles it and uses the resulting Y as the `CollisionOffsetTable` entry index).
+- Y is overwritten immediately; callers must not expect the incoming Y to survive.
+- `$00/$01`: world X/Y low bytes.
+- `$10/$12`: world Y/X high bytes.
+- Global level geometry flags, area metadata, and level-data pointers must already describe the active world.
+
+**Outputs**
+- A: collision type.
+- Y: collision tile ID (or zero when the position is outside collision bounds).
+- Carry: clear on a normal collision lookup; set on the out-of-bounds `NoColl` return.
+- X: preserved by `GetCollisionOffsetSub` across `GetCollisionTileSub` using a temporary save in `$07`.
+
+**Clobbered scratch**
+- `$00-$04`: used as temporary metatile/pointer/index values by `GetCollisionTileSub`.
+- `$07`: temporary X save around the banked tile lookup.
+- `$10-$13`: adjusted collision world coordinates and tile coordinates.
+- A and Y are outputs, not preserved registers. Processor flags are not preserved; carry is specifically meaningful at the `GetCollisionOffsetSub` return.
+
+**Bank behavior**
+- `GetCollisionTileSub` calls `LoadLevelPRGBank` and exits through `RestoreLevelPRGBank`. The collision query therefore depends on the fixed-bank call path and the existing level-bank save/restore contract. A caller must not assume the level PRG bank remains mapped after the query.
+- The level-3 boss-area X-wrap and vertical/tall/horizontal bounds handling are inside the shared geometry path and must remain common to P1 and P2.
+
+### Consequence for a player-context adapter
+
+A future P2 adapter cannot keep persistent P2 coordinates in the query scratch locations: those bytes are overwritten during every query, including the tile-table lookup. It must load P2's world coordinates into the four input scratch bytes immediately before each call and treat the scratch region as disposable afterward. It must also preserve any live P2 values currently held in A/Y or in `$00-$04/$07/$10-$13` before entering the query, or arrange the P2 context so those values are not live there.
+
+This is an API contract extracted from the current source, not a new assembly routine. No RAM range is approved or allocated by this audit.
+
