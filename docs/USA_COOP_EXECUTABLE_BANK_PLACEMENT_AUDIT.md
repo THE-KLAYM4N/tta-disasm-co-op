@@ -1,6 +1,6 @@
 # USA co-op executable bank placement audit
 
-Status: source-level bank-visibility audit. No new gameplay routine is placed by this document.
+Status: source-level bank-visibility audit and executable placement record for the isolated P2 horizontal prototype.
 
 ## Relevant USA PRG mapping
 
@@ -34,6 +34,6 @@ A correct P2 vertical/collision implementation needs a bank-placement strategy, 
 - USA/EUR bank identities and fixed-bank wrappers: source-audited.
 - PRG1/PRG4 level-data overlap: source-audited through `LoadLevelPRGBank` and collision call chain.
 - PRG2/PRG3/PRG6 full data-pointer reachability: not exhaustively audited.
-- The P2 horizontal prototype is placed in PRG1's `$D3`-byte tail and invoked through a fixed-bank temporary bank swap; its body has no level-data references.
+- `CoopP2UpdateX_PRG1` places the P2 horizontal prototype in PRG1's `$D3`-byte tail and invokes it through a fixed-bank temporary bank swap; its body has no level-data references.
 - The PRG5 shared-frame routine is restored before PRG1 is mapped, avoiding nested use of the single `SaveBank` slot.
 - No emulator runtime validation performed.
