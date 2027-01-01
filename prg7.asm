@@ -2811,6 +2811,16 @@ RunGameSubmode_MainGamePlay_NoClearTTSound:
 	jsr CheckLevelEnemies
 	;Control player
 	jsr ControlPlayer_L
+.ifdef VER_COOP
+	;Run the independent P2 horizontal prototype after P1's normal pass.
+	lda CoopModeFlag
+	beq RunGameSubmode_MainGamePlay_NoP2X
+	lda #$39
+	jsr LoadPRGBank
+	jsr CoopP2UpdateX_PRG4
+	jsr RestorePRGBank
+RunGameSubmode_MainGamePlay_NoP2X:
+.endif
 	;Set sound water flag
 	lda PlayerInWaterFlag
 	sta SoundWaterFlag
