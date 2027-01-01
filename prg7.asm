@@ -2811,10 +2811,6 @@ RunGameSubmode_MainGamePlay_NoClearTTSound:
 	jsr CheckLevelEnemies
 	;Control player
 	jsr ControlPlayer_L
-.ifdef VER_COOP
-	;Run the P2 prototype; its mode byte gates single-player frames.
-	jsr CoopP2UpdateX_L
-.endif
 	;Set sound water flag
 	lda PlayerInWaterFlag
 	sta SoundWaterFlag
@@ -6801,6 +6797,14 @@ InitPlayer_L_NoCoop:
 ;A future second-player pass must not call this routine again.
 .ifdef VER_USA
 UpdatePlayerSharedFrame_USA:
+.ifdef VER_COOP
+	;Run shared effects and P2's isolated horizontal update from PRG5.
+	lda #$3B
+	jsr LoadPRGBank
+	jsr UpdatePlayerSharedFrame_USA_PRG5
+	jsr CoopP2UpdateX_PRG5
+	jmp RestorePRGBank
+.else
 	;Clear camera shake Y position.
 	lda #$00
 	sta CameraShakeY
@@ -6822,6 +6826,7 @@ UpdatePlayerSharedFrame_USA_NoShake:
 	inc BubbleAnimTimer
 UpdatePlayerSharedFrame_USA_Exit:
 	rts
+.endif
 .endif
 
 ControlPlayer_L:
@@ -9749,15 +9754,6 @@ TitleMenu2PStrip:
 
 
 
-
-.ifdef VER_COOP
-;Switch to PRG4 for the independent P2 horizontal update.
-CoopP2UpdateX_L:
-	lda #$39
-	jsr LoadPRGBank
-	jsr CoopP2UpdateX_PRG4
-	jmp RestorePRGBank
-.endif
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
