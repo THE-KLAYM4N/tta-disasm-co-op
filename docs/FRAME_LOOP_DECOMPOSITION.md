@@ -72,16 +72,22 @@ The current `CurHP` is `$07E4`. The fall path in `UpdatePlayerScreenPosition` wr
 
 ## Input ownership
 
-`ReadInput` reads controller 1 and controller 2 into separate `JoypadDown/Cur` pairs in all three regions. In USA/EUR, it checks `CoopModeFlag` first: when nonzero it exits without overwriting controller 1; when zero, the original `JoypadIndex` behavior remains. JPN has no JoypadIndex overwrite and already retains both pairs. The title helper now allows pad 2 START to select co-op in all regions. Assembly CI passes; runtime controller verification remains pending.
+The fixed-bank `ReadInput` routine samples both hardware ports into temporary bytes, but the committed regional paths do not publish both pads identically:
 
-For co-op:
+- USA/EUR call `ReadInput_Set` for both controller records. When `CoopModeFlag` is nonzero, they bypass the original `JoypadIndex` copy; in 1P they preserve the original selected-controller behavior.
+- JPN compiles out the second `ReadInput_Set` call entirely. Only the first logical controller record is refreshed. It is therefore **not yet a two-controller input path**.
+- The title helper now allows pad-2 START to select co-op only in USA/EUR. JPN remains pad-1-only and explicitly selects 1P.
+
+The DMC input-mismatch workaround still clears both records. Runtime input verification remains pending in every region.
+
+For co-op in USA/EUR:
 - keep `JoypadDown/Cur` and `JoypadDown/Cur+1` intact as P1/P2 input;
-- bypass the overwrite only while `CoopModeFlag` is nonzero;
-- preserve the existing `JoypadIndex` overwrite for 1P;
-- ensure all gameplay calls that currently read `JoypadDown/Cur` are run with the intended player's logical input selected, or refactor them to accept a player input pointer/index;
+- bypass the JoypadIndex overwrite only while `CoopModeFlag` is nonzero;
+- preserve the existing JoypadIndex overwrite for 1P;
+- ensure gameplay routines that read `JoypadDown/Cur` are run with the intended player's logical input selected, or refactor them to accept a player input pointer/index;
 - do not change the DMC input-mismatch workaround that clears both pads.
 
-Japan has no `JoypadIndex` block in this routine, so the conditional must remain region-safe.
+JPN requires a separate, verified second-controller input implementation before its title menu can offer co-op.
 
 ## Safe implementation sequence
 
