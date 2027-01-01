@@ -11319,27 +11319,19 @@ CoopP2UpdateX_PRG5:
 	lda CoopP2Mode
 	beq CoopP2UpdateX_PRG5_Exit
 	lda CoopP2JoypadCur
-	and #(JOY_LEFT|JOY_RIGHT)
-	cmp #JOY_LEFT
-	beq CoopP2UpdateX_PRG5_Left
-	cmp #JOY_RIGHT
-	beq CoopP2UpdateX_PRG5_Right
-	lda #$00
-	sta CoopP2XVel
-	rts
-CoopP2UpdateX_PRG5_Left:
-	lda #$F0
-	sta CoopP2XVel
+	and #JOY_LEFT
+	beq CoopP2UpdateX_PRG5_CheckRight
 	sec
 	lda CoopP2X
 	sbc #$01
 	sta CoopP2X
 	bcs CoopP2UpdateX_PRG5_Exit
 	dec CoopP2XHi
-	jmp CoopP2UpdateX_PRG5_Exit
-CoopP2UpdateX_PRG5_Right:
-	lda #$10
-	sta CoopP2XVel
+	rts
+CoopP2UpdateX_PRG5_CheckRight:
+	lda CoopP2JoypadCur
+	and #JOY_RIGHT
+	beq CoopP2UpdateX_PRG5_Exit
 	clc
 	lda CoopP2X
 	adc #$01
@@ -11348,7 +11340,6 @@ CoopP2UpdateX_PRG5_Right:
 	inc CoopP2XHi
 CoopP2UpdateX_PRG5_Exit:
 	rts
-.endif
 
 
 ;.ifdef VER_JPN
