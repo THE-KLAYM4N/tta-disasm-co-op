@@ -10744,7 +10744,7 @@ TitlePasswordCheck_PRG4_Done:
 
 
 .ifdef VER_COOP
-;Enable MMC3 PRG-RAM and clear the 32-byte co-op state window.
+;Enable MMC3 PRG-RAM and clear the 36-byte co-op state window.
 ;P2 vertical geometry query; caller maps this PRG4 helper bank.
 .ifdef VER_COOP
 CoopP2ProbeVerticalGeometry_PRG4:
