@@ -78,6 +78,6 @@ These are storage reservations only. They are deliberately not aliases for P1 ze
 
 ## P2 spawn seed
 
-On the USA co-op target, the main level-load path now calls `InitCoopPlayer2State` immediately after the original `InitPlayer_L`. The routine copies P1's complete three-byte world Y coordinate and fractional/high X components, then seeds P2 sixteen pixels to the right with carry propagation into the high X byte. It initializes P2 movement, platform, projection, hurt/death, attack and effect fields without writing to P1's zero-page state.
+On the USA co-op target, the main level-load path now calls `InitCoopPlayer2State` immediately after the original `InitPlayer_L`. The routine clears the P2 context range `$6002-$601F` while preserving the two live input bytes, copies P1's complete three-byte world Y coordinate and fractional/high X components, then seeds P2 sixteen pixels to the right with carry propagation into the high X byte. It sets P2's initial mode and does not write to P1's zero-page state. The compact loop keeps the initializer inside the fixed USA PRG bank's actual free-space limit.
 
 This is only a provisional spawn seed. It does not yet test whether the adjacent tile is clear, assign Dizzy's character ID or starting health, render P2, or run P2 physics. The static source test checks call ordering and coordinate-copy logic; the ROM build must still validate bank-space limits.
