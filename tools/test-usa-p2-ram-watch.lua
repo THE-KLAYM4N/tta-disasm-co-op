@@ -96,7 +96,9 @@ assert(type(exit_callback) == "function", "exit cleanup callback was not registe
 -- Normal completion already called finish(); the exit callback must be harmless.
 exit_callback()
 
-assert(csv:find("frame,pc,prg_bank_8k,coop_mode,address,value", 1, true))
+assert(csv:find("frame,pc,prg_bank_8k,coop_mode,address,value\\n", 1, true))
+local _, line_count = csv:gsub("\\n", "")
+assert(line_count == 270, "CSV should contain one header and all 269 captured writes")
 local expected = {
     "$8123,3,$00,$05E3",
     "$A123,5,$00,$05E4",
