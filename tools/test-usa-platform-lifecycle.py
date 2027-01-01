@@ -7,10 +7,12 @@ prg7 = Path("prg7.asm").read_text(encoding="utf-8")
 
 
 def section(source: str, start: str, end: str) -> str:
-    a = source.find("\\n" + start + "\\n")\n    if a < 0 and source.startswith(start + "\\n"):\n        a = 0
+    a = source.find("\n" + start + "\n")
+    if a < 0 and source.startswith(start + "\n"):
+        a = 0
     if a < 0:
         raise AssertionError(f"missing label: {start}")
-    b = source.find("\\n" + end + "\\n", a + len(start) + 2)
+    b = source.find("\n" + end + "\n", a + len(start) + 2)
     if b < 0:
         raise AssertionError(f"missing end label: {end}")
     return source[a:b]
