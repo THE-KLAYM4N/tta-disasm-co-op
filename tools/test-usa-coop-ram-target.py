@@ -279,3 +279,109 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
         f"PRG bank capacity audit is missing: {expected}"
     )
 
+
+
+# Execute the actual P2 initializer to verify its RAM footprint and spawn math.
+def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
+    source_lines = prg5.splitlines()
+    start = next(i for i, line in enumerate(source_lines)
+                 if line.strip() == "InitCoopPlayer2State_PRG5:")
+    body = []
+    for line in source_lines[start + 1:]:
+        stripped = line.split(";", 1)[0].strip()
+        if stripped == ".endif":
+            break
+        if stripped and not stripped.startswith("."):
+            body.append(stripped)
+
+    labels = {}
+    instructions = []
+    for line in body:
+        if line.endswith(":"):
+            labels[line[:-1]] = len(instructions)
+        else:
+            instructions.append(line)
+
+    addresses = {name: address for name, address in p2_ram_symbols.items()}
+    memory = {address: 0xA5 for address in range(0x6000, 0x6020)}
+    memory[0x6000] = 0x5A  # Physical P2 input snapshots must survive init.
+    memory[0x6001] = 0xC3
+    memory.update({
+        "PlayerXLo": player_x_lo, "PlayerXHi": player_x_hi,
+        "PlayerX": player_x, "PlayerYLo": player_y_lo,
+        "PlayerY": player_y, "PlayerYHi": player_y_hi,
+    })
+    a = 0
+    x = 0
+    carry = 0
+    zero = False
+    negative = False
+    pc = 0
+    for _ in range(200):
+        ins = instructions[pc]
+        pc += 1
+        op, _, arg = ins.partition(" ")
+        arg = arg.strip()
+        if op == "ldx":
+            x = int(arg[2:], 16) & 0xFF
+            zero, negative = x == 0, bool(x & 0x80)
+        elif op == "lda":
+            if arg.startswith("#$"):
+                a = int(arg[2:], 16)
+            else:
+                a = memory[arg]
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "sta":
+            name, indexed, _ = arg.partition(",")
+            address = addresses[name]
+            if indexed.strip() == "x":
+                address = (address + x) & 0xFFFF
+            memory[address] = a
+        elif op == "dex":
+            x = (x - 1) & 0xFF
+            zero, negative = x == 0, bool(x & 0x80)
+        elif op == "bpl":
+            if not negative:
+                pc = labels[arg]
+        elif op == "clc":
+            carry = 0
+        elif op == "adc":
+            value = int(arg[2:], 16)
+            result = a + value + carry
+            carry = int(result > 0xFF)
+            a = result & 0xFF
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "bcc":
+            if not carry:
+                pc = labels[arg]
+        elif op == "inc":
+            address = addresses[arg]
+            memory[address] = (memory[address] + 1) & 0xFF
+            zero, negative = memory[address] == 0, bool(memory[address] & 0x80)
+        elif op == "rts":
+            return memory
+        else:
+            raise AssertionError(f"Unsupported instruction in P2 initializer: {ins}")
+        assert 0 <= pc <= len(instructions), f"Invalid branch target after {ins}"
+    raise AssertionError("P2 initializer did not return")
+
+for player_x, expected_x, expected_x_hi in (
+    (0x20, 0x30, 0x04),
+    (0xF8, 0x08, 0x05),
+):
+    result = run_p2_init(0x34, 0x04, player_x, 0x56, 0x78, 0x09)
+    assert result[0x6000] == 0x5A and result[0x6001] == 0xC3, (
+        "P2 initialization must preserve both physical controller snapshots"
+    )
+    assert all(result[address] == 0 for address in range(0x6002, 0x6020)), (
+        "P2 initialization must clear all reserved context bytes before seeding"
+    )
+    assert result[0x6002] == 0x34 and result[0x6004] == expected_x_hi, (
+        "P2 spawn must copy P1's low/high world-X bytes and propagate +16px carry"
+    )
+    assert result[0x6003] == expected_x, "P2 spawn must be offset 16 pixels right of P1"
+    assert (result[0x6007], result[0x6008], result[0x6009]) == (0x56, 0x78, 0x09), (
+        "P2 spawn must copy the complete P1 world-Y coordinate"
+    )
+    assert result[0x600C] == 1, "P2 initialization must activate the second player"
+print("USA P2 initializer behavior: OK")
