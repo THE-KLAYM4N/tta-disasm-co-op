@@ -10770,26 +10770,7 @@ CoopP2UpdateX_PRG4_CheckRight:
 	bcc CoopP2UpdateX_PRG4_Exit
 	inc CoopP2XHi
 CoopP2UpdateX_PRG4_Exit:
-	;Vertical velocity uses the same signed 4.4 format as P1.
-	;Acceleration is player-local and consumed only by this P2 pass.
-	lda CoopP2YAccel
-	beq CoopP2UpdateY_PRG4_Move
-	clc
-	adc CoopP2YVel
-	bpl CoopP2UpdateY_PRG4_Down
-	cmp #$DD
-	bcs CoopP2UpdateY_PRG4_StoreVel
-	lda #$DD
-	bne CoopP2UpdateY_PRG4_StoreVel
-CoopP2UpdateY_PRG4_Down:
-	cmp #$23
-	bcc CoopP2UpdateY_PRG4_StoreVel
-	lda #$23
-CoopP2UpdateY_PRG4_StoreVel:
-	sta CoopP2YVel
-	lda #$00
-	sta CoopP2YAccel
-CoopP2UpdateY_PRG4_Move:
+	;Integrate P2's signed 4.4 vertical velocity into its own Y position.
 	lda CoopP2YVel
 	bmi CoopP2UpdateY_PRG4_Apply
 	cmp #$38
