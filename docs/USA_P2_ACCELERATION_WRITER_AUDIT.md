@@ -19,7 +19,7 @@ All direct references are in PRG0.
 | 2320 | write from `PlayerSlideSlopeGrade` | `HandlePlayerSlide` transfers slope grade into X acceleration | Sliding/slope physics must be deferred or independently modeled |
 | 2473 | write zero | wall collision clears slide velocity, X acceleration and X velocity | P1 wall response; do not share |
 
-There is no direct writer that establishes a universal constant horizontal acceleration. The normal acceleration is selected indirectly from `PlayerAccelData` and `PlayerAccelLoData` based on character, B-button/run state, direction and grounded/airborne state. The remaining explicit writer is slope-slide acceleration.
+There is no normal-movement writer to `PlayerXAccel`: the normal horizontal acceleration routine (`AccelPlayerX` / `AccelPlayerXSub`) reads `PlayerAccelData` and `PlayerAccelLoData` and writes directly to `PlayerXVelLo` and `PlayerXVel`. `PlayerXAccel` is instead a separate slide-slope accumulator: `HandlePlayerSlide` writes the slope grade to it, and `HandlePlayerMovementX` applies it around `MovePlayerX` before clearing it. The wall collision path also clears it. For P2 v0, omit slope sliding and do not allocate a P2 equivalent of `PlayerXAccel` unless that mechanic is later added.
 
 For a reduced P2 v0, do not implement slope sliding. P2's horizontal acceleration must be independently computed from the selected Dizzy profile and the existing acceleration table semantics, or a separately documented simplified profile. Never borrow `PlayerXAccel`.
 
@@ -71,10 +71,10 @@ These paths show why the P2 motion mode cannot be represented solely as a ground
 
 1. `PlayerYAccel` is a shared P1 accumulator, consumed and cleared by the vertical movement routine. P2 must have its own accumulator or an explicit local equivalent.
 2. Current interactions in PRG5 are P1-position dependent. P2 v0 should defer currents and remain outside these triggers unless a separate two-player current resolver is implemented.
-3. `PlayerXAccel` is not a single constant. The ordinary path derives it from character/run/input lookup tables; the explicit slope writer is tied to P1 slide state.
+3. `PlayerXAccel` is not the ordinary acceleration value; it is the separate slide-slope accumulator. Ordinary acceleration is applied directly to P1 velocity by `AccelPlayerXSub`.
 4. The P2 state proposal's 13 bytes do not yet include independent environmental-current or slope state. Those mechanics remain excluded.
 5. Ordinary airborne acceleration is applied directly to Y velocity by `HandlePlayerInAir` (+$05 normally, +$01 during the defined slow-fall condition); it is distinct from the `PlayerYAccel` current accumulator.
-5. The 13-byte candidate at $05E3-$05EF remains unapproved. This static writer audit is not a substitute for emulator write watchpoints, pointer alias checks or lifecycle coverage.
+6. The 13-byte candidate at $05E3-$05EF remains unapproved. This static writer audit is not a substitute for emulator write watchpoints, pointer alias checks or lifecycle coverage.
 
 ## Narrowed P2 v0 profile
 
@@ -83,7 +83,7 @@ The first Dizzy P2 motion milestone should explicitly support only ordinary grou
 - use independent X/Y position and velocity accumulators;
 - compute ordinary horizontal acceleration from Dizzy's profile, without reading P1's `CurCharacter`;
 - use independent grounded/airborne and jump-edge state;
-- use a separately defined ordinary vertical acceleration only after its true source and cadence are established;
+- apply the ordinary airborne increment (+$05, or +$01 during the defined slow-fall condition) in the same relative stage as P1, with independent P2 Y velocity;
 - defer slopes, sliding, water, quicksand, wall movement, currents, platform attachment, special moves and knockback;
 - resolve geometry without invoking P1-only enemy/current and special-tile side effects.
 
