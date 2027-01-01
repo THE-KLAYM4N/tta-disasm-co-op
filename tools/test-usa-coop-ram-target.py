@@ -109,9 +109,9 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr Resto
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
-p2_move_start = prg6.index("CoopP2UpdateX_PRG6:")
-p2_move_end = prg6.index(".endif", p2_move_start)
-p2_move = prg6[p2_move_start:p2_move_end]
+p2_move_start = prg4.index("CoopP2UpdateX_PRG4:")
+p2_move_end = prg4.index(".endif", p2_move_start)
+p2_move = prg4[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
 )
@@ -124,7 +124,7 @@ assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
 )
 left_borrow = p2_move.index("dec CoopP2XHi")
 left_return = p2_move.index("rts", left_borrow)
-right_path = p2_move.index("CoopP2UpdateX_PRG6_CheckRight:")
+right_path = p2_move.index("CoopP2UpdateX_PRG4_CheckRight:")
 assert left_borrow < left_return < right_path, (
     "leftward borrow must return before the rightward input path"
 )
@@ -139,8 +139,8 @@ assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared, (
 )
 assert "jsr UpdatePlayerSharedFrame_USA_PRG5" in shared
 assert "lda #$3A" in shared and "jsr LoadPRGBank" in shared
-assert "jsr CoopP2UpdateX_PRG6" in shared
-assert shared.index("jsr CoopP2UpdateX_PRG6") < shared.index("jmp RestorePRGBank"), (
+assert "jsr CoopP2UpdateX_PRG4" in shared
+assert shared.index("jsr CoopP2UpdateX_PRG4") < shared.index("jmp RestorePRGBank"), (
     "the original bank must be restored after the P2 update"
 )
 control_start = prg7.index("ControlPlayer_L:")
@@ -150,8 +150,8 @@ assert control.index("jsr UpdatePlayerSharedFrame_USA") < control.index("jsr Loa
     "shared frame and P2 update must run before the original P1 control pass"
 )
 
-p2_y_start = prg6.index("CoopP2UpdateY_PRG6_Move:")
-p2_y_end = prg6.index("rts", p2_y_start)
+p2_y_start = prg4.index("CoopP2UpdateY_PRG4_Move:")
+p2_y_end = prg4.index("rts", p2_y_start)
 p2_y = prg5[p2_y_start:p2_y_end]
 assert "lda CoopP2YAccel" in p2_move and "sta CoopP2YAccel" in p2_move, (
     "P2 vertical acceleration must be local and consumed by the P2 update"
