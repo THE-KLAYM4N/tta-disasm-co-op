@@ -10704,8 +10704,9 @@ TitlePasswordCheck_PRG4_Next:
 	beq TitlePasswordCheck_PRG4_Done
 	lda #$00
 	sta CoopModeFlag
-.else ;VER_EUR or VER_USA
-	;Controller 1 START selects 1P; controller 2 START selects co-op.
+.else
+.ifdef VER_USA
+	;USA only: controller 1 START selects 1P; controller 2 START selects co-op.
 	lda TempJoypadDown
 	and #JOY_START
 	bne TitlePasswordCheck_PRG4_Set1P
@@ -10721,6 +10722,7 @@ TitlePasswordCheck_PRG4_Commit:
 	;Keep both physical controllers available to the co-op input path.
 	lda #$00
 	sta JoypadIndex
+.endif
 .endif
 TitlePasswordCheck_PRG4_Done:
 	rts
