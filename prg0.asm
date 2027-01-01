@@ -8988,8 +8988,8 @@ VRAMStripPointerTable:
 	.dw VRAMStrip03Data	;$03  "PUSH START" text
 	.dw VRAMStrip04Data	;$04  Load partial palette data
 	.dw PaletteVRAMBuffer	;$05  Palette buffer
-	.dw VRAMStrip03Data	;$06  UNUSED
-	.dw VRAMStrip03Data	;$07  UNUSED
+	.dw TitleMenu1PStrip	;$06  1 PLAYER
+	.dw TitleMenu2PStrip	;$07  2 PLAYERS
 	.dw VRAMStrip08Data	;$08  "STAGE SELECT" text
 	.dw VRAMStrip09Data	;$09  "PLAYER NO DAMAGE" text
 	.dw VRAMStrip0AData	;$0A  "OFF" text
