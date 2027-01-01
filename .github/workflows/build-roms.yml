@@ -9,6 +9,18 @@ on:
   workflow_dispatch:
 
 jobs:
+  validate-tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate FCEUX Lua watch script syntax
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4
+          luac5.4 -p tools/usa-p2-ram-watch.lua
+
   build:
     runs-on: ubuntu-latest
     strategy:
