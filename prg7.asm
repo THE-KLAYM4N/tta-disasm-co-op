@@ -619,8 +619,7 @@ RunGameSubmode_TitleMain:
 	and #JOY_START
 	beq RunGameSubmode_TitleMain_Exit
 RunGameSubmode_TitleMain_Start:
-	;Set joypad index
-	stx JoypadIndex
+	;Mode and logical input index are committed by PRG4 title helper
 .endif
 	;Set timer
 	lda #$80
