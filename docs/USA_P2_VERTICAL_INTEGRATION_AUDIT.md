@@ -52,3 +52,5 @@ The routine is intentionally not called from the frame loop. No P2 gravity/accel
 ## Bank placement correction
 
 The P2 geometry adapter was moved from fixed PRG7 into the PRG1 isolated helper tail after the co-op assembly exposed PRG7 bank overflow. The adapter is invoked only while the PRG1 helper bank is mapped; it tail-calls the fixed-bank geometry routine. This placement keeps the fixed PRG7 bank smaller. The expanded PRG1 helper tail must still pass the co-op assembler's bank-size check before the relocation is considered validated.
+
+The first post-relocation CI run confirmed that the USA co-op ROM assembles within its bank limits. The tooling job caught an incorrect source-test expectation (`sta $02` instead of the original routine's `sty $02`); the assertion has been corrected and is awaiting a fresh tooling run.
