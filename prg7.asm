@@ -6798,11 +6798,15 @@ InitPlayer_L_NoCoop:
 .ifdef VER_USA
 UpdatePlayerSharedFrame_USA:
 .ifdef VER_COOP
-	;Run shared effects and P2's isolated horizontal update from PRG5.
+	;Run shared effects in PRG5, then restore before switching banks again.
 	lda #$3B
 	jsr LoadPRGBank
 	jsr UpdatePlayerSharedFrame_USA_PRG5
-	jsr CoopP2UpdateX_PRG5
+	jsr RestorePRGBank
+	;Run isolated P2 horizontal helper from PRG1's code-only tail.
+	lda #$32
+	jsr LoadPRGBank
+	jsr CoopP2UpdateX_PRG1
 	jmp RestorePRGBank
 .else
 	;Clear camera shake Y position.
