@@ -419,8 +419,7 @@ assert "cannot consume the P2 fields" in vertical_audit
 assert "not implemented" in vertical_audit
 print("USA P2 vertical ownership guards: OK")
 
-# Guard the bank-window constraint: PRG1/PRG4 are selected as live level
-# data banks, so their larger source tails are not generic helper storage.
+# Guard the bank-window constraint and the isolated temporary bank swap.
 level_bank_start = prg7.index("LoadLevelPRGBank:")
 level_bank_end = prg7.index("RestoreLevelPRGBank:", level_bank_start)
 level_bank = prg7[level_bank_start:level_bank_end]
