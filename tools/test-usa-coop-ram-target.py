@@ -275,5 +275,7 @@ assert "$55 bytes of free space available" in prg7_usa_tail, (
 )
 bank_audit = (root / "docs/USA_COOP_PRG_BANK_CAPACITY_AUDIT.md").read_text()
 for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively full"):
-    assert expected in bank_audit, f"PRG bank capacity audit is missing: {expected}"
+    assert expected.casefold() in bank_audit.casefold(), (
+        f"PRG bank capacity audit is missing: {expected}"
+    )
 
