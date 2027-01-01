@@ -43,4 +43,4 @@ Do not allocate a P2 context in the current apparent holes. The P2 state require
 
 ## Current input milestone
 
-The USA/EUR `ReadInput` path now checks `CoopModeFlag` before applying the original `JoypadIndex` overwrite. In co-op it leaves `JoypadDown/Cur` pairs for both controllers independent; in 1P it retains the original selected-controller behavior. JPN remains on its original input path. This is input preservation only, not a second player simulation.
+USA/EUR `ReadInput` now checks `CoopModeFlag` before applying the original `JoypadIndex` overwrite; in co-op both controller pairs remain independent, while 1P keeps the original selected-controller behavior. JPN's `ReadInput` already fills both controller pairs without a JoypadIndex overwrite. The title helper now allows pad 2 START to select co-op in JPN as well. This is input preservation/selection only, not a second player simulation.
