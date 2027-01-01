@@ -48,3 +48,7 @@ This audit confirms that the P2 RAM layout can represent the same fixed-point Y 
 An isolated routine, `CoopP2IntegrateY_PRG1`, now ports the original signed 4.4 integration arithmetic to P2's dedicated Y bytes. It clamps positive/downward velocity at `$38`, expands the signed nibble into a three-byte position delta, and updates only `CoopP2YLo/Y/YHi`. It uses the same temporary scratch bytes `$00-$02` as the original arithmetic, so it must run outside any concurrent collision-query operation.
 
 The routine is intentionally not called from the frame loop. No P2 gravity/acceleration policy, floor snap, ceiling response, grounded transition, or platform attachment has been implemented yet. Activating position integration before those pieces exist would permit P2 to pass through level geometry. Source guards enforce both the P2-only state writes and the deliberate lack of a gameplay call site.
+
+## Bank placement correction
+
+The P2 geometry adapter was moved from fixed PRG7 into the PRG1 isolated helper tail after the co-op assembly exposed PRG7 bank overflow. The adapter is invoked only while the PRG1 helper bank is mapped; it tail-calls the fixed-bank geometry routine. This placement keeps the fixed PRG7 bank smaller. The expanded PRG1 helper tail must still pass the co-op assembler's bank-size check before the relocation is considered validated.
