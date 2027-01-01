@@ -646,9 +646,9 @@ print("USA P2 Y integrator behavior: OK")
 # The vertical geometry sampler must use the audited P1 centerline probe
 # indices (bottom=$00, top=$01), route both through the P2-coordinate adapter,
 # and retain only P2-owned results.
-probe_start = prg4.index("CoopP2ProbeVerticalGeometry_PRG4:")
-probe_end = prg4.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
-probe = prg4[probe_start:probe_end]
+probe_start = prg5.index("CoopP2ProbeVerticalGeometry_PRG5:")
+probe_end = prg5.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
+probe = prg5[probe_start:probe_end]
 assert "lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert "lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert probe.index("\n\tsta CoopP2CollBottom\n") < probe.index("\n\tsty CoopP2CollBottomTile\n") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("\n\tsta CoopP2CollTop\n") < probe.index("\n\tsty CoopP2CollTopTile\n")
