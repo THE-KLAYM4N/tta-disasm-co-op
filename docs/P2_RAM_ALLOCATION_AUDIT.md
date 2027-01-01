@@ -28,6 +28,14 @@ This audit prevents treating comments such as `Unused` in `vars.asm` as proof th
 
 The common `ClearRAM_48` / `ClearRAM_60` routines clear ZP ranges and all of `$0400-$05FF`, `$0600-$06D6`, and `$0700-$07DF`. Any P2 state placed there must be initialized after the relevant clear and must have a proven lifetime across every stage/title/pause/death transition. It cannot simply be placed in a gap based on a comment.
 
+### OAM and VRAM buffers are not persistent context storage
+
+- `$0200-$02FF` is the 256-byte OAM DMA page. NMI copies it to PPU OAM, then game logic rebuilds sprite data for the next frame. Using hidden/unused sprite bytes as a P2 snapshot would still corrupt the next DMA image or be overwritten by the sprite builder.
+- `$0300-$03AF` is the VRAM command queue. NMI parses commands from its start until the zero terminator, clears the queue offset, and the game logic then appends commands for the following NMI. A persistent P2 snapshot in this range would either be interpreted as PPU commands or overwritten by the next queued update.
+- `$03B0-$03BF` contains scroll-attribute update state/buffer, and `$03C0-$03FC` contains sound-engine state. These bytes are live frame-to-frame and cannot be treated as an unused tail of the VRAM buffer.
+
+This rules out the two most tempting contiguous internal-RAM buffers as simple P2 context stores. Any overlay proposal must identify a precisely bounded lifetime and prove that no NMI, DMA, audio, or gameplay producer/consumer touches the bytes during that lifetime.
+
 ### USA cartridge board: no physical WRAM
 
 The iNES header is not a reliable statement that the retail board contains RAM. The USA Tiny Toon Adventures cartridge is catalogued as **NES-TLROM-03**, using MMC3C, with **0 KB WRAM**:
