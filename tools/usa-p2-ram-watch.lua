@@ -42,7 +42,7 @@ end
 
 local file = io.open("usa-p2-ram-watch.csv", "w")
 if file then
-    file:write("frame,pc,prg_bank_8k,coop_mode,address,value\\n")
+    file:write("frame,pc,prg_bank_8k,coop_mode,address,value\n")
     file:flush()
 else
     print("ERROR: could not create usa-p2-ram-watch.csv")
@@ -70,7 +70,7 @@ memory.registerwrite(first, count, function(address, size, value)
     local pc = memory.getregister("pc") or 0
     local bank = prg_bank_for_pc(pc)
     local bank_text = bank and string.format("%d", bank) or ""
-    file:write(string.format("%d,$%04X,%s,$%02X,$%04X,$%02X\\n",
+    file:write(string.format("%d,$%04X,%s,$%02X,$%04X,$%02X\n",
         emu.framecount(), pc, bank_text, memory.readbyte(0x0026), address, value))
     event_count = event_count + 1
 
