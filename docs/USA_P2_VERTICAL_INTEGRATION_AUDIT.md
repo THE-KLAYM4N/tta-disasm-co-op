@@ -70,3 +70,6 @@ The flags occupy `$6022` (floor) and `$6023` (ceiling). This routine deliberatel
 
 
 The detection-only classifier was relocated from PRG1 to the remaining PRG4 helper space after the co-op build exposed a PRG1 bank overflow. Its caller must map PRG4 before invoking it; the routine itself only reads/writes the dedicated P2 PRG-RAM bytes.
+
+
+The detection-only classifier was moved to the fixed PRG7 helper tail after PRG4 also proved too full for the extra code. It is now directly callable without another bank switch; it still only operates on dedicated P2 RAM state.
