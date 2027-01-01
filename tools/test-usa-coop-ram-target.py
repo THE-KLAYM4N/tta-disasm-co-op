@@ -108,9 +108,9 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr Resto
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
-p2_move_start = prg4.index("CoopP2UpdateX_PRG4:")
-p2_move_end = prg4.index(".endif", p2_move_start)
-p2_move = prg4[p2_move_start:p2_move_end]
+p2_move_start = prg5.index("CoopP2UpdateX_PRG5:")
+p2_move_end = prg5.index(".endif", p2_move_start)
+p2_move = prg5[p2_move_start:p2_move_end]
 assert "lda CoopP2JoypadCur" in p2_move, "P2 movement must consume the independent P2 held-button snapshot"
 assert "sta CoopP2XVel" in p2_move and "sta CoopP2X" in p2_move, (
     "P2 horizontal input must update only P2 velocity and world X"
@@ -118,22 +118,26 @@ assert "sta CoopP2XVel" in p2_move and "sta CoopP2X" in p2_move, (
 assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
     "left/right movement must propagate through the P2 world-X coordinate"
 )
-assert "jmp CoopP2UpdateX_Exit" in p2_move, (
+assert "jmp CoopP2UpdateX_PRG5_Exit" in p2_move, (
     "leftward borrow must not fall through into rightward movement"
 )
-assert not re.search(r"\b(PlayerX|PlayerXVel|JoypadCur)\b", p2_move), (
+assert not re.search(r"\\b(PlayerX|PlayerXVel|JoypadCur)\\b", p2_move), (
     "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
 )
-main_start = prg7.index("RunGameSubmode_MainGamePlay:")
-main_end = prg7.index("RunGameSubmode_MainGamePlay_NoPlayerPlatform:", main_start)
-main = prg7[main_start:main_end]
-assert main.index("jsr ControlPlayer_L") < main.index("jsr CoopP2UpdateX_L"), (
-    "P2 horizontal prototype must run after P1's original player update"
+shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
+shared_end = prg7.index(".endif", shared_start)
+shared = prg7[shared_start:shared_end]
+assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared, (
+    "co-op shared-frame hook must map the PRG5 helper bank"
 )
-wrapper_start = prg7.index("CoopP2UpdateX_L:")
-wrapper_end = prg7.index(".endif", wrapper_start)
-wrapper = prg7[wrapper_start:wrapper_end]
-assert "lda #$39" in wrapper and "jsr LoadPRGBank" in wrapper, "P2 update must map the PRG4 helper bank"
-assert wrapper.index("jsr CoopP2UpdateX_PRG4") < wrapper.index("jmp RestorePRGBank"), (
-    "the original PRG bank must be restored after P2 horizontal update"
+assert "jsr UpdatePlayerSharedFrame_USA_PRG5" in shared
+assert "jsr CoopP2UpdateX_PRG5" in shared
+assert shared.index("jsr CoopP2UpdateX_PRG5") < shared.index("jmp RestorePRGBank"), (
+    "the original bank must be restored after the P2 update"
+)
+control_start = prg7.index("ControlPlayer_L:")
+control_end = prg7.index("UpdatePlayerScrollScreenPos_L:", control_start)
+control = prg7[control_start:control_end]
+assert control.index("jsr UpdatePlayerSharedFrame_USA") < control.index("jsr LoadPRGBank"), (
+    "shared frame and P2 update must run before the original P1 control pass"
 )
