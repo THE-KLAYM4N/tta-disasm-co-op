@@ -10700,13 +10700,12 @@ TitlePasswordCheck_PRG4_Next:
 	lda TempJoypadDown
 	and #JOY_START
 	bne TitlePasswordCheck_PRG4_Set1P
-.ifndef VER_JPN
+	;Controller 2 selects co-op in all regional builds
 	lda TempJoypadDown+1
 	and #JOY_START
 	beq TitlePasswordCheck_PRG4_Done
 	lda #$01
 	bne TitlePasswordCheck_PRG4_Commit
-.endif
 TitlePasswordCheck_PRG4_Set1P:
 	lda #$00
 TitlePasswordCheck_PRG4_Commit:
