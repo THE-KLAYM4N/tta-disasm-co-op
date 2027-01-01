@@ -373,8 +373,13 @@ for player_x, expected_x, expected_x_hi in (
     assert result[0x6000] == 0x5A and result[0x6001] == 0xC3, (
         "P2 initialization must preserve both physical controller snapshots"
     )
-    assert all(result[address] == 0 for address in range(0x6002, 0x6020)), (
-        "P2 initialization must clear all reserved context bytes before seeding"
+    expected_state = {address: 0 for address in range(0x6002, 0x6020)}
+    expected_state.update({
+        0x6002: 0x34, 0x6003: expected_x, 0x6004: expected_x_hi,
+        0x6007: 0x56, 0x6008: 0x78, 0x6009: 0x09, 0x600C: 1,
+    })
+    assert all(result[address] == value for address, value in expected_state.items()), (
+        "P2 initialization must clear unused context bytes and seed only the defined fields"
     )
     assert result[0x6002] == 0x34 and result[0x6004] == expected_x_hi, (
         "P2 spawn must copy P1's low/high world-X bytes and propagate +16px carry"
