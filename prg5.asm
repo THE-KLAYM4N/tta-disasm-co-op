@@ -11290,6 +11290,67 @@ InitCoopPlayer2State_NoCarry:
 .endif
 
 ;UNUSED SPACE
+
+.ifdef VER_COOP
+;USA shared per-frame effects moved here to free fixed-bank space.
+UpdatePlayerSharedFrame_USA_PRG5:
+	lda #$00
+	sta CameraShakeY
+	lda CameraShakeTimer
+	beq UpdatePlayerSharedFrame_USA_PRG5_NoShake
+	dec CameraShakeTimer
+	lda CameraShakeTimer
+	and #$02
+	sta CameraShakeY
+UpdatePlayerSharedFrame_USA_PRG5_NoShake:
+	lda #$01
+	sta BubbleSpawnTimer
+	lda PlayerMode
+	cmp #$01
+	bne UpdatePlayerSharedFrame_USA_PRG5_Exit
+	dec BubbleSpawnTimer
+	inc BubbleAnimTimer
+UpdatePlayerSharedFrame_USA_PRG5_Exit:
+	rts
+
+;Minimal independent P2 horizontal input/motion prototype.
+;One pixel per frame; collision, acceleration and bounds are deferred.
+CoopP2UpdateX_PRG5:
+	lda CoopP2Mode
+	beq CoopP2UpdateX_PRG5_Exit
+	lda CoopP2JoypadCur
+	and #(JOY_LEFT|JOY_RIGHT)
+	cmp #JOY_LEFT
+	beq CoopP2UpdateX_PRG5_Left
+	cmp #JOY_RIGHT
+	beq CoopP2UpdateX_PRG5_Right
+	lda #$00
+	sta CoopP2XVel
+	rts
+CoopP2UpdateX_PRG5_Left:
+	lda #$F0
+	sta CoopP2XVel
+	sec
+	lda CoopP2X
+	sbc #$01
+	sta CoopP2X
+	bcs CoopP2UpdateX_PRG5_Exit
+	dec CoopP2XHi
+	jmp CoopP2UpdateX_PRG5_Exit
+CoopP2UpdateX_PRG5_Right:
+	lda #$10
+	sta CoopP2XVel
+	clc
+	lda CoopP2X
+	adc #$01
+	sta CoopP2X
+	bcc CoopP2UpdateX_PRG5_Exit
+	inc CoopP2XHi
+CoopP2UpdateX_PRG5_Exit:
+	rts
+.endif
+
+
 ;.ifdef VER_JPN
 	;$3D bytes of free space available
 	;.db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
