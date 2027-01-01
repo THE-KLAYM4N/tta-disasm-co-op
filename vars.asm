@@ -831,3 +831,41 @@ SF2_LOOP2		.equ $01
 SF2_INSUB		.equ $02
 SF2_REPEAT		.equ $04
 SF2_PALTEMPO		.equ $08
+
+;USA expanded co-op target PRG-RAM ($6000-$7FFF).
+;The first two bytes are the independent physical P2 input snapshot.
+;Remaining fields form a dedicated P2 context; not yet consumed by gameplay.
+.ifdef VER_COOP
+CoopP2JoypadDown	.equ $6000
+CoopP2JoypadCur		.equ $6001
+CoopP2XLo		.equ $6002
+CoopP2X		.equ $6003
+CoopP2XHi		.equ $6004
+CoopP2XVelLo		.equ $6005
+CoopP2XVel		.equ $6006
+CoopP2YLo		.equ $6007
+CoopP2Y		.equ $6008
+CoopP2YHi		.equ $6009
+CoopP2YVelLo	.equ $600A
+CoopP2YVel		.equ $600B
+CoopP2Mode		.equ $600C
+CoopP2Character	.equ $600D
+CoopP2Health		.equ $600E
+CoopP2Flags		.equ $600F
+CoopP2AnimTimer	.equ $6010
+CoopP2InvinTimer	.equ $6011
+CoopP2ScreenX		.equ $6012
+CoopP2ScreenY		.equ $6013
+CoopP2ScreenYHi	.equ $6014
+CoopP2PlatformIndex	.equ $6015
+CoopP2PlatformOffset	.equ $6016
+CoopP2PlatformFlags	.equ $6017
+CoopP2XAccel		.equ $6018
+CoopP2YAccel		.equ $6019
+CoopP2HurtTimer	.equ $601A
+CoopP2DeathTimer	.equ $601B
+CoopP2AttackMode	.equ $601C
+CoopP2AttackTimer	.equ $601D
+CoopP2EffectMode	.equ $601E
+CoopP2EffectTimer	.equ $601F
+.endif
