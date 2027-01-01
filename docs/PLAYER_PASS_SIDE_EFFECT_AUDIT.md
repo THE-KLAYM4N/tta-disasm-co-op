@@ -118,3 +118,30 @@ Therefore, a future P2 pass cannot simply point the input reads at pad 2 by chan
 The title, stage-select and character-select routines also read the P1 aliases. They must remain P1-owned until a separate two-player selection flow is designed. The future P2 input binding must be restricted to the gameplay player-local pass, not wrapped around the entire main-game submode.
 
 No input-binding code is added by this audit. The safe implementation still depends on a proven context buffer and on separating shared world/effect work from the player-local pass.
+
+
+## USA gameplay frame boundary: player-local versus shared phases
+
+The fixed-bank main gameplay loop currently has this order:
+
+1. `CheckLevelEnemies` (shared level/enemy preparation).
+2. `ControlPlayer_L` → `ControlPlayer` → `HandlePlayerMode`, then `HandlePlayerAttack` and `HandlePlayerEffect`.
+3. Copy `PlayerInWaterFlag` to `SoundWaterFlag`.
+4. `UpdateEffects_L`, `UpdateLevelScroll`, and `UpdateEnemies`.
+5. If `PlayerPlatformFlag` is set: `HandlePlayerWallCollision`, `UpdatePlayerScroll`, and `UpdatePlayerScreenPosition`.
+6. Shared boss/background, NPC, camera-shake, eyes, timer, HUD and transition work follows.
+
+This establishes a useful split, but not a safe drop-in second call:
+
+- **Player-local candidate:** `HandlePlayerMode` and its movement/collision routines. They operate on the global P1 player fields and P1 input aliases; these require context binding.
+- **Player-local but hard-coded presentation/effect slots:** `HandlePlayerAttack` operates on enemy slot `$0E`; `HandlePlayerEffect` operates on slot `$0D`; `UpdatePlayerScreenPosition` writes sprite slot `$0F`. A P2 pass needs separately owned slots or a deliberate shared-effect arbitration policy. Re-running these routines would overwrite P1's attack/effect state.
+- **Shared once-per-frame work:** `UpdateEffects_L`, `UpdateLevelScroll`, `UpdateEnemies`, boss/background updates, NPC updates, camera shake, timer, HUD and global transition handling must not be blindly repeated for P2.
+- **P1-only global side effects:** `UpdatePlayerScreenPosition` currently sets global `PlayerDeathFlag`, clears `CurHP`, and clears `PlayerInvinTimer` when P1 falls. These must become player-indexed or be routed through a per-player death resolver before P2 can call a projection/update routine.
+- **Camera ownership:** `UpdatePlayerScroll` mutates the single global camera and includes area/boss-specific behavior. It must run once using the co-op camera target (eventually the midpoint), not once per player.
+- **Platform ordering:** enemy updates happen before the current player platform/wall/scroll pass. P2 platform carry and collision must be resolved after the shared enemy update, with each player's attachment state independent and shared platform mutations arbitrated once.
+
+### Implementation consequence
+
+The next gameplay refactor should not be “call `ControlPlayer_L` twice.” First create a USA-only player-local pass boundary that can receive an explicit player context and distinct render/effect ownership, while retaining one shared frame phase and one camera update. Existing P1 behavior must remain byte-for-byte equivalent in 1P mode. Until that boundary exists, no second player update is safe to enable.
+
+This is a static source call-order and side-effect audit; no emulator runtime behavior is claimed.
