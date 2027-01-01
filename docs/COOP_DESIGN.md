@@ -187,3 +187,20 @@ The disassembly's unused-space annotations give the following approximate free b
 - PRG7: 25 / 0 / 85
 
 This explains why the naive title patch overflowed: PRG0 and PRG7 do not offer a common contiguous region. Future common code should target a bank with enough space in the tightest regional build (PRG1/PRG4/PRG5 are the best current candidates), with region-aware bank-switch wrappers and data access. These figures are source annotations, not a guarantee of usable contiguous space after additional code; every patch must be confirmed by all three CI builds.
+
+
+## Follow-up audit: title bank and controller ownership
+
+A second direct source inspection confirms the title-menu implementation constraint more precisely:
+
+- `RunGameSubmode_TitleMain` is in the fixed PRG7 bank. Its current title path handles the password sequence first, then accepts START and enters the original flash sequence. The USA/EUR branch records which physical pad started the game in `JoypadIndex`; the Japanese branch accepts pad 1 only.
+- PRG7 has no annotated free bytes in the EUR build (USA has 85 and JPN 25). A title selector cannot be added safely to PRG7 as a simple inline patch because the EUR build would overflow. The selector logic/data must be moved to a bank with common space, or existing code must be refactored to create verified space in all three regional variants.
+- `ReadInput` reads both physical controllers, but in USA/EUR it copies pad 2 state over logical pad 1 whenever `JoypadIndex=1`. That behavior is part of the original single-player controller choice. Co-op must bypass this remap and keep physical ownership fixed (P1=pad 1, P2=pad 2) without changing the original 1P path.
+- The player control routine in PRG0 directly consumes `JoypadDown` and `JoypadCur`. This suggests a narrowly scoped input-context switch can feed the existing player engine for P2, but only after every player-owned state byte and every shared scratch/side effect has been inventoried. It is not safe to swap only position and velocity.
+- `DrawEnemySprites` in PRG3 renders the player from `Enemy_Sprite+$0F`, `CurCharacter`, `Enemy_ScreenX/Y+$0F` and shared scratch bytes. A second draw pass must have an explicit P2 sprite-active flag, character selector, screen coordinates and an OAM budget check; simply calling the same block twice would redraw P1 or corrupt the enemy draw scratch.
+
+## Next implementation gate
+
+Do not start a second physics pass until a checked-in player-context inventory exists. For each candidate symbol, record: address, size, read/write sites, reset/init sites, whether it is player-local or shared, and whether it is touched by NMI/IRQ, collision, enemy, camera, or HUD code. Then define the context layout and add compile-time assertions/comments for its byte count and reserved RAM range. The title menu should be implemented only after the bank relocation/refactor has been assembled for USA, EUR and JPN; the previous inline PRG7 prototype was correctly reverted after bank overflow.
+
+This audit is documentation only. It does not claim that a title menu, P2 movement, P2 rendering, midpoint camera, independent HP, or star transformations are implemented.
