@@ -10696,11 +10696,19 @@ TitlePasswordCheck_PRG4_Next:
 	inx
 	cpx #$03
 	bcc TitlePasswordCheck_PRG4_Loop
-	;Select 1P with controller 1 START, or 2P with controller 2 START
+;Select the mode only on regions with a verified second-pad input path.
+.ifdef VER_JPN
+	;JPN ReadInput currently updates only controller 1.
+	lda TempJoypadDown
+	and #JOY_START
+	beq TitlePasswordCheck_PRG4_Done
+	lda #$00
+	sta CoopModeFlag
+.else ;VER_EUR or VER_USA
+	;Controller 1 START selects 1P; controller 2 START selects co-op.
 	lda TempJoypadDown
 	and #JOY_START
 	bne TitlePasswordCheck_PRG4_Set1P
-	;Controller 2 selects co-op in all regional builds
 	lda TempJoypadDown+1
 	and #JOY_START
 	beq TitlePasswordCheck_PRG4_Done
@@ -10710,8 +10718,7 @@ TitlePasswordCheck_PRG4_Set1P:
 	lda #$00
 TitlePasswordCheck_PRG4_Commit:
 	sta CoopModeFlag
-.ifndef VER_JPN
-	;Keep both physical controllers available to the co-op input path
+	;Keep both physical controllers available to the co-op input path.
 	lda #$00
 	sta JoypadIndex
 .endif
