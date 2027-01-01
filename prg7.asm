@@ -9201,6 +9201,26 @@ Reset_WaitVBlank2:
 .else ;VER_EUR or VER_USA
 	;Init MMC3 mapper
 	jsr InitMMC3
+.ifdef VER_COOP
+	;Enable volatile PRG-RAM on the expanded USA co-op target.
+	;MMC3 $A001 bit 7 enables RAM; bit 6 remains clear (writes enabled).
+	lda #$80
+	sta $A001
+	;Clear all 8 KiB at $6000-$7FFF before any co-op state can use it.
+	lda #$00
+	sta $00
+	lda #$60
+	sta $01
+	ldx #$20
+	ldy #$00
+Reset_ClearPRGRAM:
+	sta ($00),y
+	iny
+	bne Reset_ClearPRGRAM
+	inc $01
+	dex
+	bne Reset_ClearPRGRAM
+.endif
 	lda #$00
 	sta $00
 	sta $01
