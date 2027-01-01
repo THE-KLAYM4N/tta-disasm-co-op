@@ -3040,17 +3040,17 @@ RunGameSubmode_MainGamePlay_Exit:
 
 ;MISC GAME MODE ROUTINES
 InitTitle:
-	;Next mode ($05: Main game)
-	lda #$05
-	sta GameMode
+	;Clear co-op mode and submodes using one shared zero load
 	lda #$00
 	sta CoopModeFlag
 	sta GameSubmode
+	sta MainGameSubmode
+	;Next mode ($05: Main game)
+	lda #$05
+	sta GameMode
 	;Next mode ($0D: To title screen)
 	lda #$0D
 	sta MainGameMode
-	lda #$00
-	sta MainGameSubmode
 	rts
 
 CheckPause:
