@@ -505,6 +505,11 @@ RunGameSubmode_TitleLoad:
 	jsr ClearRAM_48
 	;Write title nametable
 	jsr WriteTitleNametableData
+	;Draw the two title mode choices
+	lda #$06
+	jsr WriteVRAMStrip
+	lda #$07
+	jsr WriteVRAMStrip
 	;Init palette
 	jsr InitPalette
 	;Fade palette
@@ -634,12 +639,50 @@ RunGameSubmode_TitleMain_PWNext:
 	inx
 	cpx #$03
 	bcc RunGameSubmode_TitleMain_PWLoop
+	;UP/DOWN on pad 1 toggles the title mode choice
+	lda TempJoypadDown
+	and #(JOY_UP|JOY_DOWN)
+	beq RunGameSubmode_TitleMain_NoModeToggle
+	lda CoopModeFlag
+	eor #$01
+	sta CoopModeFlag
+	lda #SE_SELECT
+	jsr LoadSound
+RunGameSubmode_TitleMain_NoModeToggle:
+	;Blink the selected menu line every eight frames
+	lda GameModeTimer
+	and #$07
+	bne RunGameSubmode_TitleMain_NoMenuBlink
+	lda CoopModeFlag
+	clc
+	adc #$06
+	sta $00
+	lda GameModeTimer
+	and #$08
+	beq RunGameSubmode_TitleMain_MenuVisible
+	lda $00
+	ora #$80
+	bne RunGameSubmode_TitleMain_WriteMenu
+RunGameSubmode_TitleMain_MenuVisible:
+	lda $00
+RunGameSubmode_TitleMain_WriteMenu:
+	jsr WriteVRAMStrip
+RunGameSubmode_TitleMain_NoMenuBlink:
 .ifdef VER_JPN
 	;Check for joypad 1 START press
 	lda TempJoypadDown
 	and #JOY_START
 	beq RunGameSubmode_TitleMain_Exit
 .else ;VER_EUR or VER_USA
+	;Co-op always assigns controller 1 to player 1
+	lda CoopModeFlag
+	beq RunGameSubmode_TitleMain_OriginalPadSelect
+	lda TempJoypadDown
+	and #JOY_START
+	beq RunGameSubmode_TitleMain_Exit
+	ldx #$00
+	jmp RunGameSubmode_TitleMain_Start
+RunGameSubmode_TitleMain_OriginalPadSelect:
 	;Check for joypad 1 START press
 	ldx #$00
 	lda TempJoypadDown
@@ -654,6 +697,11 @@ RunGameSubmode_TitleMain_Start:
 	;Set joypad index
 	stx JoypadIndex
 .endif
+	;Clear both menu lines before the original start flash
+	lda #$86
+	jsr WriteVRAMStrip
+	lda #$87
+	jsr WriteVRAMStrip
 	;Set timer
 	lda #$80
 	sta GameModeTimer
