@@ -57,3 +57,21 @@ The initial USA co-op input bridge now reserves:
 These bytes are populated only in the `VER_COOP` build and only after `CoopModeFlag` selects co-op. The original P1 logical input pair remains in zero page at `JoypadDown` / `JoypadCur`; this snapshot does not redirect or overwrite it.
 
 This is an input-storage foundation, not yet P2 gameplay. No player coordinates, velocities, collision state, character identity, health, camera, or sprite state are assigned in PRG-RAM. The P2 snapshot is not yet consumed by a second player simulation.
+
+## Dedicated P2 context map
+
+The expanded target now names the first 32 bytes of PRG-RAM in `vars.asm`:
+
+| Address range | State |
+|---|---|
+| `$6000-$6001` | Physical P2 pressed/held input |
+| `$6002-$6006` | P2 world X and horizontal velocity |
+| `$6007-$600B` | P2 world Y and vertical velocity |
+| `$600C-$600F` | P2 mode, character identity, health, flags |
+| `$6010-$6011` | Animation and invincibility timers |
+| `$6012-$6014` | P2 screen projection |
+| `$6015-$6017` | Platform attachment and relative offset |
+| `$6018-$6019` | Acceleration |
+| `$601A-$601F` | Hurt, death, attack and effect state |
+
+These are storage reservations only. They are deliberately not aliases for P1 zero-page variables, and no existing P1 routine has been redirected to them. The source-invariant test checks the exact addresses and uniqueness. The next implementation step is to seed P2 initial world position from the initialized P1/game-start context, then add a dedicated P2 update path that consumes this state without invoking P1-global side effects.
