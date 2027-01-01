@@ -68,6 +68,11 @@ emu = {
         ram_write(0x05EE, 0xE123)
         ram_write(0x05EF, 0x8123)
 
+        -- Cross the periodic checkpoint threshold and verify an intermediate flush.
+        for _ = 1, 256 do
+            ram_write(0x05E3, 0x8123)
+        end
+
         frame = 36000
     end
 }
@@ -111,7 +116,7 @@ for _, fragment in ipairs(expected) do
     assert(csv:find(fragment, 1, true), "missing CSV fragment: " .. fragment)
 end
 
-assert(flush_count >= 2, "CSV was not flushed at startup and completion")
+assert(flush_count >= 3, "CSV did not flush at startup, checkpoint, and completion")
 assert(close_count == 1, "CSV should be closed exactly once")
 assert(hooks[0x05E3].callback == nil, "RAM watch was not unregistered")
 assert(hooks[0x8000].callback == nil, "MMC3 watch was not unregistered")
