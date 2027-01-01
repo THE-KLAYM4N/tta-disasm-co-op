@@ -53,3 +53,16 @@ Before code allocation:
 2. Decide which physics/collision routines can be shared as read-only world queries and which singleton state they mutate.
 3. Prove a safe storage strategy for that reduced context, including reset, pause, death, transition and NMI lifetimes.
 4. Only then add constants and initialization. Keep original one-player execution unchanged when CoopModeFlag=0.
+
+## Follow-up literal-address scan (USA co-op branch)
+
+A fresh scan of all eight current PRG source files was run while reviewing the projection interface. It found no additional direct literal operands in the candidate ranges `$05D1` or `$05E3-$05EF`. The only textual matches for the broader `$05E3-$05FF` scan were:
+
+- A PRG6 level-data table containing `$05F4` as one entry. This is table data, not evidence that the CPU directly addresses RAM location `$05F4`.
+- A PRG7 comment describing the clear of `$0400-$05FF`. This is a comment, not an independent runtime use.
+
+This confirms the earlier narrow *direct-literal* observation, but does not upgrade either gap to available storage. Symbolic aliases in `vars.asm`, indexed or indirect accesses, initialization clears, DMA/NMI lifetime, and bank-specific overlays still need a complete proof. In particular, do not infer that the full `$05E3-$05EF` range can be assigned to P2 just because a grep-like scan found no direct operands.
+
+### Projection interface decision
+
+The projection helper should not own persistent player state. Once a compact P2 state block has a proven location, the caller can load P2 world coordinates into a documented transient parameter block, invoke a projection-only routine, and consume screen coordinates plus an out-of-bounds result. The existing P1 procedure remains the compatibility wrapper that writes slot `$0F` and applies P1 fall/death effects. This keeps camera projection separate from player-specific death policy and avoids turning the currently unapproved RAM gap into an accidental allocation.
