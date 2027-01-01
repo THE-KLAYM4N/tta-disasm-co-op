@@ -51,6 +51,23 @@ assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
 )
 print("USA co-op RAM target source invariants: OK")
 
+
+init_start = prg7.index("InitCoopPlayer2State:")
+init_end = prg7.index(".endif", init_start)
+p2_init = prg7[init_start:init_end]
+assert "sta CoopP2XLo" in p2_init and "sta CoopP2XHi" in p2_init, (
+    "P2 initialization must copy the P1 spawn's fractional/high X bytes"
+)
+assert "adc #$10" in p2_init and "sta CoopP2X" in p2_init, (
+    "P2 initialization must offset the spawn by 16 pixels without changing P1"
+)
+assert "sta CoopP2YLo" in p2_init and "sta CoopP2Y" in p2_init and "sta CoopP2YHi" in p2_init, (
+    "P2 initialization must copy all world-Y bytes"
+)
+assert "jsr InitPlayer_L" in prg7 and "jsr InitCoopPlayer2State" in prg7, (
+    "P2 spawn seed must run after the original P1 initialization"
+)
+
 vars = (root / "vars.asm").read_text()
 p2_ram_symbols = {
     "CoopP2JoypadDown": 0x6000, "CoopP2JoypadCur": 0x6001,
