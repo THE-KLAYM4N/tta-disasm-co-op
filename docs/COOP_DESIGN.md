@@ -147,3 +147,17 @@ The text font mapping is recoverable from existing VRAM strips and `DrawStageSel
 The title nametable loader writes the nametable directly, then queues palette/copyright VRAM strips. `WriteVRAMStrip` is the established wrapper for adding further strips to the VRAM buffer after the title nametable has loaded. IDs $06 and $07 are currently unused and can be assigned to these two menu lines. Their corresponding clear commands can use the existing high-bit strip-index convention (the start-flash code forms $03/$83 to write/clear the PUSH START strip), allowing the menu to be redrawn without touching the underlying title nametable.
 
 This establishes safe coordinates and glyph IDs for both EUR and USA/JPN nametables. It does not yet implement input navigation, selected-item indication, or START confirmation; those should be added together so the menu is not presented as complete before it is interactive.
+
+## First title-menu implementation
+
+The title screen now queues two menu text strips during title load:
+- VRAM strip $06 writes `1 PLAYER` at $22AB.
+- VRAM strip $07 writes `2 PLAYERS` at $22CB.
+
+In title-main, UP or DOWN on controller 1 toggles `CoopModeFlag`. The selected line blinks by alternating its strip between visible ($06/$07) and cleared ($86/$87); the other line remains visible. This uses the same high-bit clear convention already used by the original PUSH START flash. Password processing remains ahead of menu navigation.
+
+On START, both menu rows are cleared before the original $80-frame start flash. In USA/EUR, the original 1P path still allows either controller to start and preserves `JoypadIndex`; when co-op is selected, only controller 1 confirms and `JoypadIndex` is set to 0 so controller 2 remains available as player 2. JPN already accepts START from controller 1 only.
+
+This is a title-menu/mode-selection foundation only. It does not yet spawn or control a second player, provide separate P2 health, alter camera tracking, or implement star transformations. The mode flag is now set by the title selection and persists into the existing stage-select/game initialization path.
+
+Validation status: source-level review only. The repository currently reports zero GitHub Actions workflow runs, and no ROM build or emulator test has been performed. The new assembly has not yet been assembled with ASM6F; branch-range, bank-layout, and runtime VRAM-buffer behavior still require build/emulator verification.
