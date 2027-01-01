@@ -88,9 +88,10 @@ assert len(set(p2_ram_symbols.values())) == len(p2_ram_symbols), "P2 PRG-RAM sym
 p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
 p2_init_end = prg5.index(".endif", p2_init_start)
 p2_init = prg5[p2_init_start:p2_init_end]
-assert "sta CoopP2XLo,x" in p2_init and "ldx #$1D" in p2_init, (
-    "P2 initialization must clear the dedicated context without touching input bytes"
-)
+assert all(token in p2_init for token in (
+    "ldx #$1D", "sta CoopP2XLo,x", "dex",
+    "bpl InitCoopPlayer2State_Clear",
+)), "P2 initialization must clear exactly the dedicated context without touching input bytes"
 assert "adc #$10" in p2_init and "sta CoopP2X" in p2_init, (
     "P2 initialization must place P2 16 pixels to the right of P1"
 )
@@ -375,9 +376,6 @@ for player_x, expected_x, expected_x_hi in (
     )
     # Verify the executed initializer's seeded values. The indexed clear loop
     # is independently guarded by the source-level range/instruction assertions above.
-    assert result[0x6002] == 0x34 and result[0x6004] == expected_x_hi, (
-        "P2 spawn must copy P1's low/high world-X bytes and propagate +16px carry"
-    )
     assert result[0x6002] == 0x34 and result[0x6004] == expected_x_hi, (
         "P2 spawn must copy P1's low/high world-X bytes and propagate +16px carry"
     )
