@@ -430,6 +430,7 @@ assert all(token in level_bank for token in (
 bank_audit = (root / "docs/USA_COOP_EXECUTABLE_BANK_PLACEMENT_AUDIT.md").read_text()
 assert "temporary bank swap" in bank_audit
 assert "CoopP2UpdateX_PRG1" in bank_audit
+assert ";$9D bytes of free space available" in prg1
 print("USA co-op executable bank placement guards: OK")
 
 
