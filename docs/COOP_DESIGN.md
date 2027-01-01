@@ -123,3 +123,13 @@ Proposed behavior for the first menu-only patch:
 - Do not let `JoypadIndex` reinterpret the mode selection as "which controller started". In co-op, controller ownership will be fixed explicitly (P1=pad 1, P2=pad 2) when the gameplay input layer is implemented.
 
 The menu should be implemented only after validating both title-screen row placement and regional conditional assembly. The current commit adds no new visible strings or behavior.
+
+## Title timer and confirmation transition (verified)
+
+`RunGameSubmode_TitleLoad` calls `SetModeTimer_Title`. For USA/EUR that initializes the 16-bit timer to $0200; for JPN it initializes it to $0180. `RunGameSubmode_TitleMain` decrements this timer every frame and, on expiry, jumps to `RunGameSubmode_TitleLoad_EntToIntro` (the attract/intro path). A menu must therefore preserve this attract-mode timeout rather than accidentally freezing it.
+
+A START press currently replaces the title timer with $0080 and enters submode $03. `RunGameSubmode_TitleStartFlash` alternates strip IDs $03 and $13 (JPN copyright text) according to timer bit 3, then advances to submode $04; that path fades to stage select. The existing title START path is thus not the same as the idle timeout path.
+
+The current menu design should separate *selection* from *confirmation*: while in title main, update the selected mode and redraw only the menu strip; on START, retain the original $80-frame flash and stage-select transition. Password entry remains processed before mode navigation. For JPN, the title code only accepts pad 1 START; for USA/EUR it currently accepts START from either pad and stores the selected pad in `JoypadIndex`. A co-op menu must deliberately override that pad-selection behavior only after the user confirms co-op, while preserving it for 1P.
+
+No code change to the title state machine is included in this documentation commit. The menu still needs verified font tile IDs for numeric labels and a confirmed safe placement in all regional title nametables.
