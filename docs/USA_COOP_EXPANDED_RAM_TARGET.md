@@ -89,3 +89,10 @@ P2 vertical movement, gravity, jump input and collision remain unimplemented; th
 ## Validation boundary
 
 The automated workflow currently provides assembly, ROM/header/image checks, and source-level invariant tests for USA, USA co-op, EUR, and JPN outputs. A green build does not demonstrate playable two-player behavior. No emulator runtime session or PRG-RAM sentinel read/write test has yet been completed. P2 vertical physics, jump, collision, platform attachment, rendering/OAM allocation, midpoint camera, independent health/HUD, star transformations, and complete hurt/death/respawn handling remain unimplemented.
+
+
+## Explicit P2 collision-query entry point
+
+The USA fixed-bank code now includes `CoopP2GetCollisionTypeAtPosition`. It accepts the same collision-offset index as the existing explicit-position geometry routine, saves that index on the stack, copies `CoopP2X/CoopP2XHi/CoopP2Y/CoopP2YHi` into the collision scratch inputs, and tail-calls `GetCollisionTypeAtPosition`. It does not read or overwrite P1's world coordinates and bypasses `PlayerGetCollisionType` / `CheckSpecialTile`, so repeated P2 geometry probes cannot collect P1 carrots or destroy breakable tiles as an accidental side effect. The underlying collision engine still uses shared scratch bytes and the level's current data-bank context; callers must invoke it from the fixed USA bank with the correct level state active and must not retain values in those scratch bytes across the call.
+
+This is an adapter/API seam only. No P2 movement code calls it yet, and no vertical physics, collision response, platform attachment, or runtime collision behavior is claimed. CI source guards verify the input index preservation, P2-only coordinate sourcing, and absence of P1 special-tile handling.
