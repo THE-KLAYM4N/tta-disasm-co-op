@@ -2234,6 +2234,17 @@ CoopP2ApplyYAcceleration_Integrate:
 	jsr CoopP2IntegrateY_PRG1
 	rts
 
+CoopP2ProbeVerticalGeometry_PRG1:
+	;Capture the same centerline bottom/top geometry probes used by P1.
+	;The query is side-effect-free: no special-tile pickup or destruction.
+	lda #$00
+	jsr CoopP2GetCollisionTypeAtPosition
+	sta CoopP2CollBottom
+	lda #$01
+	jsr CoopP2GetCollisionTypeAtPosition
+	sta CoopP2CollTop
+	rts
+
 CoopP2GetCollisionTypeAtPosition:
 	;Preserve the caller's collision-offset index.
 	pha
