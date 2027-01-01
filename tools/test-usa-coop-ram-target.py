@@ -60,10 +60,10 @@ assert "lda JoypadCur+1\n\tsta $6001" in read_input, (
 assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
     "P2 snapshot must only occur after co-op mode is selected"
 )
-# The P2 geometry adapter lives beside the isolated P2 helpers in PRG1.
+# The P2 geometry adapter lives in the co-op PRG5 helper tail.
 # It sources coordinates exclusively from P2 PRG-RAM and bypasses P1 side effects.
-p2_query_start = prg1.index("CoopP2GetCollisionTypeAtPosition:")
-p2_query_end = prg1.index("\n.endif", p2_query_start)
+p2_query_start = prg5.index("CoopP2GetCollisionTypeAtPosition:")
+p2_query_end = prg5.index("\n.endif", p2_query_start)
 p2_query = prg1[p2_query_start:p2_query_end]
 assert "\n\tpha\n" in p2_query, (
     "P2 collision adapter must preserve the incoming collision-offset index"
