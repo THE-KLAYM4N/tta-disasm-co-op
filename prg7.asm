@@ -6802,9 +6802,7 @@ UpdatePlayerSharedFrame_USA:
 	lda #$3B
 	jsr LoadPRGBank
 	jsr UpdatePlayerSharedFrame_USA_PRG5
-	lda #$39
-	jsr LoadPRGBank
-	jsr CoopP2UpdateX_PRG4
+	jsr CoopP2UpdateX_PRG5
 	jmp RestorePRGBank
 	jmp RestorePRGBank
 .else
