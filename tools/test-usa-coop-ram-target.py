@@ -217,13 +217,13 @@ def run_p2_x_helper(coop, active, buttons, x, x_hi):
         elif op == "clc":
             carry = 0
         elif op == "sbc":
-            value = int(arg[1:], 16)
+            value = int(arg[2:], 16)
             result = a - value - (1 - carry)
             carry = int(result >= 0)
             a = result & 0xFF
             zero = a == 0
         elif op == "adc":
-            value = int(arg[1:], 16)
+            value = int(arg[2:], 16)
             result = a + value + carry
             carry = int(result > 0xFF)
             a = result & 0xFF
