@@ -9787,9 +9787,6 @@ CoopP2ClassifyVerticalContacts_Exit:
 	rts
 .endif
 
-
-.endif
-
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$19 bytes of free space available
