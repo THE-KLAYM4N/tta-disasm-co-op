@@ -83,7 +83,7 @@ end
 
 emu.registerexit(function()
     memory.registerwrite(first, count, nil)
-    memory.registerwrite(0x8000, 2, nil)
+    memory.registerwrite(0x8000, 0x2000, nil)
     write_log()
 end)
 
@@ -93,5 +93,5 @@ while emu.framecount() - started < max_frames do
 end
 
 memory.registerwrite(first, count, nil)
-memory.registerwrite(0x8000, 2, nil)
+memory.registerwrite(0x8000, 0x2000, nil)
 write_log()
