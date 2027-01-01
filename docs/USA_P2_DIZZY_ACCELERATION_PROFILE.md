@@ -8,7 +8,7 @@ The previous audit established that ordinary horizontal acceleration is table-dr
 
 ## Source path
 
-In PRG0, the normal movement pass calls `HandlePlayerMovementX`. That routine invokes `AccelPlayerX` to choose a maximum speed and acceleration-table base, then `HandlePlayerMovementX` applies the resulting acceleration around `MovePlayerX`.
+In PRG0, the normal movement pass calls `HandlePlayerMovementX`. That routine invokes `AccelPlayerX`, which chooses a maximum speed and acceleration-table base; `AccelPlayerXSub` then applies the selected acceleration directly to P1's X velocity. Separately, `HandlePlayerMovementX` applies the `PlayerXAccel` slope-slide accumulator around `MovePlayerX`.
 
 The acceleration-table base is:
 
