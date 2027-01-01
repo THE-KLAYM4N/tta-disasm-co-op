@@ -3392,6 +3392,7 @@ BGDataRowOffsetTable:
 	.db $00,$08,$10,$18,$20,$28,$30,$38,$40,$48,$50,$58,$60,$68
 
 PlayerGetCollisionType:
+.ifdef VER_USA
 	;Get player position
 	lda PlayerYHi
 	sta $10
@@ -3403,12 +3404,29 @@ PlayerGetCollisionType:
 	sta $00
 	;Get geometry collision type, then handle P1 special tiles
 	jsr GetCollisionTypeAtPosition
+.else
+	;Get collision offset data offset
+	asl
+	tay
+	;Get player position
+	lda PlayerYHi
+	sta $10
+	lda PlayerXHi
+	sta $12
+	lda PlayerY
+	sta $01
+	lda PlayerX
+	sta $00
+	;Get collision type
+	jsr GetCollisionOffsetSub
+.endif
 	sta TempLevelTileID
 	;Check for special tiles
 	jsr CheckSpecialTile
 	lda TempLevelTileID
 	rts
 
+.ifdef VER_USA
 ;Get collision geometry at an explicit world position
 ;Input: A = collision offset index
 ;       $00/$01 = world X/Y low bytes
@@ -3420,6 +3438,8 @@ GetCollisionTypeAtPosition:
 	asl
 	tay
 	jmp GetCollisionOffsetSub
+
+.endif
 
 EnemyGetCollisionType:
 	;Get collision offset data offset
