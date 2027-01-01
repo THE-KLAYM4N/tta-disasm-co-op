@@ -19,7 +19,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.4
-          luac5.4 -p tools/usa-p2-ram-watch.lua
+          luac5.4 -p tools/usa-p2-ram-watch.lua tools/test-usa-p2-ram-watch.lua
+          lua5.4 tools/test-usa-p2-ram-watch.lua
 
   build:
     runs-on: ubuntu-latest
