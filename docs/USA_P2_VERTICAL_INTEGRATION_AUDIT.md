@@ -84,3 +84,18 @@ The P2 vertical probe and coordinate adapter have been moved from PRG1 into the 
 ## Geometry query bank placement update
 
 The P2 vertical probe and coordinate adapter have been moved from PRG4 into PRG5's larger co-op helper tail. PRG4 remains dedicated to enabling and clearing PRG-RAM. The query must be called only while PRG5 is mapped; it tail-calls the fixed-bank geometry routine.
+
+
+## Collision response semantics recovered from the P1 engine
+
+The P1 bottom-collision path in PRG0 confirms that a P2 response cannot be implemented as a single `collisionType >= $15` floor check.
+
+- Solid, non-slope collision is distinguished at `$15` and above in the wall/ejection and ceiling checks.
+- Solid slope types occupy the range beginning at `$0A`; the slope path indexes `SolidSlopeGradeTable` with `type - $0A`, then indexes `SolidSlopeShapeTable` with the grade and the player's local horizontal pixel offset. Type `$0A` is the special "underneath" case and invokes `MovePlayerDownSlope` before probing again.
+- Semisolid slope handling starts at type `$05`. Types `$08` and above enter its "underneath" handling; the code transforms the type before indexing `SemisolidSlopeGradeTable` and `SemisolidSlopeShapeTable`.
+- Grounding is not just a Y snap. P1's `SetPlayerGrounded` clears vertical velocity and several movement states; the slope paths also update animation and slide state, apply slope-grade acceleration to horizontal slide velocity, and adjust the world-Y high byte on pixel overflow.
+- Ceiling handling separately probes top-middle and, in water, top-left/top-right. Spike tile IDs are checked independently of collision type.
+
+The current P2 sampler only records bottom-middle and top-middle results. It does not yet collect bottom-left/right, slope-underneath, ceiling-side, wall, water, or platform probes. Its tile ID is meaningful only when the corresponding OOB bit is clear. No floor snapping, slope movement, grounded-state transition, hazard response, or platform attachment should be inferred from the recorded pair alone.
+
+This audit is a direct porting constraint: implement a P2-owned collision response state machine and use the original shape/grade tables, but do not call P1's `SetPlayerGrounded`, slope handlers, `PlayerGetCollisionType`, or platform collision routine against P2 coordinates.
