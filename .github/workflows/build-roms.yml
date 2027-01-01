@@ -44,7 +44,7 @@ jobs:
           path = Path(os.environ["ROM"])
           data = path.read_bytes()
           assert len(data) == 262160, f"{path}: expected 262160 bytes, got {len(data)}"
-          assert data[:4] == b"NES\\x1a", f"{path}: invalid iNES signature"
+          assert data[:4] == bytes([0x4E, 0x45, 0x53, 0x1A]), f"{path}: invalid iNES signature"
           assert data[4] == 8 and data[5] == 16, f"{path}: unexpected PRG/CHR bank counts"
           print(f"{path}: OK ({len(data)} bytes)")
           PY
