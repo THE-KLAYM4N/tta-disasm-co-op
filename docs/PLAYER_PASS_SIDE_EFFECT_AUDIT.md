@@ -145,3 +145,18 @@ This establishes a useful split, but not a safe drop-in second call:
 The next gameplay refactor should not be “call `ControlPlayer_L` twice.” First create a USA-only player-local pass boundary that can receive an explicit player context and distinct render/effect ownership, while retaining one shared frame phase and one camera update. Existing P1 behavior must remain byte-for-byte equivalent in 1P mode. Until that boundary exists, no second player update is safe to enable.
 
 This is a static source call-order and side-effect audit; no emulator runtime behavior is claimed.
+
+
+## Correction: camera scrolling is nested inside the player mode pass
+
+A closer instruction-level trace of the USA `PlayerModeSub1` body refines the frame-boundary description above. Its main-mode sequence is:
+
+`HandlePlayerMovementX` → `HandlePlayerMovementY` → `HandlePlayerCollision` → `HandlePlayerSlide` → **`UpdatePlayerScroll`** → `UpdatePlayerAnimation` → `UpdatePlayerScreenPosition` → `HandlePlayerRun`.
+
+The fixed-bank gameplay loop also has a later platform-gated call to `UpdatePlayerScroll` and `UpdatePlayerScreenPosition` after `UpdateEnemies`. Thus the scroll helper is not merely an outer shared phase: it is currently called from the player-mode routine and can also be called in the post-enemy platform path.
+
+This matters for extraction. A P2 pass must not enter the existing `PlayerModeSub1` unchanged, because that would let P2 mutate the one global camera before P1's frame work is complete. Nor can the camera call simply be removed without checking 1P timing: the player screen projection immediately following it consumes the updated camera coordinates. A safe refactor needs an explicit USA camera policy at the call site (legacy P1-follow in 1P; co-op camera update exactly once from a separately chosen point in the two-player frame), while each player's screen projection uses the same finalized camera.
+
+The player mode also calls `UpdatePlayerScreenPosition` internally, so the later platform-gated projection is an additional pass, not its only projection. This dual path must be retained or deliberately replaced with equivalent ordering in 1P mode.
+
+No assembly behavior is changed by this correction.
