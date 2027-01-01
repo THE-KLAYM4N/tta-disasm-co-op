@@ -2217,13 +2217,6 @@ MainGameLoadSub0:
 	sta JoypadDown
 	;Init player
 	jsr InitPlayer_L
-.ifdef VER_COOP
-	;Create the independent P2 world-position seed after P1 spawn is known.
-	lda CoopModeFlag
-	beq MainGameLoadSub0_NoP2Init
-	jsr InitCoopPlayer2State_L
-MainGameLoadSub0_NoP2Init:
-.endif
 	;Init player power
 	lda #$CF
 	sta CurPower
@@ -9752,14 +9745,7 @@ TitleMenu2PStrip:
 
 
 
-.ifdef VER_COOP
-;Load the co-op P2 initializer from the USA PRG4 helper bank.
-InitCoopPlayer2State_L:
-	lda #$39
-	jsr LoadPRGBank
-	jsr InitCoopPlayer2State_PRG4
-	jmp RestorePRGBank
-.endif
+
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
