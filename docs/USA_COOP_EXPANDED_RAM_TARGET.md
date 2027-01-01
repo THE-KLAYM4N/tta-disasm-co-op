@@ -101,3 +101,8 @@ This is an adapter/API seam only. No P2 movement code calls it yet, and no verti
 ### Collision probe indices confirmed from the P1 call sites
 
 The USA player collision call sites establish these reusable geometric probe indices: `$00` bottom-middle, `$01` top-middle, `$02` bottom-left, `$03` bottom-right, `$04` left-middle, `$06` right-middle, `$08` underneath, and `$0B` body-middle. These are indices into the fixed-bank `CollisionOffsetTable`, not collision-type values. The P2 adapter deliberately accepts an index instead of hard-coding one, so a future P2 pass can query floor, ceiling, and side geometry with the same offset definitions. The source call-site audit does not establish a safe P2 response policy for slopes, water, quicksand, spikes, moving platforms, or special boss areas; those still need dedicated handling before the probes can be used to claim working physics.
+
+
+### P2 vertical contact RAM initialization
+
+The co-op reset helper clears offsets `$00-$23` (36 bytes) at CPU `$6000-$6023`. This includes the vertical probe results at `$6020-$6021` and the floor/ceiling contact flags at `$6022-$6023`. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
