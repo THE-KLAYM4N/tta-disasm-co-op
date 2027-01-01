@@ -7839,7 +7839,8 @@ InitMMC3:
 	ldy #$00
 	sty PPU_SCROLL
 	sty PPU_SCROLL
-	;Disable write protection
+	;MMC3 $A001 = $00 disables PRG-RAM access (bit 7 clear).
+	;Do not treat this as merely clearing write protection: WRAM is disabled.
 	sty $A001
 	;Disable IRQ
 	sty $E000
