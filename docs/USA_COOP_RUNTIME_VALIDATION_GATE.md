@@ -59,12 +59,12 @@ EUR/JPN remain compatibility builds only; this gate and any future co-op runtime
 
 ## FCEUX write-watch helper
 
-A first-pass watch script is available at `tools/usa-p2-ram-watch.lua`. It uses FCEUX's `memory.registerwrite` hook over exactly 13 bytes ($05E3-$05EF), and records frame, CPU PC, address, and written value to `usa-p2-ram-watch.csv`. It does not write to emulated memory.
+A first-pass watch script is available at `tools/usa-p2-ram-watch.lua`. It uses FCEUX's `memory.registerwrite` hook over exactly 13 bytes ($05E3-$05EF), and records frame, CPU PC, address, written value, and an inferred active 8 KB PRG bank to `usa-p2-ram-watch.csv`. It does not write to emulated memory.
 
 1. Assemble and open the USA ROM in a current FCEUX Qt/SDL build.
 2. Load `tools/usa-p2-ram-watch.lua` using **File → Load Lua Script** (or launch FCEUX with `--loadlua`).
 3. During the 36,000-frame capture, exercise the lifecycle paths listed above with the normal controller inputs. The script advances frames at normal speed.
 4. When the capture completes, inspect `usa-p2-ram-watch.csv`. If you stop the script/emulator early, the exit callback attempts to flush the captured events.
-5. For each recorded PC, resolve the instruction and active bank in the debugger before classifying it. The CSV deliberately does not guess the PRG bank.
+5. For each recorded PC, resolve the instruction and confirm the inferred bank in the debugger before classifying it. The helper tracks MMC3 `$8000/$8001` PRG register writes and the fixed final banks; a switchable bank remains blank until its register is observed. Treat the inferred bank as a convenience, not authoritative debugger evidence.
 
 The script is a capture aid, not an automatic proof of safety: it cannot ensure that every mode/transition was visited, and the PC alone does not uniquely identify a banked instruction. Keep the emulator version, ROM hash, exercised paths, and bank mapping with the reviewed log. Do not allocate the candidate range based only on an empty or incomplete capture.
