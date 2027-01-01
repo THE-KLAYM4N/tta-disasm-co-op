@@ -10727,6 +10727,39 @@ TitlePasswordCheck_PRG4_Commit:
 TitlePasswordCheck_PRG4_Done:
 	rts
 
+
+.ifdef VER_COOP
+;Seed P2 beside P1. Clear only the P2 context (preserve $6000-$6001 input).
+;P2 starts 16 pixels right of P1 at the same world Y.
+InitCoopPlayer2State_PRG4:
+	ldx #$1D
+	lda #$00
+InitCoopPlayer2State_Clear:
+	sta CoopP2XLo,x
+	dex
+	bpl InitCoopPlayer2State_Clear
+	lda PlayerXLo
+	sta CoopP2XLo
+	lda PlayerXHi
+	sta CoopP2XHi
+	clc
+	lda PlayerX
+	adc #$10
+	sta CoopP2X
+	bcc InitCoopPlayer2State_NoXCarry
+	inc CoopP2XHi
+InitCoopPlayer2State_NoXCarry:
+	lda PlayerYLo
+	sta CoopP2YLo
+	lda PlayerY
+	sta CoopP2Y
+	lda PlayerYHi
+	sta CoopP2YHi
+	lda #$01
+	sta CoopP2Mode
+	rts
+.endif
+
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$B1 bytes of free space available
