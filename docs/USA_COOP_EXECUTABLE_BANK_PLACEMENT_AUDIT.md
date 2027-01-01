@@ -37,3 +37,6 @@ A correct P2 vertical/collision implementation needs a bank-placement strategy, 
 - `CoopP2UpdateX_PRG1` places the P2 horizontal prototype in PRG1's `$9D`-byte remaining tail and invokes it through a fixed-bank temporary bank swap; its body has no level-data references.
 - The PRG5 shared-frame routine is restored before PRG1 is mapped, avoiding nested use of the single `SaveBank` slot.
 - No emulator runtime validation performed.
+
+
+The P2 vertical geometry probe and its adapter now reside in the co-op-only PRG4 helper space rather than PRG1. This preserves PRG1's bank-size limit; the caller must map PRG4 around the query. The helper is not yet connected to the frame loop.
