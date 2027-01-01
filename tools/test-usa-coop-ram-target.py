@@ -181,7 +181,7 @@ assert "CoopP2IntegrateY_PRG1" not in prg7, (
 )
 # P2 acceleration is player-local and mirrors P1's signed velocity limits.
 p2_y_accel_start = prg1.index("CoopP2ApplyYAcceleration_PRG1:")
-p2_y_accel_end = prg1.index("\nCoopP2GetCollisionTypeAtPosition:", p2_y_accel_start)
+p2_y_accel_end = prg1.index("\n.endif", p2_y_accel_start)
 p2_y_accel = prg1[p2_y_accel_start:p2_y_accel_end]
 for token in (
     "lda CoopP2YAccel", "adc CoopP2YVel", "cmp #$DD",
