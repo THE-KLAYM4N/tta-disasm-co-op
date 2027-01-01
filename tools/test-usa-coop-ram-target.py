@@ -121,7 +121,7 @@ assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
 assert "jmp CoopP2UpdateX_PRG5_Exit" in p2_move, (
     "leftward borrow must not fall through into rightward movement"
 )
-assert not re.search(r"\\b(PlayerX|PlayerXVel|JoypadCur)\\b", p2_move), (
+assert not re.search(r"\b(PlayerX|PlayerXVel|JoypadCur)\b", p2_move), (
     "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
 )
 shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
