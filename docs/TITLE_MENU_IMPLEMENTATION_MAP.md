@@ -51,12 +51,12 @@ A correct implementation must:
 - `CoopModeFlag` remains reset to 0 by `InitTitle`.
 - The title password-processing loop now executes from PRG4. The fixed-bank title handler switches to PRG4 with selector `$09` in JPN or `$39` in USA/EUR, calls the helper, then restores the previous bank.
 - The helper only accesses fixed-bank password tables and RAM while PRG4 is mapped; it does not call routines that switch the PRG bank.
-- No visible 1P/2P menu or mode-selection input has been implemented yet. The available fixed-bank bytes are a budget for that next change, not proof that the menu is complete.
+- The title wrapper now writes two text strips after the title nametable is initialized: `1 PLAYER` at `$22AB` and `2 PLAYERS` at `$22CB`. The strip pointer slots `$06/$07` in PRG0 point to fixed-bank PRG7 data. This cross-bank pointer arrangement is accepted by the three-region assembler builds.
+- `TitlePasswordCheck_PRG4` also commits the selected mode when START is pressed: controller 1 selects 1P; controller 2 selects co-op in USA/EUR. For co-op it forces `JoypadIndex=0`, retaining both physical controller states for the existing NMI input path. JPN remains pad-1-only and selects 1P.
+- This is a controller-based choice, not a cursor menu: there is no UP/DOWN navigation or animated selection marker yet. The two labels are drawn on the title screen, but their final visual placement still needs emulator review.
 
 ## Next implementation sequence
 
-1. Add two text-strip records using unused IDs `$06` and `$07` in PRG0, and render them during title initialization.
-2. Add a visible selection indicator and edge-triggered UP/DOWN handling, with `CoopModeFlag` as the selected mode.
-3. On START, preserve the original 1P behavior; for co-op force `JoypadIndex=0` before leaving the title handler.
-4. Verify flag lifetime through stage-select initialization and all regional paths.
-5. Assemble USA/EUR/JPN and test the title screen in an emulator before calling the menu complete.
+1. Add a visible selection indicator and edge-triggered UP/DOWN handling if a cursor-style menu is desired; current selection is by which controller presses START.
+2. Verify `CoopModeFlag` lifetime through stage-select initialization and all regional paths.
+3. Test text placement, controller selection, password entry, and single-player compatibility in an emulator before calling the menu complete.
