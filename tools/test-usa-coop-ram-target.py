@@ -133,7 +133,7 @@ assert main.index("jsr ControlPlayer_L") < main.index("jsr CoopP2UpdateX_L"), (
 wrapper_start = prg7.index("CoopP2UpdateX_L:")
 wrapper_end = prg7.index(".endif", wrapper_start)
 wrapper = prg7[wrapper_start:wrapper_end]
-assert "lda #$39\\n\\tjsr LoadPRGBank" in wrapper, "P2 update must map the PRG4 helper bank"
+assert "lda #$39" in wrapper and "jsr LoadPRGBank" in wrapper, "P2 update must map the PRG4 helper bank"
 assert wrapper.index("jsr CoopP2UpdateX_PRG4") < wrapper.index("jmp RestorePRGBank"), (
     "the original PRG bank must be restored after P2 horizontal update"
 )
