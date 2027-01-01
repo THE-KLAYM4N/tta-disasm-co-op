@@ -37,6 +37,8 @@ jobs:
             define: "-dVER_EUR"
           - variant: jpn
             define: "-dVER_JPN"
+          - variant: usa-coop
+            define: "-dVER_COOP"
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -53,6 +55,7 @@ jobs:
       - name: Verify ROM header and size
         env:
           ROM: tta-${{ matrix.variant }}.nes
+          VARIANT: ${{ matrix.variant }}
         run: |
           python3 - <<'PY'
           import os
@@ -62,6 +65,13 @@ jobs:
           assert len(data) == 262160, f"{path}: expected 262160 bytes, got {len(data)}"
           assert data[:4] == bytes([0x4E, 0x45, 0x53, 0x1A]), f"{path}: invalid iNES signature"
           assert data[4] == 8 and data[5] == 16, f"{path}: unexpected PRG/CHR bank counts"
+          if os.environ["VARIANT"] == "usa-coop":
+              assert data[6] == 0x40, f"{path}: unexpected mapper/mirroring/battery flags"
+              assert data[7] & 0x0C == 0x08, f"{path}: NES 2.0 identifier missing"
+              assert data[7] >> 4 == 0, f"{path}: unexpected mapper high bits"
+              assert data[10] == 0x07, f"{path}: expected 8 KiB volatile PRG-RAM"
+              assert data[11] == 0, f"{path}: unexpected CHR-RAM/NVRAM declaration"
+              assert data[12:16] == bytes(4), f"{path}: unexpected reserved header bytes"
           print(f"{path}: OK ({len(data)} bytes)")
           PY
 
