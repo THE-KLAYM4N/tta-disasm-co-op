@@ -9,6 +9,7 @@ local first = 0x05E3
 local count = 13
 local max_frames = 36000
 local events = {}
+local finished = false
 local started = emu.framecount()
 
 -- MMC3 PRG mapping: 16 x 8 KB banks for the 128 KB USA PRG image.
@@ -81,17 +82,21 @@ local function write_log()
         #events, emu.framecount() - started))
 end
 
-emu.registerexit(function()
+local function finish()
+    if finished then
+        return
+    end
+    finished = true
     memory.registerwrite(first, count, nil)
     memory.registerwrite(0x8000, 0x2000, nil)
     write_log()
-end)
+end
+
+emu.registerexit(finish)
 
 emu.speedmode("normal")
 while emu.framecount() - started < max_frames do
     emu.frameadvance()
 end
 
-memory.registerwrite(first, count, nil)
-memory.registerwrite(0x8000, 0x2000, nil)
-write_log()
+finish()
