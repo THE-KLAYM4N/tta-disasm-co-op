@@ -36,15 +36,16 @@ local function prg_bank_for_pc(pc)
     end
 end
 
-memory.registerwrite(0x8000, 2, function(address, size, value)
-    if address == 0x8000 then
+memory.registerwrite(0x8000, 0x2000, function(address, size, value)
+    -- MMC3 registers are mirrored throughout $8000-$9FFF.
+    if address % 2 == 0 then
         bank_select = value
-    elseif address == 0x8001 then
+    else
         local register = bank_select % 8
         if register == 6 then
-            bank6 = value % 64
+            bank6 = value % 16
         elseif register == 7 then
-            bank7 = value % 64
+            bank7 = value % 16
         end
     end
 end)
