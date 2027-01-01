@@ -95,3 +95,26 @@ A second source pass over `vars.asm` confirms that the player state is scattered
 If the existing P1 engine is reused through save/restore, the implementation must capture every mutable player-local field that can be read after the switch, including transient collision/animation/water state. It must also bind the input pair and character identity explicitly. Shared-world fields, camera, audio, PRNG, enemy arrays, attack/effect slots and one-per-frame timers must remain outside the snapshot unless redesigned.
 
 This inventory does not prove that the candidate RAM range `$05E3-$05EF` is safe, does not allocate it, and does not justify a second `ControlPlayer` call. The full runtime write-watch gate remains mandatory.
+
+
+## USA input-binding audit for a future P2 pass
+
+The controller reader exposes two independent logical input pairs in zero page:
+
+- P1 physical pad: `JoypadDown $48`, `JoypadCur $4A`.
+- P2 physical pad: `JoypadDown+1 $49`, `JoypadCur+1 $4B`.
+- The P1 single-player selection path copies pad 2 into the P1 pair only when `CoopModeFlag=0` and `JoypadIndex=1`. With the USA co-op latch set, the original two pairs are retained.
+
+This is only an input source, not a player binding API. The PRG0 engine reads the unindexed P1 aliases throughout movement, attacks, swimming, wall states and character-select code. More importantly, it writes to the P1 pair during a pass:
+
+- `ControlPlayer` calls `MaskJoypadBits` when `BossControlDisableFlag` is set; that routine overwrites both `JoypadDown` and `JoypadCur`.
+- `PlayerModeSub1` has a wall-hit path that masks `JoypadDown` and clears `JoypadCur` (USA/EUR branch).
+- `HandlePlayerInWater` clears the A-button bit in `JoypadDown` for non-Plucky characters when the relevant water collision is absent.
+
+Therefore, a future P2 pass cannot simply point the input reads at pad 2 by changing a pointer or by copying pad 2 bytes over the P1 pair and leaving them there. It must preserve the physical pad 2 pair, bind a working logical input pair for the duration of the player-local pass, and restore the original pair after all input-mutating player routines. The P1 pair must likewise be restored before the P1 pass resumes. Any boss-control mask must be applied to the active player's working pair only.
+
+### Scope boundary
+
+The title, stage-select and character-select routines also read the P1 aliases. They must remain P1-owned until a separate two-player selection flow is designed. The future P2 input binding must be restricted to the gameplay player-local pass, not wrapped around the entire main-game submode.
+
+No input-binding code is added by this audit. The safe implementation still depends on a proven context buffer and on separating shared world/effect work from the player-local pass.
