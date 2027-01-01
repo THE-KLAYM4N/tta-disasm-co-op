@@ -13,7 +13,7 @@ In PRG0, `MovePlayerY` sets X to `$08` and enters the shared `MovePlayerX_EntY` 
 
 This is a compact P1-only X/Y implementation, not a generic player-context interface. It cannot consume the P2 fields at `$6007-$600B` by changing X: those fields are in external PRG-RAM, not contiguous with the internal-RAM P1 symbols.
 
-The current `CoopP2UpdateX_PRG5` is separate and only changes P2's low world-X byte/high carry. There is no equivalent P2 vertical integrator.
+The current `CoopP2UpdateX_PRG1` is separate and only changes P2's low world-X byte/high carry. There is no equivalent P2 vertical integrator.
 
 ## P1 vertical update dependencies
 
