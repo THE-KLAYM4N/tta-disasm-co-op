@@ -9,7 +9,7 @@ The eight source files are assembled as 16 KiB PRG banks, but the game selects 8
 | Source | Bank byte | Existing role / runtime constraint |
 |---|---:|---|
 | PRG0 | `$30` | Player control, physics, collision and animation routines |
-| PRG1 | `$32` | Level 1–3 level/tile/attribute data; selected by `LoadLevelPRGBank` for `LevelAreaIndex < $0F` |
+| PRG1 | `$32` | Level 1–3 level/tile/attribute data plus isolated P2 horizontal helper at the executable tail |
 | PRG2 | `$33` | Level-related data bank; inspect its data references before any executable use |
 | PRG3 | `$35` | Level-related data bank; inspect its data references before any executable use |
 | PRG4 | `$34` | Level 4–6 data and map/intro/boss routines; selected for `LevelAreaIndex >= $0F` |
@@ -21,7 +21,7 @@ The fixed-bank `LoadPRGBank` wrapper saves the currently mapped bank from `$8000
 
 ## Temporary bank swaps make isolated helper code possible
 
-PRG1's USA/EUR source tail advertises `$D3` bytes of unused space. It is also the active level 1–3 data bank, so it must not remain mapped while a level 1–3 data lookup is required. However, fixed-bank PRG7 can temporarily map `$32/$33`, call an isolated helper at the end of PRG1, and restore the previously active bank before any level-data query. This is safe only when the helper uses no PRG1 level-data labels, does not call code/data that assumes the displaced level bank, and returns to a fixed-bank caller before restoration. The same principle can be used with PRG4's `$34/$35` pair, subject to the same isolation rules.
+Before the P2 helper relocation, PRG1's USA/EUR source tail had `$D3` bytes of unused space. The 54-byte helper now consumes that tail, leaving `$9D` bytes. PRG1 is also the active level 1–3 data bank, so it must not remain mapped while a level 1–3 data lookup is required. However, fixed-bank PRG7 can temporarily map `$32/$33`, call an isolated helper at the end of PRG1, and restore the previously active bank before any level-data query. This is safe only when the helper uses no PRG1 level-data labels, does not call code/data that assumes the displaced level bank, and returns to a fixed-bank caller before restoration. The same principle can be used with PRG4's `$34/$35` pair, subject to the same isolation rules.
 
 PRG4 is similarly occupied by the level 4–6 data bank, but its `$62`-byte USA tail may host small isolated helpers through the same temporary-swap pattern. PRG0 is the existing player engine and has only two declared USA tail bytes. PRG6 has one declared USA tail byte. PRG7 has only `$55` bytes of USA tail room. PRG5 has `$A5` bytes; it continues to host the P2 initializer and shared-frame effects.
 
@@ -34,6 +34,6 @@ A correct P2 vertical/collision implementation needs a bank-placement strategy, 
 - USA/EUR bank identities and fixed-bank wrappers: source-audited.
 - PRG1/PRG4 level-data overlap: source-audited through `LoadLevelPRGBank` and collision call chain.
 - PRG2/PRG3/PRG6 full data-pointer reachability: not exhaustively audited.
-- `CoopP2UpdateX_PRG1` places the P2 horizontal prototype in PRG1's `$D3`-byte tail and invokes it through a fixed-bank temporary bank swap; its body has no level-data references.
+- `CoopP2UpdateX_PRG1` places the P2 horizontal prototype in PRG1's `$9D`-byte remaining tail and invokes it through a fixed-bank temporary bank swap; its body has no level-data references.
 - The PRG5 shared-frame routine is restored before PRG1 is mapped, avoiding nested use of the single `SaveBank` slot.
 - No emulator runtime validation performed.
