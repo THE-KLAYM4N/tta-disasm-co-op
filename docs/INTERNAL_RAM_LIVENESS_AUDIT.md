@@ -102,3 +102,15 @@ This is deliberately only a *motion core*. It does not include independent HP, a
 5. Only after these checks, add the 13 symbols behind `.ifdef VER_USA` and add a USA-only initialization test; EUR/JPN must continue assembling without activating the record.
 
 Until those checks pass, `$05E3-$05EF` remains a candidate, not allocated P2 RAM. No gameplay code should depend on it yet.
+
+
+## Neighboring-field lifetime check for the 13-byte candidate
+
+The symbol-use trace confirms that the two neighboring live regions have distinct owners and do not intentionally span into the proposed gap:
+
+- `DemoInputDown`, `DemoInputCur`, and `DemoInputTimer` are referenced in PRG5's demo-input playback/recording routines only, at their declared addresses `$05E0-$05E2`.
+- The Map Bunny movement fields beginning at `MapBunnyX=$05F0` are referenced by PRG2 map movement and route logic. The two-byte `MapBunnyError` is addressed at `$05F4-$05F5`; other Map Bunny fields remain at or above `$05F0`.
+- No symbolic use of the candidate gap was found in the complete eight-file PRG scan. The only indexed Map Bunny accesses are explicitly based on the Map Bunny fields (not a base pointer into the candidate gap).
+- The inspected PRG7 startup clear writes pages `$0400,x` and `$0500,x` for every X from `$00` through `$FF`, so the gap is cleared along with both neighboring regions.
+
+This reduces the known direct and neighboring-symbol collision risk. It still does not rule out an unrelated generic pointer or indirect buffer base being aimed at the gap. A whole-source audit of all indirect pointer construction/use sites is still required before the gap can be allocated. The proposed compact record therefore remains documentation-only; no symbols or gameplay writes have been introduced.
