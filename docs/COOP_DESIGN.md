@@ -212,3 +212,25 @@ A second direct source inspection confirms the title-menu implementation constra
 Do not start a second physics pass until a checked-in player-context inventory exists. For each candidate symbol, record: address, size, read/write sites, reset/init sites, whether it is player-local or shared, and whether it is touched by NMI/IRQ, collision, enemy, camera, or HUD code. Then define the context layout and add compile-time assertions/comments for its byte count and reserved RAM range. The title menu should be implemented only after the bank relocation/refactor has been assembled for USA, EUR and JPN; the previous inline PRG7 prototype was correctly reverted after bank overflow.
 
 This audit is documentation only. It does not claim that a title menu, P2 movement, P2 rendering, midpoint camera, independent HP, or star transformations are implemented.
+
+
+## Current branch status (reconciled against source and CI)
+
+This section supersedes earlier status paragraphs in this document where they conflict with the current source.
+
+### USA co-op mode latch and title text data
+
+- `CoopModeFlag` is reserved at zero-page `$26`; `InitTitle` clears it to 0.
+- In USA/EUR, the title path calls `TitlePasswordCheck_PRG4` from PRG4. That helper examines the two physical pads: pad 1 START writes mode 0, pad 2 START writes mode 1, and it sets `JoypadIndex=0` on this selection path. JPN explicitly keeps mode 0 because its second-pad input path is not available.
+- USA/EUR `ReadInput` reads both physical pads and skips the original pad-2-to-logical-pad-1 remap when `CoopModeFlag!=0`. Thus the raw input state for each pad is preserved in co-op mode.
+- PRG0's VRAM strip pointer table has entries `$06/$07` labelled `1 PLAYER` / `2 PLAYERS`, and the corresponding strip data is present in the fixed-bank source. However, the current title-main routine does not call `WriteVRAMStrip` with IDs $06/$07 to present a persistent two-choice menu. The current mode latch is therefore a controller-START convention, not a finished visible menu.
+
+### What is and is not gameplay
+
+The flag is not yet consumed by player simulation, rendering, camera, or HUD routines. There is no second player entity, independent P2 movement/collision pass, P2 OAM rendering, separate health, midpoint camera, or character transformation logic. The compact RAM candidate `$05E3-$05EF` remains unallocated; static source tracing is not a substitute for runtime write-watchpoint testing.
+
+### Build verification
+
+GitHub Actions run 73 for commit `ea05184e828344e4ff8fdafd7b75cbf6fab4f6e4` completed successfully. Its USA, EUR, and JPN jobs each assembled the ROM with ASM6F and passed the iNES header and image-size checks. These are build checks only; they do not establish emulator/runtime correctness.
+
+The active development scope is USA-only. EUR/JPN are compatibility builds and must continue to assemble after shared-source edits; no new co-op behavior should be enabled for them.
