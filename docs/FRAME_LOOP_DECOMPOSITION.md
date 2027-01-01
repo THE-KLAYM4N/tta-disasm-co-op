@@ -72,7 +72,7 @@ The current `CurHP` is `$07E4`. The fall path in `UpdatePlayerScreenPosition` wr
 
 ## Input ownership
 
-`ReadInput` reads controller 1 and controller 2 into separate `JoypadDown/Cur` pairs. In USA/EUR, it checks `CoopModeFlag` first: when nonzero it exits without overwriting controller 1, preserving both physical pad pairs for co-op. When zero, the original `JoypadIndex` behavior remains: a nonzero index copies controller 2 values over controller 1. This conditional was implemented in PRG7 and passes the three-region build workflow. This is the original single-player controller-selection feature.
+`ReadInput` reads controller 1 and controller 2 into separate `JoypadDown/Cur` pairs in all three regions. In USA/EUR, it checks `CoopModeFlag` first: when nonzero it exits without overwriting controller 1; when zero, the original `JoypadIndex` behavior remains. JPN has no JoypadIndex overwrite and already retains both pairs. The title helper now allows pad 2 START to select co-op in all regions. Assembly CI passes; runtime controller verification remains pending.
 
 For co-op:
 - keep `JoypadDown/Cur` and `JoypadDown/Cur+1` intact as P1/P2 input;
