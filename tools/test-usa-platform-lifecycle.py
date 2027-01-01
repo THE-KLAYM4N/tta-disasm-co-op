@@ -26,7 +26,7 @@ platform = section(prg0, "HandlePlatformCollision:", "PlatformCollSizeYData:")
 assert "jsr SetPlayerGrounded" in platform
 assert "sta PlayerPlatformIndex" in platform
 assert platform.index("jsr SetPlayerGrounded") < platform.index("sta PlayerPlatformIndex")
-assert "sta PlatformXVel" in platform, "platform relative-X offset writer changed"
+assert "sty PlatformXVel" in platform, "platform relative-X offset writer changed"
 
 hurt = section(prg0, "PlayerModeSub2:", "HurtPlayer:")
 assert "jsr HandlePlatformCollision" in hurt
