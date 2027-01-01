@@ -54,6 +54,7 @@ A correct implementation must:
 - The title wrapper now writes two text strips after the title nametable is initialized: `1 PLAYER` at `$22AB` and `2 PLAYERS` at `$22CB`. The strip pointer slots `$06/$07` in PRG0 point to fixed-bank PRG7 data. This cross-bank pointer arrangement is accepted by the three-region assembler builds.
 - `TitlePasswordCheck_PRG4` also commits the selected mode when START is pressed: controller 1 selects 1P; controller 2 selects co-op in USA/EUR. For co-op it forces `JoypadIndex=0`, retaining both physical controller states for the existing NMI input path. JPN remains pad-1-only and selects 1P.
 - This is a controller-based choice, not a cursor menu: there is no UP/DOWN navigation or animated selection marker yet. The two labels are drawn on the title screen, but their final visual placement still needs emulator review.
+- Important boundary: `CoopModeFlag` is currently only written by title initialization and this START-selection helper; no gameplay routine reads it yet. The input latch preserves both pad states when co-op is selected, but player 2 movement, rendering, collision, and HUD are not implemented. This commit does not claim playable co-op.
 
 ## Next implementation sequence
 
