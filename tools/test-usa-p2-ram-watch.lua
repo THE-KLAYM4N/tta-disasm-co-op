@@ -64,6 +64,7 @@ emu = {
 io.open = function(path, mode)
     assert(path == "usa-p2-ram-watch.csv")
     assert(mode == "w")
+    csv = "" -- opening with "w" truncates the previous contents
     return {
         write = function(_, value) csv = csv .. value end,
         close = function() end
@@ -71,6 +72,12 @@ io.open = function(path, mode)
 end
 
 dofile("tools/usa-p2-ram-watch.lua")
+
+assert(hooks[0x8000].size == 0x2000, "MMC3 watch range size changed")
+assert(hooks[0x05E3].size == 13, "candidate RAM watch size changed")
+assert(type(exit_callback) == "function", "exit cleanup callback was not registered")
+-- Normal completion already called finish(); the exit callback must be harmless.
+exit_callback()
 
 assert(csv:find("frame,pc,prg_bank_8k,coop_mode,address,value", 1, true))
 local expected = {
@@ -89,4 +96,6 @@ end
 
 assert(hooks[0x05E3].callback == nil, "RAM watch was not unregistered")
 assert(hooks[0x8000].callback == nil, "MMC3 watch was not unregistered")
+local _, header_count = csv:gsub("frame,pc,prg_bank_8k,coop_mode,address,value", "")
+assert(header_count == 1, "cleanup wrote the CSV more than once")
 print("USA RAM watch regression tests passed")
