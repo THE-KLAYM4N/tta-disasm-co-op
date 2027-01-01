@@ -84,7 +84,7 @@ for symbol, address in p2_ram_symbols.items():
 assert len(set(p2_ram_symbols.values())) == len(p2_ram_symbols), "P2 PRG-RAM symbols overlap"
 
 p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
-p2_init_end = prg4.index(".endif", p2_init_start)
+p2_init_end = prg5.index(".endif", p2_init_start)
 p2_init = prg4[p2_init_start:p2_init_end]
 assert "sta CoopP2XLo,x" in p2_init and "ldx #$1D" in p2_init, (
     "P2 initialization must clear the dedicated context without touching input bytes"
