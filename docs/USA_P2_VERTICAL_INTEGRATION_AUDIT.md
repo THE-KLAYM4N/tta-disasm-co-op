@@ -71,6 +71,6 @@ No floor snap, ceiling response, grounded-state transition, or platform/slope re
 
 ## Preserve collision-query metadata for P2
 
-Extended the vertical sampler to retain the geometry query's complete useful result for both centerline probes: collision type (`$6020-$6021`), tile ID returned in Y (`$6022-$6023`), and out-of-bounds carry status (`$6024-$6025`). Each OOB flag is reset before its query and set only when the query returns carry set. This avoids treating an out-of-level probe as an ordinary solid/empty tile and preserves tile identity for the later slope/shape audit.
+Extended the vertical sampler to retain the geometry query's complete useful result for both centerline probes: collision type (`$6020-$6021`), tile ID returned in Y (`$6022-$6023`), and out-of-bounds status in bit 7 of the corresponding collision-type byte (`$6020` or `$6021`). Valid collision types occupy the low bits; an out-of-bounds query sets bit 7. This preserves tile identity and boundary information without allocating two more bytes.
 
 The reset clear now covers 38 bytes (`$6000-$6025`). The sampler remains detection-only and is still not connected to gameplay.
