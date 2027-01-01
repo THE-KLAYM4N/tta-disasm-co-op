@@ -34,11 +34,11 @@ ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "ldx #$25" in ram_init and "sta $6000,x" in ram_init, (
-    "PRG-RAM helper must clear the complete 38-byte co-op state window ($6000-$6025)"
+assert "ldx #$23" in ram_init and "sta $6000,x" in ram_init, (
+    "PRG-RAM helper must clear the complete 36-byte co-op state window ($6000-$6023)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
-    "PRG-RAM state clear must cover offsets $00-$25"
+    "PRG-RAM state clear must cover offsets $00-$23"
 )
 assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
@@ -658,10 +658,8 @@ assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
 assert "CoopP2CollBottomTile" in vars and "$6022" in vars
 assert "CoopP2CollTopTile" in vars and "$6023" in vars
-assert "CoopP2CollBottomOOB" in vars and "$6024" in vars
-assert "CoopP2CollTopOOB" in vars and "$6025" in vars
 assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
-assert "CoopP2CollBottomOOB" in probe and "CoopP2CollTopOOB" in probe
+assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
 
