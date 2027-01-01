@@ -6753,7 +6753,38 @@ InitPlayer_L:
 	;Init player
 	jmp InitPlayer
 
+;USA-only shared effects separated from the per-player mode update.
+;A future second-player pass must not call this routine again.
+.ifdef VER_USA
+UpdatePlayerSharedFrame_USA:
+	;Clear camera shake Y position.
+	lda #$00
+	sta CameraShakeY
+	;Advance the global camera shake timer once.
+	lda CameraShakeTimer
+	beq UpdatePlayerSharedFrame_USA_NoShake
+	dec CameraShakeTimer
+	lda CameraShakeTimer
+	and #$02
+	sta CameraShakeY
+UpdatePlayerSharedFrame_USA_NoShake:
+	;Preserve the original bubble timer behavior for the active player mode.
+	lda #$01
+	sta BubbleSpawnTimer
+	lda PlayerMode
+	cmp #$01
+	bne UpdatePlayerSharedFrame_USA_Exit
+	dec BubbleSpawnTimer
+	inc BubbleAnimTimer
+UpdatePlayerSharedFrame_USA_Exit:
+	rts
+.endif
+
 ControlPlayer_L:
+.ifdef VER_USA
+	;Advance shared player-frame effects once before entering PRG0.
+	jsr UpdatePlayerSharedFrame_USA
+.endif
 .ifdef VER_JPN
 	;Load PRG bank $00 (control player bank)
 	lda #$00
