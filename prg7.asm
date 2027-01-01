@@ -9550,7 +9550,8 @@ ReadInput:
 	sta JoypadCur
 ReadInput_Exit:
 	rts
-.elseif VER_EUR
+.else
+.ifndef VER_JPN
 	;Keep the original European single-player controller selection
 	jsr ReadInput_Set
 	lda JoypadIndex
@@ -9561,6 +9562,7 @@ ReadInput_Exit:
 	sta JoypadCur
 ReadInput_EUR_Exit:
 	rts
+.endif
 .endif
 ReadInput_Set:
 	lda $00,x
