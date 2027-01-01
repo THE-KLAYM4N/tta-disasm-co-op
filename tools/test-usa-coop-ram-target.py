@@ -145,7 +145,7 @@ p1_integrator_start = prg0.index("MovePlayerX_EntY:")
 p1_integrator_end = prg0.index("\nMovePlayerY:", p1_integrator_start)
 p1_integrator = prg0[p1_integrator_start:p1_integrator_end]
 for token in (
-    "asl", "lsr", "sta $00", "sta $01", "sta $02",
+    "asl", "lsr", "sta $00", "sta $01", "sty $02",
     "adc PlayerXLo,x", "adc PlayerX,x", "adc PlayerXHi,x",
 ):
     assert token in p1_integrator, (
