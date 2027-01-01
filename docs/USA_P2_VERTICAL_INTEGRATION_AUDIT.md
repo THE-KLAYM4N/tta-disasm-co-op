@@ -67,3 +67,10 @@ This stage is also deliberately not called by the gameplay loop. Source checks v
 The P2 geometry sampler currently records only the centerline bottom/top collision types at `$6020-$6021`. A standalone contact-classification helper was prototyped, but the USA co-op image exceeded the available PRG1, PRG4, and PRG7 bank space when it was placed in each candidate tail. The helper and its RAM flags were therefore removed rather than leaving a ROM that does not assemble.
 
 No floor snap, ceiling response, grounded-state transition, or platform/slope resolution is implemented. The next implementation must first reclaim verified code space or consolidate helpers before adding response logic.
+
+
+## Preserve collision-query metadata for P2
+
+Extended the vertical sampler to retain the geometry query's complete useful result for both centerline probes: collision type (`$6020-$6021`), tile ID returned in Y (`$6022-$6023`), and out-of-bounds carry status (`$6024-$6025`). Each OOB flag is reset before its query and set only when the query returns carry set. This avoids treating an out-of-level probe as an ordinary solid/empty tile and preserves tile identity for the later slope/shape audit.
+
+The reset clear now covers 38 bytes (`$6000-$6025`). The sampler remains detection-only and is still not connected to gameplay.
