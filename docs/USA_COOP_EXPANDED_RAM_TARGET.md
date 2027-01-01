@@ -1,6 +1,6 @@
 # USA co-op storage target decision
 
-Status: architecture decision record; no ROM header, mapper register, or gameplay code changed.
+Status: partially implemented USA-only expanded-board prototype. The separate co-op build header, MMC3 PRG-RAM enable/clear routine, 32-byte P2 state reservation, P2 spawn initialization, independent P2 input snapshot, and a minimal horizontal movement slice are present. Full co-op gameplay and runtime validation are not complete.
 
 ## Finding
 
@@ -34,7 +34,7 @@ Create a separate USA co-op output that explicitly declares volatile PRG RAM in 
 
 For a practical co-op implementation, the expanded-board/emulator output is the only currently straightforward route to enough independent persistent state without corrupting original RAM ownership. Preserve the retail USA build unchanged and make the hardware requirement explicit in the output filename and documentation.
 
-This is a recommendation, not an implemented feature. No PRG-RAM has been enabled and no P2 bytes have been allocated. The next implementation gate is a separate build/header prototype that proves the declared RAM is visible and writable on MMC3, followed by a startup/teardown test. Only after that should P2 state symbols be assigned in $6000-$7FFF.
+The expanded-board prototype is now present in source. `VER_COOP` selects a separate NES 2.0 header declaring 8 KiB volatile PRG-RAM; the USA co-op reset path enables MMC3 PRG-RAM and clears `$6000-$601F` through `InitCoopPRGRAM_PRG4` in PRG4. The P2 state symbols are assigned in `vars.asm`, and the startup wrapper seeds P2 after P1 initialization. This establishes source-level implementation only: it does not prove that the declared RAM is available on a given emulator, flash cart, or board. A runtime sentinel test and checks in at least two emulators remain required.
 
 ## Acceptance checks for the prototype
 
@@ -74,13 +74,18 @@ The expanded target now names the first 32 bytes of PRG-RAM in `vars.asm`:
 | `$6018-$6019` | Acceleration |
 | `$601A-$601F` | Hurt, death, attack and effect state |
 
-These are storage reservations only. They are deliberately not aliases for P1 zero-page variables, and no existing P1 routine has been redirected to them. The source-invariant test checks the exact addresses and uniqueness. P2 now receives its initial world position after P1 initialization and has a small independent horizontal-input update path. The remaining work is to extend that path with vertical physics, collision and the rest of the player lifecycle without invoking P1-global side effects.
+These are dedicated P2 state symbols, not aliases for P1 zero-page variables. The source-invariant test checks the exact addresses and uniqueness. P2 receives its initial world position after P1 initialization and has a small independent horizontal-input update path. The current frame hook runs that horizontal slice only in the `VER_COOP` build, and the helper additionally gates movement on `CoopModeFlag` and P2 activation. The remaining work is to extend that path with vertical physics, collision and the rest of the player lifecycle without invoking P1-global side effects.
 
 ## PRG-RAM startup, P2 spawn and horizontal input prototype
 
-The compact PRG-RAM reset helper resides in PRG5's USA free-space region. Reset maps helper bank `$39`, calls `InitCoopPRGRAM_PRG4` to enable MMC3 PRG-RAM and clear the 32-byte `$6000-$601F` co-op state window, then restores the previous bank. The P2 spawn helper resides in PRG5: the level-load wrapper calls it after P1's spawn; it clears `$6002-$601F`, preserves P2 input bytes, copies P1's complete world coordinates, offsets P2 sixteen pixels right, and marks P2 active.
+The compact PRG-RAM reset helper resides in PRG4's USA free-space region. Reset maps helper bank `$39`, calls `InitCoopPRGRAM_PRG4` to enable MMC3 PRG-RAM and clear the 32-byte `$6000-$601F` co-op state window, then restores the previous bank. The P2 spawn helper resides in PRG5: the level-load wrapper calls it after P1's spawn; it clears `$6002-$601F`, preserves P2 input bytes, copies P1's complete world coordinates, offsets P2 sixteen pixels right, and marks P2 active.
 
 The existing USA shared-frame hook now maps PRG5 once per frame, advances the original shared camera-shake/bubble timers there, then calls `CoopP2UpdateX_PRG5` in the same mapped PRG5 bank, which first checks both `CoopModeFlag` and `CoopP2Mode` so stale state cannot move P2 in a later one-player session. The prototype reads only P2's held-button snapshot and updates P2's own world-X bytes by one pixel per frame to the left or right; it does not write P1 input, coordinates or velocity. This is deliberately an early movement slice: no acceleration, collision, gravity, level-boundary clamp, camera tracking, rendering, health or character-specific actions are implemented yet. Static source invariants and all four ROM builds must pass before treating this as a usable build.
 
 
 P2 vertical movement, gravity, jump input and collision remain unimplemented; the allocated Y state is reserved for that next player-local physics stage.
+
+
+## Validation boundary
+
+The automated workflow currently provides assembly, ROM/header/image checks, and source-level invariant tests for USA, USA co-op, EUR, and JPN outputs. A green build does not demonstrate playable two-player behavior. No emulator runtime session or PRG-RAM sentinel read/write test has yet been completed. P2 vertical physics, jump, collision, platform attachment, rendering/OAM allocation, midpoint camera, independent health/HUD, star transformations, and complete hurt/death/respawn handling remain unimplemented.
