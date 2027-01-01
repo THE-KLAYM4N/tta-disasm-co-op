@@ -2245,6 +2245,32 @@ CoopP2ProbeVerticalGeometry_PRG1:
 	sta CoopP2CollTop
 	rts
 
+CoopP2ClassifyVerticalContacts_PRG1:
+	;Classify solid contacts without mutating position or P1 state.
+	lda #$00
+	sta CoopP2FloorContact
+	sta CoopP2CeilingContact
+	;Only downward/non-upward motion can establish a floor contact.
+	lda CoopP2YVel
+	bmi CoopP2ClassifyVerticalContacts_Ceiling
+	lda CoopP2CollBottom
+	cmp #$14
+	bcc CoopP2ClassifyVerticalContacts_Ceiling
+	lda #$01
+	sta CoopP2FloorContact
+	rts
+CoopP2ClassifyVerticalContacts_Ceiling:
+	;Only upward motion can establish a ceiling contact.
+	lda CoopP2YVel
+	bpl CoopP2ClassifyVerticalContacts_Exit
+	lda CoopP2CollTop
+	cmp #$15
+	bcc CoopP2ClassifyVerticalContacts_Exit
+	lda #$01
+	sta CoopP2CeilingContact
+CoopP2ClassifyVerticalContacts_Exit:
+	rts
+
 CoopP2GetCollisionTypeAtPosition:
 	;Preserve the caller's collision-offset index.
 	pha
