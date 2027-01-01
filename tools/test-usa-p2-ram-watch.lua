@@ -6,6 +6,8 @@ local frame = 0
 local pc = 0
 local coop_mode = 0
 local csv = ""
+local flush_count = 0
+local close_count = 0
 local exit_callback
 
 memory = {
@@ -76,7 +78,8 @@ io.open = function(path, mode)
     csv = "" -- opening with "w" truncates the previous contents
     return {
         write = function(_, value) csv = csv .. value end,
-        close = function() end
+        flush = function() flush_count = flush_count + 1 end,
+        close = function() close_count = close_count + 1 end
     }
 end
 
@@ -108,8 +111,10 @@ for _, fragment in ipairs(expected) do
     assert(csv:find(fragment, 1, true), "missing CSV fragment: " .. fragment)
 end
 
+assert(flush_count >= 2, "CSV was not flushed at startup and completion")
+assert(close_count == 1, "CSV should be closed exactly once")
 assert(hooks[0x05E3].callback == nil, "RAM watch was not unregistered")
 assert(hooks[0x8000].callback == nil, "MMC3 watch was not unregistered")
 local _, header_count = csv:gsub("frame,pc,prg_bank_8k,coop_mode,address,value", "")
-assert(header_count == 1, "cleanup wrote the CSV more than once")
+assert(header_count == 1, "CSV header was written more than once")
 print("USA RAM watch regression tests passed")
