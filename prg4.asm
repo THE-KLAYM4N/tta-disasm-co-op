@@ -10754,10 +10754,10 @@ InitCoopPRGRAM_PRG4:
 InitCoopPRGRAM_PRG4_Clear:
 	sta ($00),y
 	iny
-	bne InitCoopPRGRAM_Clear
+	bne InitCoopPRGRAM_PRG4_Clear
 	inc $01
 	dex
-	bne InitCoopPRGRAM_Clear
+	bne InitCoopPRGRAM_PRG4_Clear
 	rts
 .endif
 
