@@ -234,3 +234,13 @@ The flag is not yet consumed by player simulation, rendering, camera, or HUD rou
 GitHub Actions run 73 for commit `ea05184e828344e4ff8fdafd7b75cbf6fab4f6e4` completed successfully. Its USA, EUR, and JPN jobs each assembled the ROM with ASM6F and passed the iNES header and image-size checks. These are build checks only; they do not establish emulator/runtime correctness.
 
 The active development scope is USA-only. EUR/JPN are compatibility builds and must continue to assemble after shared-source edits; no new co-op behavior should be enabled for them.
+
+
+## USA-only title menu correction
+
+The current source is authoritative where earlier historical notes in this document describe proposed UP/DOWN navigation or a shared regional title menu:
+
+- The title screen queues the `1 PLAYER` and `2 PLAYERS` VRAM strips only under `.ifdef VER_USA`. EUR and JPN still assemble the shared title nametable loader, but do not queue these co-op choice strips.
+- The current USA confirmation behavior is START-based: controller 1 START latches 1P; controller 2 START latches co-op. It is not an UP/DOWN cursor menu.
+- The USA-only PRG4 helper commits `CoopModeFlag` and forces `JoypadIndex=0` for the co-op input path. JPN remains pad-1-only; EUR retains its legacy controller-selection behavior.
+- This remains a mode-selection/input foundation, not a second player implementation. No P2 movement, independent HP, midpoint camera, P2 rendering, or character transformation has been implemented.
