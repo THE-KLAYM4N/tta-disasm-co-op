@@ -38,7 +38,19 @@ Direct references are limited to PRG0 and PRG5.
 
 The four PRG5 writers are environmental current interactions. Their tests use `CurrentGetPlayerPosition` and P1's `PlayerYHi/PlayerY`; they are not generic gravity assignments. They are currently player-specific and cannot be assumed to affect P2 correctly. A P2 pass must not call these enemy routines expecting independent P2 current behavior: they read P1 position and write P1 acceleration.
 
-The ordinary gravity path is therefore not established by these direct stores. This audit finds no universal direct assignment of a normal gravity constant to `PlayerYAccel` in PRG0-PRG7. The actual normal-path source of the acceleration value must be traced further through the broader player mode/update sequence and any indirect writes/aliases before implementing a matching gravity profile.
+### Correction: ordinary airborne acceleration is not PlayerYAccel
+
+The normal airborne acceleration is applied directly to `PlayerYVel` in PRG0's `HandlePlayerInAir` routine (around lines 3630-3670), not through `PlayerYAccel`.
+
+- Default airborne path: add `$05` to `PlayerYVel` each invocation.
+- Slow-fall path: when the player is still moving upward (Y velocity is negative) and A or B is held, add `$01` instead.
+- Quicksand path: selects `$05` and applies it directly to vertical velocity after the quicksand-specific velocity handling.
+- Wall-hit path: for the applicable wall-hit timer state, replaces Y velocity with `$00` or `$04`, clears the fractional Y velocity byte, and skips the normal acceleration addition.
+- After this acceleration, fly-specific logic can further modify Y velocity.
+
+The routine is entered from `HandlePlayerJump` for airborne and relevant wall/quicksand cases. The regular movement pass later applies `PlayerYAccel` separately in `HandlePlayerMovementY`; the four PRG5 current writers feed that separate accumulator. Therefore the prior statement that the ordinary gravity source remained unknown was too broad: the default airborne gravity-like increment is identified as `$05`, with the slow-fall modifier `$01`. This is a per-invocation increment, not a universal constant for every movement mode.
+
+For P2, reproducing ordinary airborne motion requires its own airborne update logic and cadence, plus independent slow-fall input handling. Do not copy the whole P1 routine: it also reads P1 quicksand, wall-hit, fly, character and input state.
 
 ## Important implications
 
@@ -46,6 +58,7 @@ The ordinary gravity path is therefore not established by these direct stores. T
 2. Current interactions in PRG5 are P1-position dependent. P2 v0 should defer currents and remain outside these triggers unless a separate two-player current resolver is implemented.
 3. `PlayerXAccel` is not a single constant. The ordinary path derives it from character/run/input lookup tables; the explicit slope writer is tied to P1 slide state.
 4. The P2 state proposal's 13 bytes do not yet include independent environmental-current or slope state. Those mechanics remain excluded.
+5. Ordinary airborne acceleration is applied directly to Y velocity by `HandlePlayerInAir` (+$05 normally, +$01 during the defined slow-fall condition); it is distinct from the `PlayerYAccel` current accumulator.
 5. The 13-byte candidate at $05E3-$05EF remains unapproved. This static writer audit is not a substitute for emulator write watchpoints, pointer alias checks or lifecycle coverage.
 
 ## Narrowed P2 v0 profile
@@ -61,7 +74,7 @@ The first Dizzy P2 motion milestone should explicitly support only ordinary grou
 
 ## Remaining work
 
-- Trace the normal source and cadence for vertical acceleration (including any indirect writes, aliases, table-driven assignments or mode-dependent frame setup).
+- Verify the exact call cadence of `HandlePlayerInAir` relative to `HandlePlayerMovementY` and other per-frame submodes before implementing the P2 airborne update.
 - Trace the exact jump-edge and grounded-state lifecycle, including landing and collision response.
 - Verify whether PRG5 current interactions are scheduled before or after the player movement pass and how often the acceleration accumulator is consumed.
 - Validate the candidate P2 state range in an emulator before adding symbols or executable code.
