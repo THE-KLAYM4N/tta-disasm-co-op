@@ -17,6 +17,8 @@ jobs:
 
       - name: Validate USA platform lifecycle source invariants
         run: python3 tools/test-usa-platform-lifecycle.py
+      - name: Validate USA co-op PRG-RAM target invariants
+        run: python3 tools/test-usa-coop-ram-target.py
 
       - name: Validate FCEUX Lua watch script syntax
         run: |
