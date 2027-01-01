@@ -64,7 +64,7 @@ assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
 # It sources coordinates exclusively from P2 PRG-RAM and bypasses P1 side effects.
 p2_query_start = prg5.index("CoopP2GetCollisionTypeAtPosition:")
 p2_query_end = prg5.index("\n.endif", p2_query_start)
-p2_query = prg1[p2_query_start:p2_query_end]
+p2_query = prg5[p2_query_start:p2_query_end]
 assert "\n\tpha\n" in p2_query, (
     "P2 collision adapter must preserve the incoming collision-offset index"
 )
