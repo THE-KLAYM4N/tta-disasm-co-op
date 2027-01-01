@@ -2163,6 +2163,51 @@ CoopP2UpdateX_PRG1_CheckRight:
 	inc CoopP2XHi
 CoopP2UpdateX_PRG1_Exit:
 	rts
+
+;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
+;This is deliberately not called by the frame loop until collision response exists.
+CoopP2IntegrateY_PRG1:
+	;Match the original downward terminal velocity limit.
+	lda CoopP2YVel
+	bmi CoopP2IntegrateY_NoClamp
+	cmp #$38
+	bcc CoopP2IntegrateY_NoClamp
+	lda #$38
+	sta CoopP2YVel
+CoopP2IntegrateY_NoClamp:
+	;Expand signed 4.4 velocity into a 20.4 position delta.
+	lda CoopP2YVel
+	pha
+	asl
+	asl
+	asl
+	asl
+	sta $00
+	ldy #$00
+	pla
+	lsr
+	lsr
+	lsr
+	lsr
+	cmp #$08
+	bcc CoopP2IntegrateY_Positive
+	dey
+	ora #$F0
+CoopP2IntegrateY_Positive:
+	sta $01
+	sty $02
+	;Apply the delta to P2 only, propagating fractional and signed carries.
+	clc
+	lda $00
+	adc CoopP2YLo
+	sta CoopP2YLo
+	lda $01
+	adc CoopP2Y
+	sta CoopP2Y
+	lda $02
+	adc CoopP2YHi
+	sta CoopP2YHi
+	rts
 .endif
 
 ;UNUSED SPACE
