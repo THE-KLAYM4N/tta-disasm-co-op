@@ -44,3 +44,16 @@ This is a recommendation, not an implemented feature. No PRG-RAM has been enable
 4. A deterministic test writes and reads several sentinel patterns across $6000-$7FFF, then verifies no collision with internal RAM, OAM DMA, or mapper registers.
 5. The test restores any temporary values and runs before gameplay state is initialized.
 6. Build CI validates all header bytes, image sizes, and the unchanged legacy outputs.
+
+## First live P2 state bytes
+
+The initial USA co-op input bridge now reserves:
+
+| Address | Meaning | Writer |
+|---|---|---|
+| `$6000` | P2 buttons pressed this frame | `ReadInput` after the two-controller read |
+| `$6001` | P2 buttons currently held | `ReadInput` after the two-controller read |
+
+These bytes are populated only in the `VER_COOP` build and only after `CoopModeFlag` selects co-op. The original P1 logical input pair remains in zero page at `JoypadDown` / `JoypadCur`; this snapshot does not redirect or overwrite it.
+
+This is an input-storage foundation, not yet P2 gameplay. No player coordinates, velocities, collision state, character identity, health, camera, or sprite state are assigned in PRG-RAM. The P2 snapshot is not yet consumed by a second player simulation.
