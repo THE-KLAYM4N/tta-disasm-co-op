@@ -56,7 +56,7 @@ The initial USA co-op input bridge now reserves:
 
 These bytes are populated only in the `VER_COOP` build and only after `CoopModeFlag` selects co-op. The original P1 logical input pair remains in zero page at `JoypadDown` / `JoypadCur`; this snapshot does not redirect or overwrite it.
 
-This is an input-storage foundation, not yet P2 gameplay. No player coordinates, velocities, collision state, character identity, health, camera, or sprite state are assigned in PRG-RAM. The P2 snapshot is not yet consumed by a second player simulation.
+This is still only an input and state foundation, not a complete second player. P2 world coordinates and horizontal velocity fields are reserved in PRG-RAM, but vertical physics, collision state, character identity, health lifecycle, camera, and sprite state are not implemented. The held-button snapshot is consumed by a minimal horizontal-only P2 movement slice.
 
 ## Dedicated P2 context map
 
@@ -80,7 +80,7 @@ These are dedicated P2 state symbols, not aliases for P1 zero-page variables. Th
 
 The compact PRG-RAM reset helper resides in PRG4's USA free-space region. Reset maps helper bank `$39`, calls `InitCoopPRGRAM_PRG4` to enable MMC3 PRG-RAM and clear the 32-byte `$6000-$601F` co-op state window, then restores the previous bank. The P2 spawn helper resides in PRG5: the level-load wrapper calls it after P1's spawn; it clears `$6002-$601F`, preserves P2 input bytes, copies P1's complete world coordinates, offsets P2 sixteen pixels right, and marks P2 active.
 
-The existing USA shared-frame hook now maps PRG5 once per frame, advances the original shared camera-shake/bubble timers there, then calls `CoopP2UpdateX_PRG5` in the same mapped PRG5 bank, which first checks both `CoopModeFlag` and `CoopP2Mode` so stale state cannot move P2 in a later one-player session. The prototype reads only P2's held-button snapshot and updates P2's own world-X bytes by one pixel per frame to the left or right; it does not write P1 input, coordinates or velocity. This is deliberately an early movement slice: no acceleration, collision, gravity, level-boundary clamp, camera tracking, rendering, health or character-specific actions are implemented yet. Static source invariants and all four ROM builds must pass before treating this as a usable build.
+The existing USA shared-frame hook maps PRG5, advances the original shared camera-shake/bubble timers, and restores the original bank. It then temporarily maps PRG1 and calls `CoopP2UpdateX_PRG1` from PRG1's isolated executable tail before restoring the active level bank. The helper has no level-data references or nested bank calls, and first checks both `CoopModeFlag` and `CoopP2Mode` so stale state cannot move P2 in a later one-player session. The prototype reads only P2's held-button snapshot and updates P2's own world-X bytes by one pixel per frame to the left or right; it does not write P1 input, coordinates or velocity. This is deliberately an early movement slice: no acceleration, collision, gravity, level-boundary clamp, camera tracking, rendering, health or character-specific actions are implemented yet. Static source invariants and all four ROM builds must pass before treating this as a usable build.
 
 
 P2 vertical movement, gravity, jump input and collision remain unimplemented; the allocated Y state is reserved for that next player-local physics stage.
