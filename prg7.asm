@@ -6785,9 +6785,9 @@ InitPlayer_L:
 	;Initialize P2 after P1's spawn coordinates have been established.
 	lda CoopModeFlag
 	beq InitPlayer_L_NoCoop
-	lda #$39
+	lda #$3B
 	jsr LoadPRGBank
-	jsr InitCoopPlayer2State_PRG4
+	jsr InitCoopPlayer2State_PRG5
 	jsr RestorePRGBank
 InitPlayer_L_NoCoop:
 .endif
