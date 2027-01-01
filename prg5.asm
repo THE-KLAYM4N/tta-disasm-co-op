@@ -11297,6 +11297,8 @@ UpdatePlayerSharedFrame_USA_PRG5_Exit:
 ;Minimal independent P2 horizontal input/motion prototype.
 ;One pixel per frame; collision, acceleration and bounds are deferred.
 CoopP2UpdateX_PRG5:
+	lda CoopModeFlag
+	beq CoopP2UpdateX_PRG5_Exit
 	lda CoopP2Mode
 	beq CoopP2UpdateX_PRG5_Exit
 	lda CoopP2JoypadCur
