@@ -76,6 +76,8 @@ The expanded target now names the first 32 bytes of PRG-RAM in `vars.asm`:
 
 These are storage reservations only. They are deliberately not aliases for P1 zero-page variables, and no existing P1 routine has been redirected to them. The source-invariant test checks the exact addresses and uniqueness. The next implementation step is to seed P2 initial world position from the initialized P1/game-start context, then add a dedicated P2 update path that consumes this state without invoking P1-global side effects.
 
-## P2 spawn initialization status
+## P2 spawn initialization
 
-A first attempt to seed P2 beside P1 was removed after the assembler reported that the existing fixed USA bank and PRG4 helper bank did not have enough free bytes for the initializer and trampoline. The current build therefore does not initialize P2 world coordinates at level load. The reserved P2 coordinate/state fields and independent input snapshot remain a storage map only. A future implementation must first reclaim or relocate verified bank space, or place the initializer in a suitable existing bank routine, then add a build-time size check.
+The USA co-op build now calls a compact `InitCoopPlayer2State_PRG4` helper from the fixed-bank `InitPlayer_L` wrapper, after the original P1 initialization returns. The wrapper temporarily maps the PRG4 helper bank and restores the previous bank after the call. The helper clears only `$6002-$601F`, preserving the two P2 input bytes, copies P1's complete three-byte world Y and fractional/high X components, offsets P2 sixteen pixels right with carry propagation, and marks P2 active. The helper resides in PRG4's audited USA free-space region; the wrapper remains in PRG7's USA-only free-space region.
+
+This is a spawn-state foundation, not a playable second character: spawn clearance is not checked yet, character identity and starting health are not assigned, and no P2 movement, collision, camera, HUD or rendering pass exists. CI assembly is required to confirm the bank-space fit.
