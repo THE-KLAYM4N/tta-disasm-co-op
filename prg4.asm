@@ -10696,6 +10696,27 @@ TitlePasswordCheck_PRG4_Next:
 	inx
 	cpx #$03
 	bcc TitlePasswordCheck_PRG4_Loop
+	;Select 1P with controller 1 START, or 2P with controller 2 START
+	lda TempJoypadDown
+	and #JOY_START
+	bne TitlePasswordCheck_PRG4_Set1P
+.ifndef VER_JPN
+	lda TempJoypadDown+1
+	and #JOY_START
+	beq TitlePasswordCheck_PRG4_Done
+	lda #$01
+	bne TitlePasswordCheck_PRG4_Commit
+.endif
+TitlePasswordCheck_PRG4_Set1P:
+	lda #$00
+TitlePasswordCheck_PRG4_Commit:
+	sta CoopModeFlag
+.ifndef VER_JPN
+	;Keep both physical controllers available to the co-op input path
+	lda #$00
+	sta JoypadIndex
+.endif
+TitlePasswordCheck_PRG4_Done:
 	rts
 
 ;UNUSED SPACE
