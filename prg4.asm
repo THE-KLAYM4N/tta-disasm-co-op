@@ -10770,41 +10770,6 @@ CoopP2UpdateX_PRG4_CheckRight:
 	bcc CoopP2UpdateX_PRG4_Exit
 	inc CoopP2XHi
 CoopP2UpdateX_PRG4_Exit:
-	;Integrate P2's signed 4.4 vertical velocity into its own Y position.
-	lda CoopP2YVel
-	bmi CoopP2UpdateY_PRG4_Apply
-	cmp #$38
-	bcc CoopP2UpdateY_PRG4_Apply
-	lda #$38
-	sta CoopP2YVel
-CoopP2UpdateY_PRG4_Apply:
-	lda CoopP2YVel
-	pha
-	asl
-	asl
-	asl
-	asl
-	sta $00
-	pla
-	lsr
-	lsr
-	lsr
-	lsr
-	cmp #$08
-	bcc CoopP2UpdateY_PRG4_Pos
-	ora #$F0
-CoopP2UpdateY_PRG4_Pos:
-	sta $01
-	clc
-	lda $00
-	adc CoopP2YLo
-	sta CoopP2YLo
-	lda $01
-	adc CoopP2Y
-	sta CoopP2Y
-	lda CoopP2YHi
-	adc #$00
-	sta CoopP2YHi
 	rts
 .endif
 
