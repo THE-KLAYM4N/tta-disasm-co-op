@@ -9750,10 +9750,15 @@ TitleMenu2PStrip:
 
 
 .ifdef VER_COOP
-;Seed P2 beside the initialized P1 spawn. This routine only touches P2 PRG-RAM.
-;P2 starts 16 pixels to the right, at the same world Y; later collision code
-;must validate/adjust this spawn before the character becomes active.
+;Seed P2 beside P1. Clear only the P2 context (preserve $6000-$6001 input).
+;P2 starts 16 pixels right of P1 at the same world Y.
 InitCoopPlayer2State:
+	ldx #$1D
+	lda #$00
+InitCoopPlayer2State_Clear:
+	sta CoopP2XLo,x
+	dex
+	bpl InitCoopPlayer2State_Clear
 	lda PlayerXLo
 	sta CoopP2XLo
 	lda PlayerXHi
@@ -9771,30 +9776,6 @@ InitCoopPlayer2State_NoXCarry:
 	sta CoopP2Y
 	lda PlayerYHi
 	sta CoopP2YHi
-	lda #$00
-	sta CoopP2XVelLo
-	sta CoopP2XVel
-	sta CoopP2YVelLo
-	sta CoopP2YVel
-	sta CoopP2XAccel
-	sta CoopP2YAccel
-	sta CoopP2PlatformIndex
-	sta CoopP2PlatformOffset
-	sta CoopP2PlatformFlags
-	sta CoopP2ScreenX
-	sta CoopP2ScreenY
-	sta CoopP2ScreenYHi
-	sta CoopP2HurtTimer
-	sta CoopP2DeathTimer
-	sta CoopP2AttackMode
-	sta CoopP2AttackTimer
-	sta CoopP2EffectMode
-	sta CoopP2EffectTimer
-	sta CoopP2Flags
-	sta CoopP2AnimTimer
-	sta CoopP2InvinTimer
-	sta CoopP2Health
-	sta CoopP2Character
 	lda #$01
 	sta CoopP2Mode
 	rts
