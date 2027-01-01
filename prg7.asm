@@ -593,47 +593,15 @@ RunGameSubmode_TitleMain:
 	;Decrement timer, check if 0
 	jsr DecrementModeTimer
 	beq RunGameSubmode_TitleLoad_EntToIntro
-	;Check for password input
-	ldx #$00
-RunGameSubmode_TitleMain_PWLoop:
-	;Get password data pointer
-	txa
-	asl
-	tay
-	lda PasswordDataPointerTable,y
-	sta $00
-	lda PasswordDataPointerTable+1,y
-	sta $01
-	;If no buttons pressed, go to next password
-	lda TempJoypadDown
-.ifndef VER_JPN
-	ora TempJoypadDown+1
+	;Run password checks from PRG4 to keep fixed-bank space available
+.ifdef VER_JPN
+	lda #$09
+.else ;VER_EUR or VER_USA
+	lda #$39
 .endif
-	beq RunGameSubmode_TitleMain_PWNext
-	;Check if buttons pressed match password data value
-	ldy StageSelectOffset,x
-	cmp ($00),y
-	bne RunGameSubmode_TitleMain_PWClear
-	;Increment password offset
-	iny
-	tya
-	sta StageSelectOffset,x
-	;Check for end of password
-	lda ($00),y
-	cmp #$FF
-	bne RunGameSubmode_TitleMain_PWNext
-	;Set password flags
-	lda StageSelectFlagTable,x
-	sta StageSelectFlags
-RunGameSubmode_TitleMain_PWClear:
-	;Clear password offset
-	lda #$00
-	sta StageSelectOffset,x
-RunGameSubmode_TitleMain_PWNext:
-	;Loop for each password
-	inx
-	cpx #$03
-	bcc RunGameSubmode_TitleMain_PWLoop
+	jsr LoadPRGBank
+	jsr TitlePasswordCheck_PRG4
+	jsr RestorePRGBank
 .ifdef VER_JPN
 	;Check for joypad 1 START press
 	lda TempJoypadDown
