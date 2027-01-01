@@ -10763,6 +10763,26 @@ InitCoopPlayer2State_NoCarry:
 	rts
 .endif
 
+
+;Initialize and clear the expanded target's volatile PRG-RAM.
+InitCoopPRGRAM_PRG4:
+	lda #$80
+	sta $A001
+	lda #$00
+	sta $00
+	lda #$60
+	sta $01
+	ldx #$20
+	ldy #$00
+InitCoopPRGRAM_Clear:
+	sta ($00),y
+	iny
+	bne InitCoopPRGRAM_Clear
+	inc $01
+	dex
+	bne InitCoopPRGRAM_Clear
+	rts
+
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$B1 bytes of free space available
