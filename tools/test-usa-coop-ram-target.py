@@ -138,7 +138,7 @@ assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared, (
     "co-op shared-frame hook must map the PRG5 helper bank"
 )
 assert "jsr UpdatePlayerSharedFrame_USA_PRG5" in shared
-assert "lda #$3A" in shared and "jsr LoadPRGBank" in shared
+assert "lda #$39" in shared and "jsr LoadPRGBank" in shared
 assert "jsr CoopP2UpdateX_PRG4" in shared
 assert shared.index("jsr CoopP2UpdateX_PRG4") < shared.index("jmp RestorePRGBank"), (
     "the original bank must be restored after the P2 update"
