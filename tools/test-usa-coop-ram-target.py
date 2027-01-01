@@ -8,6 +8,7 @@ root = Path(__file__).resolve().parents[1]
 tta = (root / "tta.asm").read_text()
 prg7 = (root / "prg7.asm").read_text()
 prg0 = (root / "prg0.asm").read_text()
+prg1 = (root / "prg1.asm").read_text()
 prg4 = (root / "prg4.asm").read_text()
 prg5 = (root / "prg5.asm").read_text()
 prg6 = (root / "prg6.asm").read_text()
@@ -111,8 +112,8 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr Resto
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
-p2_move_start = prg5.index("CoopP2UpdateX_PRG5:")
-p2_move_end = prg5.index(".endif", p2_move_start)
+p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
+p2_move_end = prg1.index(".endif", p2_move_start)
 p2_move = prg5[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
@@ -126,7 +127,7 @@ assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
 )
 left_borrow = p2_move.index("dec CoopP2XHi")
 left_return = p2_move.index("rts", left_borrow)
-right_path = p2_move.index("CoopP2UpdateX_PRG5_CheckRight:")
+right_path = p2_move.index("CoopP2UpdateX_PRG1_CheckRight:")
 assert left_borrow < left_return < right_path, (
     "leftward borrow must return before the rightward input path"
 )
@@ -424,8 +425,8 @@ assert all(token in level_bank for token in (
     "LoadLevelPRGBank_Load:", "jmp LoadPRGBank",
 )), "USA level bank selection must preserve the $32/$34 data-bank mapping"
 bank_audit = (root / "docs/USA_COOP_EXECUTABLE_BANK_PLACEMENT_AUDIT.md").read_text()
-assert "PRG1's larger tail is not a drop-in P2 code home" in bank_audit
-assert "Do not put P2 collision code in PRG1/PRG4" in bank_audit
+assert "temporary bank swap" in bank_audit
+assert "CoopP2UpdateX_PRG1" in bank_audit
 print("USA co-op executable bank placement guards: OK")
 
 
