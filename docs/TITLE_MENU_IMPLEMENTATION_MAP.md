@@ -28,7 +28,7 @@ Two strip records plus two pointer entries require roughly 24 bytes, so data-onl
 
 ## Remaining blocker: selection logic placement
 
-The title input handler `RunGameSubmode_TitleMain` is in fixed PRG7. Its USA/EUR START handler currently assigns `JoypadIndex` based on which controller pressed START. JPN has a separate pad-1-only START path.
+The title input handler `RunGameSubmode_TitleMain` is in fixed PRG7. The relocated PRG4 password/title helper now commits the mode based on the START edge: pad 1 selects 1P, pad 2 selects co-op. USA/EUR also clears `JoypadIndex` so the existing NMI path does not overwrite pad 1 input. JPN has no `JoypadIndex` remapping; its `ReadInput` path already retains both controller pairs.
 
 The fixed EUR PRG7 bank originally had no annotated free bytes. The password-check loop has now been moved into PRG4 (`TitlePasswordCheck_PRG4`) and is called through the existing `LoadPRGBank` / `RestorePRGBank` convention. This preserves the password tables in fixed PRG7 and frees approximately 37-39 bytes in the title-main routine for menu integration. The relocation builds successfully for USA, EUR, and JPN (CI run 53180110730).
 
