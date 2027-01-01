@@ -64,9 +64,6 @@ ControlPlayerDemo:
 	jmp UpdatePlayerScreenPosition
 
 ControlPlayer:
-	;Clear camera shake Y position
-	lda #$00
-	sta CameraShakeY
 	;If control is disabled, mask joypad bits
 	lda BossControlDisableFlag
 	beq ControlPlayer_NoMask
@@ -91,24 +88,15 @@ MaskJoypadBits:
 	rts
 
 HandlePlayerMode:
-	;Check if camera shake timer 0
+	;If camera shake is active and player grounded, mask joypad bits
 	lda CameraShakeTimer
 	beq HandlePlayerMode_NoMask
-	;Decrement camera shake timer
-	dec CameraShakeTimer
-	;Set camera shake Y position based on bit 1 of camera shake timer
-	lda CameraShakeTimer
-	and #$02
-	sta CameraShakeY
 	;If player grounded, mask joypad bits
 	lda PlayerInAirFlag
 	bne HandlePlayerMode_NoMask
 	;Mask joypad bits
 	jsr MaskJoypadBits
 HandlePlayerMode_NoMask:
-	;Set bubble spawn timer
-	lda #$01
-	sta BubbleSpawnTimer
 	;Do jump table
 	lda PlayerMode
 	jsr DoJumpTable
@@ -119,10 +107,6 @@ PlayerModeJumpTable:
 	.dw PlayerModeSub3	;$03  Death
 ;$01: Main
 PlayerModeSub1:
-	;Decrement bubble spawn timer
-	dec BubbleSpawnTimer
-	;Increment bubble animation timer
-	inc BubbleAnimTimer
 	;Clear player state
 	lda #$00
 	sta PlayerSlideFlag
