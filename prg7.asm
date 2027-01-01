@@ -7182,11 +7182,13 @@ WriteTitleNametableData:
 	jsr LoadPRGBank
 	;Write title nametable data
 	jsr WriteTitleNametableDataSub
-	;Write co-op mode choices
+.ifdef VER_USA
+	;USA-only co-op mode choices
 	lda #$06
 	jsr WriteVRAMStrip
 	lda #$07
 	jsr WriteVRAMStrip
+.endif
 	;Restore PRG bank
 	jmp RestorePRGBank
 
