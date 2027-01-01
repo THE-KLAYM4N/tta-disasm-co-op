@@ -11322,6 +11322,60 @@ CoopP2UpdateX_PRG5_CheckRight:
 	bcc CoopP2UpdateX_PRG5_Exit
 	inc CoopP2XHi
 CoopP2UpdateX_PRG5_Exit:
+	;Vertical velocity uses the same signed 4.4 format as P1.
+	;Acceleration is player-local and consumed only by this P2 pass.
+	lda CoopP2YAccel
+	beq CoopP2UpdateY_PRG5_Move
+	clc
+	adc CoopP2YVel
+	bpl CoopP2UpdateY_PRG5_Down
+	cmp #$DD
+	bcs CoopP2UpdateY_PRG5_StoreVel
+	lda #$DD
+	bne CoopP2UpdateY_PRG5_StoreVel
+CoopP2UpdateY_PRG5_Down:
+	cmp #$23
+	bcc CoopP2UpdateY_PRG5_StoreVel
+	lda #$23
+CoopP2UpdateY_PRG5_StoreVel:
+	sta CoopP2YVel
+	lda #$00
+	sta CoopP2YAccel
+CoopP2UpdateY_PRG5_Move:
+	lda CoopP2YVel
+	bmi CoopP2UpdateY_PRG5_Apply
+	cmp #$38
+	bcc CoopP2UpdateY_PRG5_Apply
+	lda #$38
+	sta CoopP2YVel
+CoopP2UpdateY_PRG5_Apply:
+	lda CoopP2YVel
+	pha
+	asl
+	asl
+	asl
+	asl
+	sta $00
+	pla
+	lsr
+	lsr
+	lsr
+	lsr
+	cmp #$08
+	bcc CoopP2UpdateY_PRG5_Pos
+	ora #$F0
+CoopP2UpdateY_PRG5_Pos:
+	sta $01
+	clc
+	lda $00
+	adc CoopP2YLo
+	sta CoopP2YLo
+	lda $01
+	adc CoopP2Y
+	sta CoopP2Y
+	lda CoopP2YHi
+	adc #$00
+	sta CoopP2YHi
 	rts
 .endif
 
