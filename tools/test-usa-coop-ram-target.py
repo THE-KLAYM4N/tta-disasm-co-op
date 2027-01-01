@@ -643,6 +643,19 @@ assert run_p2_y_integrator(0xF0, 0x10, 0x00, 0x04) == (0x10, 0xFF, 0x03, 0xF0)
 assert run_p2_y_integrator(0x50, 0x00, 0x20, 0x03) == (0x80, 0x23, 0x03, 0x38)
 print("USA P2 Y integrator behavior: OK")
 
+# The vertical geometry sampler must use the audited P1 centerline probe
+# indices (bottom=$00, top=$01), route both through the P2-coordinate adapter,
+# and retain only P2-owned results.
+probe_start = prg1.index("CoopP2ProbeVerticalGeometry_PRG1:")
+probe_end = prg1.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
+probe = prg1[probe_start:probe_end]
+assert "lda #$00\\n\\tjsr CoopP2GetCollisionTypeAtPosition\\n\\tsta CoopP2CollBottom" in probe
+assert "lda #$01\\n\\tjsr CoopP2GetCollisionTypeAtPosition\\n\\tsta CoopP2CollTop" in probe
+assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
+assert "CoopP2CollBottom\\t.equ $6020" in vars_asm
+assert "CoopP2CollTop\\t\\t.equ $6021" in vars_asm
+print("USA P2 vertical geometry probe guards: OK")
+
 
 # Guard the bank-window constraint and the isolated temporary bank swap.
 level_bank_start = prg7.index("LoadLevelPRGBank:")
