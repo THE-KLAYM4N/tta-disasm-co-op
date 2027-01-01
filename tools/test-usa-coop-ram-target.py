@@ -19,21 +19,26 @@ reset_start = prg7.index("Reset:")
 reset_end = prg7.index(";Clear RAM", reset_start)
 reset = prg7[reset_start:reset_end]
 assert ".ifdef VER_COOP" in reset, "PRG-RAM setup must be co-op-build-only"
-assert "lda #$80\n\tsta $A001" in reset, (
+assert "lda #$39\n\tjsr LoadPRGBank" in reset, "reset must map the PRG4 helper bank"
+assert "jsr InitCoopPRGRAM_PRG4" in reset and "jsr RestorePRGBank" in reset, (
+    "reset must call and restore the PRG4 RAM initialization helper"
+)
+ram_init_start = prg4.index("InitCoopPRGRAM_PRG4:")
+ram_init_end = prg4.index("rts", ram_init_start)
+ram_init = prg4[ram_init_start:ram_init_end]
+assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "lda #$60\n\tsta $01" in reset, "PRG-RAM clear must begin at $6000"
-assert "ldx #$20" in reset, "PRG-RAM clear must cover 32 x 256-byte pages"
-assert "sta ($00),y" in reset and "inc $01" in reset, (
-    "PRG-RAM clear must walk the full 8 KiB window"
+assert "lda #$60\n\tsta $01" in ram_init and "ldx #$20" in ram_init, (
+    "PRG-RAM helper must clear all 32 pages beginning at $6000"
 )
-assert reset.index("jsr InitMMC3") < reset.index("sta $A001"), (
+assert "sta ($00),y" in ram_init and "inc $01" in ram_init, (
+    "PRG-RAM helper must walk the full 8 KiB window"
+)
+assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
 )
-assert reset.index("sta $A001") < reset.index("Reset_ClearPRGRAM"), (
-    "PRG-RAM must be enabled before its initialization clear"
-)
-assert reset.index("Reset_ClearPRGRAM") < reset.index("sta $00\n\tsta $01"), (
+assert reset.index("jsr InitCoopPRGRAM_PRG4") < reset.index("sta $00\n\tsta $01"), (
     "normal internal-RAM clear pointer initialization must follow PRG-RAM clear"
 )
 
@@ -99,3 +104,4 @@ assert "lda #$39\\n\\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the
 assert wrapper.index("jsr InitCoopPlayer2State_PRG4") < wrapper.index("jsr RestorePRGBank"), (
     "the PRG4 bank must be restored after the P2 initializer returns"
 )
+assert wrapper.rstrip().endswith("rts"), "InitPlayer_L must return with the original player bank mapped"
