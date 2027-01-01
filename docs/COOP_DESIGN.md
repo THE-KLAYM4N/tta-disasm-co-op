@@ -161,3 +161,15 @@ On START, both menu rows are cleared before the original $80-frame start flash. 
 This is a title-menu/mode-selection foundation only. It does not yet spawn or control a second player, provide separate P2 health, alter camera tracking, or implement star transformations. The mode flag is now set by the title selection and persists into the existing stage-select/game initialization path.
 
 Validation status: source-level review only. The repository currently reports zero GitHub Actions workflow runs, and no ROM build or emulator test has been performed. The new assembly has not yet been assembled with ASM6F; branch-range, bank-layout, and runtime VRAM-buffer behavior still require build/emulator verification.
+
+## Build validation and title-menu prototype status
+
+A GitHub Actions workflow now builds the USA, EUR, and JPN ROMs independently with ASM6F and verifies the iNES signature, PRG/CHR bank counts, and total image size (262,160 bytes). Run `53177539495` completed successfully for all three variants; artifacts were uploaded for each region.
+
+The first title-menu implementation (two extra VRAM strips plus input/blink code in the original PRG0/PRG7 banks) was deliberately removed after the assembler reported bank overflow in the USA, EUR, and/or JPN layouts. This is an important capacity constraint: PRG0/PRG7 do not have enough common free space for the naive implementation. The current branch therefore does **not** contain the visible 1P/2P menu yet.
+
+The `CoopModeFlag` remains reserved at zero-page $26. Its reset was folded into the existing `InitTitle` zero-initialization sequence without increasing the title routine's byte count. This keeps the original single-player path as the current default and preserves a place for a future mode selector.
+
+Next implementation must place the new menu logic/data into verified free space across all regional banks (or relocate existing routines), rather than append code to the nearly full title banks. The second-player runtime should be developed only after a compact menu/mode latch is integrated and all three region builds remain green.
+
+Current CI result: all three regional ROMs assemble and pass header/size checks. This is build validation only; no emulator or hardware playtest has yet been performed, and co-op gameplay is not implemented.
