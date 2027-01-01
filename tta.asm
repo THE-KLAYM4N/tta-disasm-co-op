@@ -7,6 +7,16 @@
 ;VER_JPN = 1
 ;VER_EUR = 1
 
+;The unqualified build is the USA ROM. Define VER_USA explicitly for
+;USA-only co-op code while keeping -dVER_EUR and -dVER_JPN unchanged.
+.ifndef VER_EUR
+.ifndef VER_JPN
+.ifndef VER_USA
+VER_USA = 1
+.endif
+.endif
+.endif
+
 ;;;;;;;;;;;;;
 ;INES HEADER;
 ;;;;;;;;;;;;;
