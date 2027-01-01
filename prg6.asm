@@ -5766,6 +5766,93 @@ Instrument13Data:
 	.db $FB,$11,$22,$11,$20,$1F,$2E,$1F,$20,$FE,$FF
 
 ;UNUSED SPACE
+
+.ifdef VER_COOP
+;Minimal independent P2 horizontal input/motion prototype.
+;One pixel per frame; collision, acceleration and bounds are deferred.
+CoopP2UpdateX_PRG6:
+	lda CoopModeFlag
+	beq CoopP2UpdateX_PRG6_Exit
+	lda CoopP2Mode
+	beq CoopP2UpdateX_PRG6_Exit
+	lda CoopP2JoypadCur
+	and #JOY_LEFT
+	beq CoopP2UpdateX_PRG6_CheckRight
+	sec
+	lda CoopP2X
+	sbc #$01
+	sta CoopP2X
+	bcs CoopP2UpdateX_PRG6_Exit
+	dec CoopP2XHi
+	rts
+CoopP2UpdateX_PRG6_CheckRight:
+	lda CoopP2JoypadCur
+	and #JOY_RIGHT
+	beq CoopP2UpdateX_PRG6_Exit
+	clc
+	lda CoopP2X
+	adc #$01
+	sta CoopP2X
+	bcc CoopP2UpdateX_PRG6_Exit
+	inc CoopP2XHi
+CoopP2UpdateX_PRG6_Exit:
+	;Vertical velocity uses the same signed 4.4 format as P1.
+	;Acceleration is player-local and consumed only by this P2 pass.
+	lda CoopP2YAccel
+	beq CoopP2UpdateY_PRG6_Move
+	clc
+	adc CoopP2YVel
+	bpl CoopP2UpdateY_PRG6_Down
+	cmp #$DD
+	bcs CoopP2UpdateY_PRG6_StoreVel
+	lda #$DD
+	bne CoopP2UpdateY_PRG6_StoreVel
+CoopP2UpdateY_PRG6_Down:
+	cmp #$23
+	bcc CoopP2UpdateY_PRG6_StoreVel
+	lda #$23
+CoopP2UpdateY_PRG6_StoreVel:
+	sta CoopP2YVel
+	lda #$00
+	sta CoopP2YAccel
+CoopP2UpdateY_PRG6_Move:
+	lda CoopP2YVel
+	bmi CoopP2UpdateY_PRG6_Apply
+	cmp #$38
+	bcc CoopP2UpdateY_PRG6_Apply
+	lda #$38
+	sta CoopP2YVel
+CoopP2UpdateY_PRG6_Apply:
+	lda CoopP2YVel
+	pha
+	asl
+	asl
+	asl
+	asl
+	sta $00
+	pla
+	lsr
+	lsr
+	lsr
+	lsr
+	cmp #$08
+	bcc CoopP2UpdateY_PRG6_Pos
+	ora #$F0
+CoopP2UpdateY_PRG6_Pos:
+	sta $01
+	clc
+	lda $00
+	adc CoopP2YLo
+	sta CoopP2YLo
+	lda $01
+	adc CoopP2Y
+	sta CoopP2Y
+	lda CoopP2YHi
+	adc #$00
+	sta CoopP2YHi
+	rts
+.endif
+
 ;.ifdef VER_EUR
 	;$2C bytes of free space available
 	;.db $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
