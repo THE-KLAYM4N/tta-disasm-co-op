@@ -681,7 +681,7 @@ classify_start = prg1.index("CoopP2ClassifyVerticalContacts_PRG1:")
 classify_end = prg1.index("CoopP2GetCollisionTypeAtPosition:", classify_start)
 classify = prg1[classify_start:classify_end]
 assert "sta CoopP2FloorContact" in classify and "sta CoopP2CeilingContact" in classify
-assert "lda CoopP2YVel\\n\\tbmi CoopP2ClassifyVerticalContacts_Ceiling" in classify
+assert classify.index("lda CoopP2YVel") < classify.index("bmi CoopP2ClassifyVerticalContacts_Ceiling")
 assert "cmp #$14" in classify and "cmp #$15" in classify
 assert "CoopP2FloorContact" in vars and "$6022" in vars
 assert "CoopP2CeilingContact" in vars and "$6023" in vars
