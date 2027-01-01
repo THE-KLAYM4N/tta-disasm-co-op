@@ -197,12 +197,20 @@ def run_p2_x_helper(coop, active, buttons, x, x_hi):
         op, _, arg = ins.partition(" ")
         arg = arg.strip()
         if op == "lda":
-            a = (int(arg[1:], 16) if arg.startswith("#$")
-                 else {"JOY_LEFT": 0x02, "JOY_RIGHT": 0x01}.get(arg, mem[arg]))
+            if arg.startswith("#$"):
+                a = int(arg[2:], 16)
+            elif arg.startswith("#"):
+                a = {"JOY_LEFT": 0x02, "JOY_RIGHT": 0x01}[arg[1:]]
+            else:
+                a = mem[arg]
             a &= 0xFF
             zero = a == 0
         elif op == "and":
-            a &= int(arg[1:], 16) if arg.startswith("#$") else {"JOY_LEFT": 0x02, "JOY_RIGHT": 0x01}[arg]
+            if arg.startswith("#$"):
+                value = int(arg[2:], 16)
+            else:
+                value = {"JOY_LEFT": 0x02, "JOY_RIGHT": 0x01}[arg[1:]]
+            a &= value
             zero = a == 0
         elif op == "sec":
             carry = 1
