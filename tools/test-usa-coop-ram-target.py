@@ -164,7 +164,7 @@ for token in (
     "lda CoopP2YVel", "cmp #$38", "lda #$38",
     "asl", "lsr", "ora #$F0", "adc CoopP2YLo",
     "sta CoopP2YLo", "adc CoopP2Y", "sta CoopP2Y",
-    "adc CoopP2YHi", "sta CoopP2YHi", "\\trts",
+    "adc CoopP2YHi", "sta CoopP2YHi", "rts",
 ):
     assert token in p2_y_integrator, (
         f"P2 fixed-point Y integrator missing: {token}"
