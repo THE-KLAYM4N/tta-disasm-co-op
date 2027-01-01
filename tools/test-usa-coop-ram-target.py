@@ -34,11 +34,11 @@ ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "ldx #$1F" in ram_init and "sta $6000,x" in ram_init, (
-    "PRG-RAM helper must clear the complete 32-byte co-op state window"
+assert "ldx #$23" in ram_init and "sta $6000,x" in ram_init, (
+    "PRG-RAM helper must clear the complete 36-byte co-op state window ($6000-$6023)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
-    "PRG-RAM state clear must cover offsets $00-$1F"
+    "PRG-RAM state clear must cover offsets $00-$23"
 )
 assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
