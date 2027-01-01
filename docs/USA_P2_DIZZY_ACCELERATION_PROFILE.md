@@ -18,22 +18,22 @@ The acceleration-table base is:
 
 Dizzy is character index 2, so the table base is 16. Its ordinary acceleration block is therefore indices 16-23:
 
-| Index | PlayerAccelData | PlayerAccelLoData | Interpretation |
-|---:|---:|---:|---|
-| 16 | $FF | $30 | signed high/low pair for one direction/state |
-| 17 | $00 | $00 | zero acceleration |
-| 18 | $00 | $00 | zero acceleration |
-| 19 | $00 | $00 | zero acceleration |
-| 20 | $FF | $E0 | signed high/low pair for B/run variant |
-| 21 | $00 | $30 | signed high/low pair |
-| 22 | $00 | $80 | signed high/low pair |
-| 23 | $00 | $00 | zero acceleration |
+| Index | PlayerAccelData | PlayerAccelLoData |
+|---:|---:|---:|
+| 16 | $FF | $00 |
+| 17 | $02 | $00 |
+| 18 | $04 | $08 |
+| 19 | $00 | $00 |
+| 20 | $FF | $00 |
+| 21 | $02 | $00 |
+| 22 | $04 | $08 |
+| 23 | $00 | $00 |
 
 The index is adjusted dynamically; it is not correct to select one constant acceleration byte merely because the character is Dizzy. The exact selected entry depends on B state, directional input, current movement direction, grounded/airborne state and whether the player is accelerating or reversing.
 
 ## Applying the selected acceleration
 
-The table supplies a two-byte signed fixed-point increment:
+The table supplies a two-byte signed fixed-point increment. For Dizzy, the B-off block (16-19) and B-on block (20-23) contain the same four value pairs in this source revision; the B flag still changes the table base and the selection logic remains state-dependent. The table supplies:
 
 - `PlayerAccelLoData,y` is the low byte.
 - `PlayerAccelData,y` is the high byte.
