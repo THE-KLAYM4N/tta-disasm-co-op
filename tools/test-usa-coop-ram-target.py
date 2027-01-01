@@ -80,6 +80,19 @@ assert "PlayerX" not in p2_query and "PlayerY" not in p2_query, (
 assert "PlayerGetCollisionType" not in p2_query and "CheckSpecialTile" not in p2_query, (
     "P2 geometry query must not trigger P1 special-tile side effects"
 )
+# Lock down the collision probe indices from the existing P1 call sites.
+# These indices select geometry offsets; they are not collision-type IDs.
+for index, description in (
+    ("$00", "bottom middle"), ("$01", "top middle"),
+    ("$02", "bottom left"), ("$03", "bottom right"),
+    ("$04", "left middle"), ("$06", "right middle"),
+    ("$08", "underneath"), ("$0B", "body middle"),
+):
+    assert f"lda #{index}\n\tjsr PlayerGetCollisionType" in prg0, (
+        f"Expected audited P1 collision probe {description} at index {index}"
+    )
+print("USA P2 collision probe index audit: OK")
+
 print("USA P2 explicit collision-query adapter invariants: OK")
 
 print("USA co-op RAM target source invariants: OK")
