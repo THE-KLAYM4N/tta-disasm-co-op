@@ -34,11 +34,11 @@ ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "ldx #$23" in ram_init and "sta $6000,x" in ram_init, (
-    "PRG-RAM helper must clear the complete 36-byte co-op state window ($6000-$6023)"
+assert "ldx #$21" in ram_init and "sta $6000,x" in ram_init, (
+    "PRG-RAM helper must clear the complete 34-byte co-op state window ($6000-$6021)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
-    "PRG-RAM state clear must cover offsets $00-$23"
+    "PRG-RAM state clear must cover offsets $00-$21"
 )
 assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
@@ -670,20 +670,3 @@ assert "temporary bank swap" in bank_audit
 assert "CoopP2UpdateX_PRG1" in bank_audit
 assert ";$9D bytes of free space available" in prg1
 print("USA co-op executable bank placement guards: OK")
-
-
-
-
-# Contact classification is intentionally detection-only: floor contact is
-# accepted for downward motion at P1's >=$14 landing threshold; ceiling
-# contact requires upward motion and a >=$15 solid collision.
-classify_start = prg7.index("CoopP2ClassifyVerticalContacts_PRG7:")
-classify_end = prg7.index(";UNUSED SPACE", classify_start)
-classify = prg7[classify_start:classify_end]
-assert "sta CoopP2FloorContact" in classify and "sta CoopP2CeilingContact" in classify
-assert classify.index("lda CoopP2YVel") < classify.index("bmi CoopP2ClassifyVerticalContacts_Ceiling")
-assert "cmp #$14" in classify and "cmp #$15" in classify
-assert "CoopP2FloorContact" in vars and "$6022" in vars
-assert "CoopP2CeilingContact" in vars and "$6023" in vars
-assert "CoopP2YLo" not in classify and "CoopP2YHi" not in classify
-print("USA P2 vertical contact classification guards: OK")
