@@ -118,8 +118,11 @@ assert "sta CoopP2X" in p2_move, (
 assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
     "left/right movement must propagate through the P2 world-X coordinate"
 )
-assert "jmp CoopP2UpdateX_PRG5_Exit" in p2_move, (
-    "leftward borrow must terminate the movement pass"
+left_borrow = p2_move.index("dec CoopP2XHi")
+left_return = p2_move.index("\\trts", left_borrow)
+right_path = p2_move.index("CoopP2UpdateX_PRG5_CheckRight:")
+assert left_borrow < left_return < right_path, (
+    "leftward borrow must return before the rightward input path"
 )
 assert not re.search(r"\b(PlayerX|PlayerXVel|JoypadCur)\b", p2_move), (
     "P2 horizontal prototype must not overwrite P1 coordinates, velocity, or input"
