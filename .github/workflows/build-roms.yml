@@ -1,0 +1,55 @@
+name: Build NES ROMs
+
+on:
+  push:
+    branches:
+      - main
+      - feature/co-op-foundation
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Build ASM6F
+        run: |
+          git clone --depth 1 https://github.com/freem/asm6f.git /tmp/asm6f
+          make -C /tmp/asm6f
+          sudo install /tmp/asm6f/asm6f /usr/local/bin/asm6f
+
+      - name: Assemble USA ROM
+        run: asm6f tta.asm tta-usa.nes
+
+      - name: Assemble EUR ROM
+        run: asm6f -dVER_EUR tta.asm tta-eur.nes
+
+      - name: Assemble JPN ROM
+        run: asm6f -dVER_JPN tta.asm tta-jpn.nes
+
+      - name: Verify ROM headers and sizes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = {"tta-usa.nes": 262160, "tta-eur.nes": 262160, "tta-jpn.nes": 262160}
+          for name, size in expected.items():
+              path = Path(name)
+              data = path.read_bytes()
+              assert len(data) == size, f"{name}: expected {size} bytes, got {len(data)}"
+              assert data[:4] == b"NES\\x1a", f"{name}: invalid iNES signature"
+              assert data[4] == 8 and data[5] == 16, f"{name}: unexpected PRG/CHR bank counts"
+              print(f"{name}: OK ({len(data)} bytes)")
+          PY
+
+      - name: Upload ROM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiny-toon-coop-roms
+          path: |
+            tta-usa.nes
+            tta-eur.nes
+            tta-jpn.nes
+          if-no-files-found: error
