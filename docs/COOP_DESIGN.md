@@ -90,3 +90,11 @@ No gameplay assembly has been changed yet. The commits so far add design/audit d
 The title START handler advances through the existing start-flash sequence into the intro/stage-select flow. In USA/EUR, the stage-select load routine initializes the normal campaign state: lives, character-select enable, Buster as current character, Plucky as the alternate character, and one global HP counter. The subsequent main-game state machine has a dedicated character-select submode before gameplay initialization.
 
 This makes the title screen a plausible place to choose 1P/2P, but the selected mode must survive the later `ClearRAM_48` / `ClearRAM_60` calls. A co-op flag cannot be placed in RAM that those routines clear. The safest initial implementation is to locate the exact clear ranges and reserve a persistent byte in a documented non-cleared area, or reinitialize the mode at a later point from a persistent title selection latch. This must be proven from the clear routines before adding the flag.
+
+## First code-level foundation change
+
+The full source scan confirmed that zero-page $26 is only read by the legacy `InitDummy` routine (which copies it to $27 as an unused value); $27 has no gameplay reads/writes beyond that dummy copy. The normal RAM clear routines deliberately do not clear $26-$27. Therefore $26 is a suitable persistent mode latch across the title-to-game RAM clears, provided it is explicitly initialized on title entry.
+
+The fork now names $26 as `CoopModeFlag` and initializes it to 0 in `InitTitle`. This is a deliberately inert foundation change: 0 means the original 1-player path, and no co-op behavior is enabled yet. Re-entering the title resets the selection to 1P. The mode latch survives `ClearRAM_48` and `ClearRAM_60`, so a later title selection can carry it through stage/game initialization. The legacy `InitDummy` copy to $27 remains untouched.
+
+This change does not yet provide a visible menu choice or a second player. Before using $27 or any larger RAM area for P2, its remaining lifecycle and aliases still need a separate audit.
