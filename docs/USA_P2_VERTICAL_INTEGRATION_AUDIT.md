@@ -28,7 +28,7 @@ P2 has separate coordinate and velocity bytes, but does not yet have the complet
 
 ## Collision sequencing
 
-The explicit geometry adapter `CoopP2GetCollisionTypeAtPosition` in the PRG4 helper bank loads P2's current world coordinates into the collision scratch inputs and calls the shared geometry query. A vertical integration pass must:
+The explicit geometry adapter `CoopP2GetCollisionTypeAtPosition` in the PRG5 helper bank loads P2's current world coordinates into the collision scratch inputs and calls the shared geometry query. A vertical integration pass must:
 
 1. Update P2's velocity using P2-owned state.
 2. Integrate the candidate Y coordinate using the five-byte P2 layout.
@@ -79,3 +79,8 @@ The reset clear now covers 38 bytes (`$6000-$6025`). The sampler remains detecti
 ## Geometry query bank placement
 
 The P2 vertical probe and coordinate adapter have been moved from PRG1 into the co-op-only PRG4 helper area. PRG1 had insufficient remaining bank space for the metadata-preserving sampler. The probe must now be called only while PRG4 is mapped; it tail-calls the fixed-bank `GetCollisionTypeAtPosition`. No gameplay call site has been added.
+
+
+## Geometry query bank placement update
+
+The P2 vertical probe and coordinate adapter have been moved from PRG4 into PRG5's larger co-op helper tail. PRG4 remains dedicated to enabling and clearing PRG-RAM. The query must be called only while PRG5 is mapped; it tail-calls the fixed-bank geometry routine.
