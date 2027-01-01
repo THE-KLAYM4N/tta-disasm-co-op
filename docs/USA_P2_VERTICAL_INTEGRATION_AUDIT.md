@@ -60,3 +60,10 @@ The first post-relocation CI run confirmed that the USA co-op ROM assembles with
 Added `CoopP2ApplyYAcceleration_PRG1`. It consumes only `CoopP2YAccel` and `CoopP2YVel`, applies the original movement engine's signed velocity bounds (`$DD` upward and `$23` downward), clears the P2 acceleration byte, and calls the isolated P2 fixed-point integrator. It does not choose gravity or jump acceleration itself; those depend on P2's future grounded/airborne and character-state model.
 
 This stage is also deliberately not called by the gameplay loop. Source checks verify that it does not read P1 movement state and is not activated before collision response and grounded-state transitions exist.
+
+
+## Vertical contact classification stage (not a collision solver)
+
+Added `CoopP2ClassifyVerticalContacts_PRG1` after the geometry sampler. It clears two P2-owned contact flags, then classifies the sampled bottom geometry as a floor contact only while P2 is not moving upward and the collision type meets the original landing threshold (`$14`). A ceiling contact is classified only while P2 is moving upward and the top collision type is solid (`$15` or higher).
+
+The flags occupy `$6022` (floor) and `$6023` (ceiling). This routine deliberately does not move P2, change velocity, mark P2 grounded, or call any P1 routine. It is detection-only; exact floor/ceiling snapping and platform/slope semantics still require a separately tested resolver before activation.
