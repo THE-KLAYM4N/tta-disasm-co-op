@@ -85,7 +85,7 @@ assert len(set(p2_ram_symbols.values())) == len(p2_ram_symbols), "P2 PRG-RAM sym
 
 p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
 p2_init_end = prg5.index(".endif", p2_init_start)
-p2_init = prg4[p2_init_start:p2_init_end]
+p2_init = prg5[p2_init_start:p2_init_end]
 assert "sta CoopP2XLo,x" in p2_init and "ldx #$1D" in p2_init, (
     "P2 initialization must clear the dedicated context without touching input bytes"
 )
@@ -103,6 +103,6 @@ assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State
 )
 assert "lda #$3B\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG5 helper bank"
 assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr RestorePRGBank"), (
-    "the PRG4 bank must be restored after the P2 initializer returns"
+    "the PRG5 bank must be restored after the P2 initializer returns"
 )
 assert wrapper.rstrip().endswith("rts"), "InitPlayer_L must return with the original player bank mapped"
