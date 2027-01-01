@@ -108,3 +108,18 @@ The existing text strips establish the game's font tile mapping: the "PLAYER NO 
 Input detail: `ReadInput` reads both controllers into `JoypadDown/Cur` and their +1 counterparts. In USA/EUR, when `JoypadIndex=1`, it then copies controller 2's values over controller 1's logical input. The title START handler currently uses the raw `TempJoypadDown` values before setting that index. A menu implementation must consciously choose which controller owns menu navigation and must not accidentally mistake the existing controller-selection behavior for 2P mode selection. In co-op gameplay, the controller-2 raw input must remain available instead of being overwritten/treated as the sole logical player input.
 
 No visible menu strings or selection controls have been added in this audit step. The next code change should first implement and test the title selection state and VRAM text update in the existing MMC3 build, preserving the original 1P default and original start flow.
+
+## Menu implementation constraints (verified from source)
+
+The title's current flashing prompt is driven by `RunGameSubmode_TitleStartFlash`: it alternates VRAM strip index $03 (the "PUSH START" strip) and $13 (Japanese copyright strip) while decrementing the flash timer. Therefore simply adding two text strings to the title load routine would not be sufficient: the flash routine would continue overwriting the first menu row. A menu implementation must replace or conditionally bypass that prompt-flash write while keeping the timer/state transition.
+
+The title nametable data is region-conditional (EUR has one definition; JPN/USA share another), while the existing prompt strip uses PPU address $228B. The source confirms the text tile IDs for PLAYER/PLAYERS, but it does not yet prove that the following nametable row is visually clear in every region. Do not write a second row at a guessed address until the nametable RLE stream is decoded or a screenshot is checked. This is why the visible menu has not been committed yet.
+
+Proposed behavior for the first menu-only patch:
+- Keep `CoopModeFlag=0` as the default and preserve timeout-to-demo behavior.
+- Use controller 1 for menu navigation; UP/DOWN toggles the mode, START confirms it.
+- On 1P confirmation, retain the original start-flash/intro/stage-select path.
+- On 2P confirmation, set `CoopModeFlag=1` and retain the same existing transition for now; this patch only records the selection. Actual two-player gameplay must be added separately.
+- Do not let `JoypadIndex` reinterpret the mode selection as "which controller started". In co-op, controller ownership will be fixed explicitly (P1=pad 1, P2=pad 2) when the gameplay input layer is implemented.
+
+The menu should be implemented only after validating both title-screen row placement and regional conditional assembly. The current commit adds no new visible strings or behavior.
