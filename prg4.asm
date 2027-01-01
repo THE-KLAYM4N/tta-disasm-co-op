@@ -10825,7 +10825,7 @@ CoopP2UpdateY_PRG4_Pos:
 	adc #$00
 	sta CoopP2YHi
 	rts
-.endi
+.endif
 
 .ifdef VER_COOP
 ;Enable MMC3 PRG-RAM and clear the 32-byte co-op state window.
