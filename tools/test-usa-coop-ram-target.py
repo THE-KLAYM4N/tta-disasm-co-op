@@ -40,13 +40,36 @@ read_input_start = prg7.index("ReadInput:")
 read_input_end = prg7.index("ReadInput_Set:", read_input_start)
 read_input = prg7[read_input_start:read_input_end]
 assert ".ifdef VER_COOP" in read_input, "P2 input snapshot must be co-op-build-only"
-assert "lda JoypadDown+1\\n\\tsta $6000" in read_input, (
+assert "lda JoypadDown+1\n\tsta $6000" in read_input, (
     "P2 pressed-this-frame mask must be snapshotted at $6000"
 )
-assert "lda JoypadCur+1\\n\\tsta $6001" in read_input, (
+assert "lda JoypadCur+1\n\tsta $6001" in read_input, (
     "P2 held-button mask must be snapshotted at $6001"
 )
-assert "lda CoopModeFlag\\n\\tbeq ReadInput_OriginalUSA" in read_input, (
+assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
     "P2 snapshot must only occur after co-op mode is selected"
 )
 print("USA co-op RAM target source invariants: OK")
+
+vars = (root / "vars.asm").read_text()
+p2_ram_symbols = {
+    "CoopP2JoypadDown": 0x6000, "CoopP2JoypadCur": 0x6001,
+    "CoopP2XLo": 0x6002, "CoopP2X": 0x6003, "CoopP2XHi": 0x6004,
+    "CoopP2XVelLo": 0x6005, "CoopP2XVel": 0x6006,
+    "CoopP2YLo": 0x6007, "CoopP2Y": 0x6008, "CoopP2YHi": 0x6009,
+    "CoopP2YVelLo": 0x600A, "CoopP2YVel": 0x600B,
+    "CoopP2Mode": 0x600C, "CoopP2Character": 0x600D,
+    "CoopP2Health": 0x600E, "CoopP2Flags": 0x600F,
+    "CoopP2AnimTimer": 0x6010, "CoopP2InvinTimer": 0x6011,
+    "CoopP2ScreenX": 0x6012, "CoopP2ScreenY": 0x6013,
+    "CoopP2ScreenYHi": 0x6014, "CoopP2PlatformIndex": 0x6015,
+    "CoopP2PlatformOffset": 0x6016, "CoopP2PlatformFlags": 0x6017,
+    "CoopP2XAccel": 0x6018, "CoopP2YAccel": 0x6019,
+    "CoopP2HurtTimer": 0x601A, "CoopP2DeathTimer": 0x601B,
+    "CoopP2AttackMode": 0x601C, "CoopP2AttackTimer": 0x601D,
+    "CoopP2EffectMode": 0x601E, "CoopP2EffectTimer": 0x601F,
+}
+for symbol, address in p2_ram_symbols.items():
+    line = next((line for line in vars.splitlines() if line.startswith(symbol + "\t")), "")
+    assert line and int(line.split("$")[-1], 16) == address, f"{symbol} address mismatch"
+assert len(set(p2_ram_symbols.values())) == len(p2_ram_symbols), "P2 PRG-RAM symbols overlap"
