@@ -872,6 +872,4 @@ CoopP2CollBottom	.equ $6020
 CoopP2CollTop		.equ $6021
 CoopP2CollBottomTile	.equ $6022
 CoopP2CollTopTile	.equ $6023
-CoopP2CollBottomOOB	.equ $6024
-CoopP2CollTopOOB	.equ $6025
 .endif
