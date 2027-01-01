@@ -414,3 +414,18 @@ assert "cannot consume the P2 fields" in vertical_audit
 assert "not implemented" in vertical_audit
 print("USA P2 vertical ownership guards: OK")
 
+# Guard the bank-window constraint: PRG1/PRG4 are selected as live level
+# data banks, so their larger source tails are not generic helper storage.
+level_bank_start = prg7.index("LoadLevelPRGBank:")
+level_bank_end = prg7.index("RestoreLevelPRGBank:", level_bank_start)
+level_bank = prg7[level_bank_start:level_bank_end]
+assert all(token in level_bank for token in (
+    "lda #$32", "bcc LoadLevelPRGBank_Load", "lda #$34",
+    "LoadLevelPRGBank_Load:", "jmp LoadPRGBank",
+)), "USA level bank selection must preserve the $32/$34 data-bank mapping"
+bank_audit = (root / "docs/USA_COOP_EXECUTABLE_BANK_PLACEMENT_AUDIT.md").read_text()
+assert "PRG1's larger tail is not a drop-in P2 code home" in bank_audit
+assert "Do not put P2 collision code in PRG1/PRG4" in bank_audit
+print("USA co-op executable bank placement guards: OK")
+
+
