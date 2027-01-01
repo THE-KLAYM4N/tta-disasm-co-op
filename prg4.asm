@@ -10741,37 +10741,7 @@ TitlePasswordCheck_PRG4_Done:
 
 ;UNUSED SPACE
 
-.ifdef VER_COOP
-;Minimal independent P2 horizontal input/motion prototype.
-;One pixel per frame; collision, acceleration and bounds are deferred.
-CoopP2UpdateX_PRG4:
-	lda CoopModeFlag
-	beq CoopP2UpdateX_PRG4_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateX_PRG4_Exit
-	lda CoopP2JoypadCur
-	and #JOY_LEFT
-	beq CoopP2UpdateX_PRG4_CheckRight
-	sec
-	lda CoopP2X
-	sbc #$01
-	sta CoopP2X
-	bcs CoopP2UpdateX_PRG4_Exit
-	dec CoopP2XHi
-	rts
-CoopP2UpdateX_PRG4_CheckRight:
-	lda CoopP2JoypadCur
-	and #JOY_RIGHT
-	beq CoopP2UpdateX_PRG4_Exit
-	clc
-	lda CoopP2X
-	adc #$01
-	sta CoopP2X
-	bcc CoopP2UpdateX_PRG4_Exit
-	inc CoopP2XHi
-CoopP2UpdateX_PRG4_Exit:
-	rts
-.endif
+
 
 .ifdef VER_COOP
 ;Enable MMC3 PRG-RAM and clear the 32-byte co-op state window.
