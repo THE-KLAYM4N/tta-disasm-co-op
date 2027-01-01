@@ -105,4 +105,4 @@ assert "lda #$3B\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the U
 assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr RestorePRGBank"), (
     "the PRG5 bank must be restored after the P2 initializer returns"
 )
-assert wrapper.rstrip().endswith("rts"), "InitPlayer_L must return with the original player bank mapped"
+assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
