@@ -133,3 +133,17 @@ A START press currently replaces the title timer with $0080 and enters submode $
 The current menu design should separate *selection* from *confirmation*: while in title main, update the selected mode and redraw only the menu strip; on START, retain the original $80-frame flash and stage-select transition. Password entry remains processed before mode navigation. For JPN, the title code only accepts pad 1 START; for USA/EUR it currently accepts START from either pad and stores the selected pad in `JoypadIndex`. A co-op menu must deliberately override that pad-selection behavior only after the user confirms co-op, while preserving it for 1P.
 
 No code change to the title state machine is included in this documentation commit. The menu still needs verified font tile IDs for numeric labels and a confirmed safe placement in all regional title nametables.
+
+## Title menu placement and font encoding (decoded)
+
+The compressed `Nametable02Data` RLE stream was decoded for both regional branches (`VER_EUR` and `VER_JPN or VER_USA`). In both layouts, title row 20 contains the existing `PUSH START` text at PPU address $228B (row 20, column 11). Row 21 has some decorative tiles near the edges but the centered area at columns 11 onward is blank. Row 22 is entirely blank in the decoded tile map. This validates two centered menu lines at:
+- `1 PLAYER`: $22AB (row 21, column 11)
+- `2 PLAYERS`: $22CB (row 22, column 11)
+
+The text font mapping is recoverable from existing VRAM strips and `DrawStageSelectValue`: digits 0-9 use tile IDs $01-$0A (so '1'=$02 and '2'=$03); letters A-Z use $0B-$24 (A=$0B, E=$0F, L=$16, P=$1A, R=$1C, S=$1D, Y=$23). Therefore the two menu strings can be encoded with existing CHR graphics and no new font assets:
+- `1 PLAYER`: $02,$00,$1A,$16,$0B,$23,$0F,$1C
+- `2 PLAYERS`: $03,$00,$1A,$16,$0B,$23,$0F,$1C,$1D
+
+The title nametable loader writes the nametable directly, then queues palette/copyright VRAM strips. `WriteVRAMStrip` is the established wrapper for adding further strips to the VRAM buffer after the title nametable has loaded. IDs $06 and $07 are currently unused and can be assigned to these two menu lines. Their corresponding clear commands can use the existing high-bit strip-index convention (the start-flash code forms $03/$83 to write/clear the PUSH START strip), allowing the menu to be redrawn without touching the underlying title nametable.
+
+This establishes safe coordinates and glyph IDs for both EUR and USA/JPN nametables. It does not yet implement input navigation, selected-item indication, or START confirmation; those should be added together so the menu is not presented as complete before it is interactive.
