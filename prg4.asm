@@ -10741,23 +10741,16 @@ TitlePasswordCheck_PRG4_Done:
 
 ;UNUSED SPACE
 .ifdef VER_COOP
-;Initialize and clear the expanded target's volatile PRG-RAM.
+;Enable MMC3 PRG-RAM and clear the 32-byte co-op state window.
 InitCoopPRGRAM_PRG4:
 	lda #$80
 	sta $A001
 	lda #$00
-	sta $00
-	lda #$60
-	sta $01
-	ldx #$20
-	ldy #$00
+	ldx #$1F
 InitCoopPRGRAM_PRG4_Clear:
-	sta ($00),y
-	iny
-	bne InitCoopPRGRAM_PRG4_Clear
-	inc $01
+	sta $6000,x
 	dex
-	bne InitCoopPRGRAM_PRG4_Clear
+	bpl InitCoopPRGRAM_PRG4_Clear
 	rts
 .endif
 
