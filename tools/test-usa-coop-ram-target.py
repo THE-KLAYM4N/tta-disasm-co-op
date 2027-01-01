@@ -147,3 +147,20 @@ control = prg7[control_start:control_end]
 assert control.index("jsr UpdatePlayerSharedFrame_USA") < control.index("jsr LoadPRGBank"), (
     "shared frame and P2 update must run before the original P1 control pass"
 )
+
+p2_y_start = prg5.index("CoopP2UpdateY_PRG5_Move:")
+p2_y_end = prg5.index("rts", p2_y_start)
+p2_y = prg5[p2_y_start:p2_y_end]
+assert "lda CoopP2YAccel" in p2_move and "sta CoopP2YAccel" in p2_move, (
+    "P2 vertical acceleration must be local and consumed by the P2 update"
+)
+assert "cmp #$DD" in p2_move and "cmp #$23" in p2_move, (
+    "P2 vertical acceleration must use the original signed velocity limits"
+)
+assert "cmp #$38" in p2_move, "P2 downward velocity must use the original terminal-speed limit"
+assert "sta CoopP2YLo" in p2_move and "sta CoopP2Y" in p2_move and "sta CoopP2YHi" in p2_move, (
+    "P2 vertical movement must propagate across all three world-coordinate bytes"
+)
+assert not re.search(r"\b(PlayerY|PlayerYLo|PlayerYHi|PlayerYVel|PlayerYAccel)\b", p2_move), (
+    "P2 vertical movement must not overwrite P1 vertical state"
+)
