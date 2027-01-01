@@ -2217,6 +2217,13 @@ MainGameLoadSub0:
 	sta JoypadDown
 	;Init player
 	jsr InitPlayer_L
+.ifdef VER_COOP
+	;Create the independent P2 world-position seed after P1 spawn is known.
+	lda CoopModeFlag
+	beq MainGameLoadSub0_NoP2Init
+	jsr InitCoopPlayer2State
+MainGameLoadSub0_NoP2Init:
+.endif
 	;Init player power
 	lda #$CF
 	sta CurPower
@@ -9740,6 +9747,58 @@ TitleMenu2PStrip:
 	.dw $22CB
 	.db $03,$00,$1A,$16,$0B,$23,$0F,$1C,$1D
 	.db $FF
+
+
+.ifdef VER_COOP
+;Seed P2 beside the initialized P1 spawn. This routine only touches P2 PRG-RAM.
+;P2 starts 16 pixels to the right, at the same world Y; later collision code
+;must validate/adjust this spawn before the character becomes active.
+InitCoopPlayer2State:
+	lda PlayerXLo
+	sta CoopP2XLo
+	lda PlayerXHi
+	sta CoopP2XHi
+	clc
+	lda PlayerX
+	adc #$10
+	sta CoopP2X
+	bcc InitCoopPlayer2State_NoXCarry
+	inc CoopP2XHi
+InitCoopPlayer2State_NoXCarry:
+	lda PlayerYLo
+	sta CoopP2YLo
+	lda PlayerY
+	sta CoopP2Y
+	lda PlayerYHi
+	sta CoopP2YHi
+	lda #$00
+	sta CoopP2XVelLo
+	sta CoopP2XVel
+	sta CoopP2YVelLo
+	sta CoopP2YVel
+	sta CoopP2XAccel
+	sta CoopP2YAccel
+	sta CoopP2PlatformIndex
+	sta CoopP2PlatformOffset
+	sta CoopP2PlatformFlags
+	sta CoopP2ScreenX
+	sta CoopP2ScreenY
+	sta CoopP2ScreenYHi
+	sta CoopP2HurtTimer
+	sta CoopP2DeathTimer
+	sta CoopP2AttackMode
+	sta CoopP2AttackTimer
+	sta CoopP2EffectMode
+	sta CoopP2EffectTimer
+	sta CoopP2Flags
+	sta CoopP2AnimTimer
+	sta CoopP2InvinTimer
+	sta CoopP2Health
+	sta CoopP2Character
+	lda #$01
+	sta CoopP2Mode
+	rts
+.endif
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
