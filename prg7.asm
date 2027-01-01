@@ -9223,9 +9223,9 @@ Reset_WaitVBlank2:
 	jsr InitMMC3
 .ifdef VER_COOP
 	;Enable and clear expanded PRG-RAM using the PRG4 helper bank.
-	lda #$3B
+	lda #$39
 	jsr LoadPRGBank
-	jsr InitCoopPRGRAM_PRG5
+	jsr InitCoopPRGRAM_PRG4
 	jsr RestorePRGBank
 .endif
 	lda #$00
