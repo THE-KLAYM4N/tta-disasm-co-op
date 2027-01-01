@@ -76,8 +76,6 @@ The expanded target now names the first 32 bytes of PRG-RAM in `vars.asm`:
 
 These are storage reservations only. They are deliberately not aliases for P1 zero-page variables, and no existing P1 routine has been redirected to them. The source-invariant test checks the exact addresses and uniqueness. The next implementation step is to seed P2 initial world position from the initialized P1/game-start context, then add a dedicated P2 update path that consumes this state without invoking P1-global side effects.
 
-## P2 spawn seed
+## P2 spawn initialization status
 
-On the USA co-op target, the main level-load path now calls `InitCoopPlayer2State` immediately after the original `InitPlayer_L`. The routine clears the P2 context range `$6002-$601F` while preserving the two live input bytes, copies P1's complete three-byte world Y coordinate and fractional/high X components, then seeds P2 sixteen pixels to the right with carry propagation into the high X byte. It sets P2's initial mode and does not write to P1's zero-page state. The compact loop keeps the initializer inside the fixed USA PRG bank's actual free-space limit.
-
-This is only a provisional spawn seed. It does not yet test whether the adjacent tile is clear, assign Dizzy's character ID or starting health, render P2, or run P2 physics. The static source test checks call ordering and coordinate-copy logic; the ROM build must still validate bank-space limits.
+A first attempt to seed P2 beside P1 was removed after the assembler reported that the existing fixed USA bank and PRG4 helper bank did not have enough free bytes for the initializer and trampoline. The current build therefore does not initialize P2 world coordinates at level load. The reserved P2 coordinate/state fields and independent input snapshot remain a storage map only. A future implementation must first reclaim or relocate verified bank space, or place the initializer in a suitable existing bank routine, then add a build-time size check.
