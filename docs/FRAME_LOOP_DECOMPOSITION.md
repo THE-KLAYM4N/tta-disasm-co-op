@@ -85,7 +85,7 @@ Japan has no `JoypadIndex` block in this routine, so the conditional must remain
 
 ## Safe implementation sequence
 
-1. **Input ownership patch — implemented:** conditionalize only the USA/EUR joypad overwrite on `CoopModeFlag`; keep the JPN build path unchanged. USA/EUR/JPN assembly CI passes. Runtime controller verification is still pending.
+1. **Input ownership patch — implemented:** USA/EUR conditionally bypasses the JoypadIndex overwrite when co-op is selected; JPN already retains both pad pairs. Pad-2 START selects co-op in all regions. USA/EUR/JPN assembly CI passes. Runtime controller verification is still pending.
 2. **Shared-work extraction:** move/guard camera shake, bubble timers, attack/effect simulation and camera scroll so they execute once. Verify the original 1P path remains byte-for-byte behaviorally equivalent in emulator.
 3. **Dedicated P2 storage and initialization:** allocate only explicitly audited bytes; initialize P2 at a safe spawn point and add a separate character/HP/render record.
 4. **Second physics pass:** add explicit player context switching or refactor player routines; do not copy all WRAM. Add collision and platform tests.
