@@ -6779,10 +6779,10 @@ InitPlayer_L:
 	lda #$30
 .endif
 	jsr LoadPRGBank
-	;Init player and return to the fixed-bank wrapper.
+	;Init player and return to this wrapper.
 	jsr InitPlayer
 .ifdef VER_COOP
-	;Initialize P2 only after P1's spawn coordinates have been established.
+	;Initialize P2 after P1's spawn coordinates have been established.
 	lda CoopModeFlag
 	beq InitPlayer_L_NoCoop
 	lda #$39
@@ -6791,7 +6791,7 @@ InitPlayer_L:
 	jsr RestorePRGBank
 InitPlayer_L_NoCoop:
 .endif
-	jmp RestorePRGBank
+	rts
 
 ;USA-only shared effects separated from the per-player mode update.
 ;A future second-player pass must not call this routine again.
@@ -9213,24 +9213,11 @@ Reset_WaitVBlank2:
 	;Init MMC3 mapper
 	jsr InitMMC3
 .ifdef VER_COOP
-	;Enable volatile PRG-RAM on the expanded USA co-op target.
-	;MMC3 $A001 bit 7 enables RAM; bit 6 remains clear (writes enabled).
-	lda #$80
-	sta $A001
-	;Clear all 8 KiB at $6000-$7FFF before any co-op state can use it.
-	lda #$00
-	sta $00
-	lda #$60
-	sta $01
-	ldx #$20
-	ldy #$00
-Reset_ClearPRGRAM:
-	sta ($00),y
-	iny
-	bne Reset_ClearPRGRAM
-	inc $01
-	dex
-	bne Reset_ClearPRGRAM
+	;Enable and clear expanded PRG-RAM using the PRG4 helper bank.
+	lda #$39
+	jsr LoadPRGBank
+	jsr InitCoopPRGRAM_PRG4
+	jsr RestorePRGBank
 .endif
 	lda #$00
 	sta $00
