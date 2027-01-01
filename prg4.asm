@@ -10739,6 +10739,35 @@ TitlePasswordCheck_PRG4_Done:
 
 
 
+;P2 vertical contact classification; called only while PRG4 is mapped.
+.ifdef VER_COOP
+CoopP2ClassifyVerticalContacts_PRG4:
+	;Detection only: do not mutate coordinates or P1 state.
+	lda #$00
+	sta CoopP2FloorContact
+	sta CoopP2CeilingContact
+	;Only downward/non-upward motion can establish a floor contact.
+	lda CoopP2YVel
+	bmi CoopP2ClassifyVerticalContacts_Ceiling
+	lda CoopP2CollBottom
+	cmp #$14
+	bcc CoopP2ClassifyVerticalContacts_Ceiling
+	lda #$01
+	sta CoopP2FloorContact
+	rts
+CoopP2ClassifyVerticalContacts_Ceiling:
+	;Only upward motion can establish a ceiling contact.
+	lda CoopP2YVel
+	bpl CoopP2ClassifyVerticalContacts_Exit
+	lda CoopP2CollTop
+	cmp #$15
+	bcc CoopP2ClassifyVerticalContacts_Exit
+	lda #$01
+	sta CoopP2CeilingContact
+CoopP2ClassifyVerticalContacts_Exit:
+	rts
+.endif
+
 ;UNUSED SPACE
 
 
