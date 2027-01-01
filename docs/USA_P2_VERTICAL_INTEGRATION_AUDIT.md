@@ -62,14 +62,8 @@ Added `CoopP2ApplyYAcceleration_PRG1`. It consumes only `CoopP2YAccel` and `Coop
 This stage is also deliberately not called by the gameplay loop. Source checks verify that it does not read P1 movement state and is not activated before collision response and grounded-state transitions exist.
 
 
-## Vertical contact classification stage (not a collision solver)
+## Vertical contact response remains deferred
 
-Added `CoopP2ClassifyVerticalContacts_PRG1` after the geometry sampler. It clears two P2-owned contact flags, then classifies the sampled bottom geometry as a floor contact only while P2 is not moving upward and the collision type meets the original landing threshold (`$14`). A ceiling contact is classified only while P2 is moving upward and the top collision type is solid (`$15` or higher).
+The P2 geometry sampler currently records only the centerline bottom/top collision types at `$6020-$6021`. A standalone contact-classification helper was prototyped, but the USA co-op image exceeded the available PRG1, PRG4, and PRG7 bank space when it was placed in each candidate tail. The helper and its RAM flags were therefore removed rather than leaving a ROM that does not assemble.
 
-The flags occupy `$6022` (floor) and `$6023` (ceiling). This routine deliberately does not move P2, change velocity, mark P2 grounded, or call any P1 routine. It is detection-only; exact floor/ceiling snapping and platform/slope semantics still require a separately tested resolver before activation.
-
-
-The detection-only classifier was relocated from PRG1 to the remaining PRG4 helper space after the co-op build exposed a PRG1 bank overflow. Its caller must map PRG4 before invoking it; the routine itself only reads/writes the dedicated P2 PRG-RAM bytes.
-
-
-The detection-only classifier was moved to the fixed PRG7 helper tail after PRG4 also proved too full for the extra code. It is now directly callable without another bank switch; it still only operates on dedicated P2 RAM state.
+No floor snap, ceiling response, grounded-state transition, or platform/slope resolution is implemented. The next implementation must first reclaim verified code space or consolidate helpers before adding response logic.
