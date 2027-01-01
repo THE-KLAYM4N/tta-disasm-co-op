@@ -44,3 +44,15 @@ The camera remains shared and is read-only during projection. Camera advancement
 - Confirm bank context: callers must execute the helper in the bank where it is assembled, or use a fixed-bank wrapper.
 - Compare generated USA ROM behavior in an emulator for normal movement, death scroll, falling, and screen-edge cases.
 - Continue assembling EUR/JPN as compatibility checks, without adding co-op behavior to those versions.
+
+
+## Additional fixed-bank callers discovered
+
+A repository-wide search found two more calls in PRG7, both in the shared gameplay/death orchestration code:
+
+4. `RunGameSubmode_MainGamePlay` near PRG7 line 2839. It explicitly loads the control-player PRG bank before calling the routine after wall collision and scroll handling.
+5. The PRG7 player death-scroll helper near line 6844. It saves X and Y on the stack, loads the control-player PRG bank, calls scroll and screen-position handling, restores the bank, then restores Y/X.
+
+This changes the extraction review materially: there are five call sites, not three. The two PRG7 sites have explicit bank transitions. Any helper placed beside the current routine in PRG0 is callable only while the control-player bank is selected; a future fixed-bank P2 path must follow the same bank discipline. The death-scroll caller also preserves X/Y around the banked call, so do not silently change the routine's register contract.
+
+The PRG7 death-scroll caller's stack preservation is explicit, but it does not prove that the called routine may freely clobber A, X, Y, or flags for every caller. Caller-specific register/flag liveness still needs tracing before selecting an interface.
