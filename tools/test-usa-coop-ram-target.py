@@ -37,10 +37,10 @@ assert "lda #$60\n\tsta $01" in ram_init and "ldx #$20" in ram_init, (
 assert "sta ($00),y" in ram_init and "inc $01" in ram_init, (
     "PRG-RAM helper must walk the full 8 KiB window"
 )
-assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG5"), (
+assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
 )
-assert reset.index("jsr InitCoopPRGRAM_PRG5") < reset.index("sta $00\n\tsta $01"), (
+assert reset.index("jsr InitCoopPRGRAM_PRG4") < reset.index("sta $00\n\tsta $01"), (
     "normal internal-RAM clear pointer initialization must follow PRG-RAM clear"
 )
 
