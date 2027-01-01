@@ -15,6 +15,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Validate USA platform lifecycle source invariants
+        run: python3 tools/test-usa-platform-lifecycle.py
+
       - name: Validate FCEUX Lua watch script syntax
         run: |
           sudo apt-get update
