@@ -28,9 +28,24 @@ This audit prevents treating comments such as `Unused` in `vars.asm` as proof th
 
 The common `ClearRAM_48` / `ClearRAM_60` routines clear ZP ranges and all of `$0400-$05FF`, `$0600-$06D6`, and `$0700-$07DF`. Any P2 state placed there must be initialized after the relevant clear and must have a proven lifetime across every stage/title/pause/death transition. It cannot simply be placed in a gap based on a comment.
 
-### Cartridge RAM is not yet an approved extension
+### Cartridge WRAM: header advertises the default 8 KiB, but runtime access is disabled
 
-The ROM uses the existing iNES headers and MMC3 mapper 4. No change to mapper or memory hardware is part of this design. Before considering external WRAM, the exact regional header bytes and board wiring must be verified; do not assume that a mapper-4 ROM automatically has usable extra RAM.
+The USA/EUR `header.bin` is the 16-byte iNES header:
+
+```
+4E 45 53 1A 08 10 40 00 00 00 00 00 00 00 00 00
+```
+
+This identifies mapper 4, 8 × 16 KiB PRG ROM, 16 × 8 KiB CHR ROM, and iNES 1.0 header byte 8 = 0 (the legacy default of 8 KiB PRG RAM). It is not NES 2.0. The game’s MMC3 initialization in `prg7.asm:7843` writes zero to `$A001`; on MMC3 this leaves PRG-RAM disabled. No other `$A001` writes were found in the current source search.
+
+This makes `$6000-$7FFF` a promising *candidate* for a P2 context, but not yet an approved allocation. The header does not prove that the exact retail USA board has a physically populated WRAM chip, nor that the expected board wiring and RAM behavior are present on every supported emulator/flash-cart/hardware target. Before using it:
+1. verify the original USA cartridge board/PCB or authoritative board documentation confirms 8 KiB WRAM;
+2. confirm MMC3 `$A001` enable/write-protect semantics for the board variant;
+3. implement a controlled RAM enable/disable policy that does not conflict with game code or mapper initialization;
+4. test read/write persistence and bank-independent access in an emulator, then on hardware if available;
+5. reserve the range explicitly and ensure all regional builds still assemble.
+
+Do not switch to another mapper or assume the header alone guarantees installed WRAM.
 
 ## Decision
 
