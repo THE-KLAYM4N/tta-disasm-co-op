@@ -11,6 +11,16 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: usa
+            define: ""
+          - variant: eur
+            define: "-dVER_EUR"
+          - variant: jpn
+            define: "-dVER_JPN"
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -21,35 +31,27 @@ jobs:
           make -C /tmp/asm6f
           sudo install /tmp/asm6f/asm6f /usr/local/bin/asm6f
 
-      - name: Assemble USA ROM
-        run: asm6f tta.asm tta-usa.nes
+      - name: Assemble ROM
+        run: asm6f ${{ matrix.define }} tta.asm tta-${{ matrix.variant }}.nes
 
-      - name: Assemble EUR ROM
-        run: asm6f -dVER_EUR tta.asm tta-eur.nes
-
-      - name: Assemble JPN ROM
-        run: asm6f -dVER_JPN tta.asm tta-jpn.nes
-
-      - name: Verify ROM headers and sizes
+      - name: Verify ROM header and size
+        env:
+          ROM: tta-${{ matrix.variant }}.nes
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
-          expected = {"tta-usa.nes": 262160, "tta-eur.nes": 262160, "tta-jpn.nes": 262160}
-          for name, size in expected.items():
-              path = Path(name)
-              data = path.read_bytes()
-              assert len(data) == size, f"{name}: expected {size} bytes, got {len(data)}"
-              assert data[:4] == b"NES\\x1a", f"{name}: invalid iNES signature"
-              assert data[4] == 8 and data[5] == 16, f"{name}: unexpected PRG/CHR bank counts"
-              print(f"{name}: OK ({len(data)} bytes)")
+          path = Path(os.environ["ROM"])
+          data = path.read_bytes()
+          assert len(data) == 262160, f"{path}: expected 262160 bytes, got {len(data)}"
+          assert data[:4] == b"NES\\x1a", f"{path}: invalid iNES signature"
+          assert data[4] == 8 and data[5] == 16, f"{path}: unexpected PRG/CHR bank counts"
+          print(f"{path}: OK ({len(data)} bytes)")
           PY
 
-      - name: Upload ROM artifacts
+      - name: Upload ROM artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tiny-toon-coop-roms
-          path: |
-            tta-usa.nes
-            tta-eur.nes
-            tta-jpn.nes
+          name: tiny-toon-coop-${{ matrix.variant }}
+          path: tta-${{ matrix.variant }}.nes
           if-no-files-found: error
