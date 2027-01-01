@@ -179,6 +179,24 @@ for token in ("PlayerYLo", "PlayerYVel", "PlayerYHi", "PlayerXLo", "PlayerXHi"):
 assert "CoopP2IntegrateY_PRG1" not in prg7, (
     "P2 Y integrator must not enter gameplay before collision response is implemented"
 )
+# P2 acceleration is player-local and mirrors P1's signed velocity limits.
+p2_y_accel_start = prg1.index("CoopP2ApplyYAcceleration_PRG1:")
+p2_y_accel_end = prg1.index("\n;P2-only geometry adapter", p2_y_accel_start)
+p2_y_accel = prg1[p2_y_accel_start:p2_y_accel_end]
+for token in (
+    "lda CoopP2YAccel", "adc CoopP2YVel", "cmp #$DD",
+    "lda #$DD", "cmp #$23", "lda #$23",
+    "sta CoopP2YVel", "sta CoopP2YAccel",
+    "jsr CoopP2IntegrateY_PRG1",
+):
+    assert token in p2_y_accel, f"P2 acceleration stage missing: {token}"
+for token in ("PlayerYAccel", "PlayerYVel", "PlayerInAirFlag", "PlayerWallHitTimer"):
+    assert token not in p2_y_accel, f"P2 acceleration stage aliases P1 state: {token}"
+assert "CoopP2ApplyYAcceleration_PRG1" not in prg7, (
+    "P2 acceleration remains staged until collision/grounded response is ready"
+)
+print("USA P2 independent Y acceleration source audit: OK")
+
 print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
 print("USA P2 vertical fixed-point layout audit: OK")
