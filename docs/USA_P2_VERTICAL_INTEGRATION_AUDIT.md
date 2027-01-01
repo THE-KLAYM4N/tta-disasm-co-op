@@ -54,3 +54,9 @@ The routine is intentionally not called from the frame loop. No P2 gravity/accel
 The P2 geometry adapter was moved from fixed PRG7 into the PRG1 isolated helper tail after the co-op assembly exposed PRG7 bank overflow. The adapter is invoked only while the PRG1 helper bank is mapped; it tail-calls the fixed-bank geometry routine. This placement keeps the fixed PRG7 bank smaller. The expanded PRG1 helper tail must still pass the co-op assembler's bank-size check before the relocation is considered validated.
 
 The first post-relocation CI run confirmed that the USA co-op ROM assembles within its bank limits. The tooling job caught an incorrect source-test expectation (`sta $02` instead of the original routine's `sty $02`); the assertion has been corrected and is awaiting a fresh tooling run.
+
+## Independent acceleration stage
+
+Added `CoopP2ApplyYAcceleration_PRG1`. It consumes only `CoopP2YAccel` and `CoopP2YVel`, applies the original movement engine's signed velocity bounds (`$DD` upward and `$23` downward), clears the P2 acceleration byte, and calls the isolated P2 fixed-point integrator. It does not choose gravity or jump acceleration itself; those depend on P2's future grounded/airborne and character-state model.
+
+This stage is also deliberately not called by the gameplay loop. Source checks verify that it does not read P1 movement state and is not activated before collision response and grounded-state transitions exist.
