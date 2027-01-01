@@ -111,6 +111,9 @@ assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original playe
 p2_move_start = prg5.index("CoopP2UpdateX_PRG5:")
 p2_move_end = prg5.index(".endif", p2_move_start)
 p2_move = prg5[p2_move_start:p2_move_end]
+assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
+    "P2 movement must be gated by co-op selection and P2 activation"
+)
 assert "lda CoopP2JoypadCur" in p2_move, "P2 movement must consume the independent P2 held-button snapshot"
 assert "sta CoopP2X" in p2_move, (
     "P2 horizontal input must update its own world X"
