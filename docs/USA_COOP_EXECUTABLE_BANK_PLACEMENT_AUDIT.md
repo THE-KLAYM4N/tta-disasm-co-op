@@ -39,4 +39,7 @@ A correct P2 vertical/collision implementation needs a bank-placement strategy, 
 - No emulator runtime validation performed.
 
 
-The P2 vertical geometry probe and its adapter now reside in the co-op-only PRG4 helper space rather than PRG1. This preserves PRG1's bank-size limit; the caller must map PRG4 around the query. The helper is not yet connected to the frame loop.
+The P2 vertical geometry probe and its adapter now reside in the co-op-only PRG5 helper space rather than PRG1 or PRG4. This preserves PRG1's bank-size limit; the caller must map PRG4 around the query. The helper is not yet connected to the frame loop.
+
+
+PRG4 proved too small once the probe was included. The probe and adapter now use PRG5's larger co-op helper tail; PRG4 only retains PRG-RAM initialization. The query caller must map PRG5 and restore the previous bank afterward.
