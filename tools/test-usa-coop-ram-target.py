@@ -60,11 +60,11 @@ assert "lda JoypadCur+1\n\tsta $6001" in read_input, (
 assert "lda CoopModeFlag\n\tbeq ReadInput_OriginalUSA" in read_input, (
     "P2 snapshot must only occur after co-op mode is selected"
 )
-# The P2 geometry adapter must source coordinates exclusively from P2 PRG-RAM,
-# preserve the caller's collision-offset index, and bypass P1 special-tile effects.
-p2_query_start = prg7.index("CoopP2GetCollisionTypeAtPosition:")
-p2_query_end = prg7.index(".endif", p2_query_start)
-p2_query = prg7[p2_query_start:p2_query_end]
+# The P2 geometry adapter lives beside the isolated P2 helpers in PRG1.
+# It sources coordinates exclusively from P2 PRG-RAM and bypasses P1 side effects.
+p2_query_start = prg1.index("CoopP2GetCollisionTypeAtPosition:")
+p2_query_end = prg1.index("\n.endif", p2_query_start)
+p2_query = prg1[p2_query_start:p2_query_end]
 assert "\n\tpha\n" in p2_query, (
     "P2 collision adapter must preserve the incoming collision-offset index"
 )
@@ -79,6 +79,9 @@ assert "PlayerX" not in p2_query and "PlayerY" not in p2_query, (
 )
 assert "PlayerGetCollisionType" not in p2_query and "CheckSpecialTile" not in p2_query, (
     "P2 geometry query must not trigger P1 special-tile side effects"
+)
+assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
+    "P2 geometry adapter must remain in the isolated PRG1 helper bank"
 )
 # Lock down the collision probe indices from the existing P1 call sites.
 # These indices select geometry offsets; they are not collision-type IDs.
