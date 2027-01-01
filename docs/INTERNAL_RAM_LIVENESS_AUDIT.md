@@ -66,3 +66,39 @@ This confirms the earlier narrow *direct-literal* observation, but does not upgr
 ### Projection interface decision
 
 The projection helper should not own persistent player state. Once a compact P2 state block has a proven location, the caller can load P2 world coordinates into a documented transient parameter block, invoke a projection-only routine, and consume screen coordinates plus an out-of-bounds result. The existing P1 procedure remains the compatibility wrapper that writes slot `$0F` and applies P1 fall/death effects. This keeps camera projection separate from player-specific death policy and avoids turning the currently unapproved RAM gap into an accidental allocation.
+
+
+## Compact P2 record candidate (not yet allocated)
+
+The 13-byte gap `$05E3-$05EF` is the strongest current candidate for a *minimal* P2 motion record. The current startup clear in PRG7 clears `$0400-$05FF` in full (two 256-byte pages), so these bytes begin deterministically at zero on that initialization path. A fresh scan of all eight PRG files found no direct literal operands `$05E3`, `$05EF`, `$05E0`, or `$05F0`; the known named fields immediately outside the gap are `DemoInputDown/Cur/Timer` at `$05E0-$05E2` and `MapBunnyX/Y/...` beginning at `$05F0`.
+
+A possible 13-byte *shape* (names are provisional and must not be added to vars.asm yet) is:
+
+| Offset | Candidate content | Purpose |
+|---|---|---|
+| +0..+2 | X low, X, X high | P2 world X |
+| +3..+5 | Y low, Y, Y high | P2 world Y |
+| +6..+7 | X velocity low/high | Horizontal motion |
+| +8..+9 | Y velocity low/high | Vertical motion |
+| +10 | motion mode | Ground/air/swim or compact state enum |
+| +11 | movement flags | Facing/grounded/ability bits, after exact bit allocation |
+| +12 | character form | Dizzy/Furrball selector |
+
+This is deliberately only a *motion core*. It does not include independent HP, animation timers, invincibility, platform attachment, attack/effect state, or character-specific ability timers. Those cannot be silently borrowed from P1 globals. A first playable milestone using this record would need to constrain P2 behavior (for example, movement, jumping, basic collision and rendering only) and explicitly defer unsupported mechanics rather than pretend the full P1 feature set is duplicated.
+
+### Why the range is still not approved
+
+- The startup clear proves initialization only on the inspected clear path; it does not prove the bytes remain untouched by every runtime path.
+- Absence of direct literal operands does not rule out indexed or indirect accesses whose base pointer can enter this range.
+- Banked overlays and mode-specific use of the same physical RAM must be checked across every use of relevant pointers and buffer bases.
+- The 13-byte shape has no independent HP byte. Any separate P2 HP/HUD work needs its own proven storage and UI design.
+
+### Required proof before allocation
+
+1. Trace every indirect/indexed access whose pointer/base can address `$05E0-$05FF`, including demo and map movement code.
+2. Verify no runtime writer targets the gap through block copies, pointer arithmetic, or page clears outside the known initialization path.
+3. Check all transitions into/out of gameplay, pause, death, level change, demo, and soft reset for lifetime overlap.
+4. Check NMI/IRQ and DMA paths for accesses through shared pointers.
+5. Only after these checks, add the 13 symbols behind `.ifdef VER_USA` and add a USA-only initialization test; EUR/JPN must continue assembling without activating the record.
+
+Until those checks pass, `$05E3-$05EF` remains a candidate, not allocated P2 RAM. No gameplay code should depend on it yet.
