@@ -9,6 +9,7 @@ tta = (root / "tta.asm").read_text()
 prg7 = (root / "prg7.asm").read_text()
 prg4 = (root / "prg4.asm").read_text()
 prg5 = (root / "prg5.asm").read_text()
+prg6 = (root / "prg6.asm").read_text()
 
 header = """.db $4E,$45,$53,$1A,$08,$10,$40,$08
 	.db $00,$00,$07,$00,$00,$00,$00,$00"""
@@ -108,9 +109,9 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr Resto
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
-p2_move_start = prg5.index("CoopP2UpdateX_PRG6:")
-p2_move_end = prg5.index(".endif", p2_move_start)
-p2_move = prg5[p2_move_start:p2_move_end]
+p2_move_start = prg6.index("CoopP2UpdateX_PRG6:")
+p2_move_end = prg6.index(".endif", p2_move_start)
+p2_move = prg6[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
 )
