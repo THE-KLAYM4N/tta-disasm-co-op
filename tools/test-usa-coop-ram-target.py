@@ -7,6 +7,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 tta = (root / "tta.asm").read_text()
 prg7 = (root / "prg7.asm").read_text()
+prg0 = (root / "prg0.asm").read_text()
 prg4 = (root / "prg4.asm").read_text()
 prg5 = (root / "prg5.asm").read_text()
 prg6 = (root / "prg6.asm").read_text()
@@ -385,3 +386,31 @@ for player_x, expected_x, expected_x_hi in (
     )
     assert result[0x600C] == 1, "P2 initialization must activate the second player"
 print("USA P2 initializer behavior: OK")
+
+# Guard the P1-only indexed vertical mover so a future P2 pass cannot
+# accidentally call it as if it were a player-context-generic routine.
+move_xy_start = prg0.index("MovePlayerX_EntY:")
+move_xy_end = prg0.index("MovePlayerY:", move_xy_start)
+move_xy = prg0[move_xy_start:move_xy_end]
+assert all(token in move_xy for token in (
+    "lda PlayerXVel,x", "adc PlayerXLo,x", "adc PlayerX,x",
+    "adc PlayerXHi,x",
+)), "Shared coordinate application must retain its indexed P1 field contract"
+move_y_start = prg0.index("MovePlayerY:")
+move_y_end = prg0.index("HandlePlayerMovementY:", move_y_start)
+move_y = prg0[move_y_start:move_y_end]
+assert "ldx #$08" in move_y and "jmp MovePlayerX_EntY" in move_y, (
+    "P1 vertical integration relies on the internal-RAM +8 indexed Y alias"
+)
+air_start = prg0.index("HandlePlayerInAir:")
+air_end = prg0.index("SetPlayerInAir:", air_start)
+air = prg0[air_start:air_end]
+assert all(token in air for token in (
+    "JoypadDown", "JoypadCur", "PlayerInQuicksandFlag",
+    "PlayerWallHitDirection", "PlayerFlyTimer", "CurCharacter",
+)), "P1 airborne rules remain coupled to P1 input and character state"
+vertical_audit = (root / "docs/USA_P2_VERTICAL_MOTION_OWNERSHIP_AUDIT.md").read_text()
+assert "cannot consume the P2 fields" in vertical_audit
+assert "not implemented" in vertical_audit
+print("USA P2 vertical ownership guards: OK")
+
