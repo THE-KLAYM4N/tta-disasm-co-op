@@ -649,9 +649,9 @@ print("USA P2 Y integrator behavior: OK")
 probe_start = prg1.index("CoopP2ProbeVerticalGeometry_PRG1:")
 probe_end = prg1.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
 probe = prg1[probe_start:probe_end]
-assert "lda #$00\\n\\tsta CoopP2CollBottomOOB\\n\\tjsr CoopP2GetCollisionTypeAtPosition" in probe
-assert "lda #$01\\n\\tjsr CoopP2GetCollisionTypeAtPosition" in probe
-assert probe.index("sta CoopP2CollBottom") < probe.index("sty CoopP2CollBottomTile") < probe.index("lda #$01\\n\\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("sta CoopP2CollTop") < probe.index("sty CoopP2CollTopTile")
+assert "lda #$00\n\tsta CoopP2CollBottomOOB\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
+assert "lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
+assert probe.index("sta CoopP2CollBottom") < probe.index("sty CoopP2CollBottomTile") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("sta CoopP2CollTop") < probe.index("sty CoopP2CollTopTile")
 assert "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
 assert "CoopP2CollBottom" in vars and "$6020" in vars
