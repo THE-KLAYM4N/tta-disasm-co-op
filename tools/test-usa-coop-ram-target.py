@@ -122,6 +122,40 @@ for symbol, address in p2_ram_symbols.items():
     assert line and int(line.split("$")[-1], 16) == address, f"{symbol} address mismatch"
 assert len(set(p2_ram_symbols.values())) == len(p2_ram_symbols), "P2 PRG-RAM symbols overlap"
 
+# P2's five-byte Y state mirrors the P1 Y aliases used by the indexed
+# MovePlayerX_EntY fixed-point integrator (X=$08 selects Y in P1's arrays).
+p1_y_aliases = {
+    "PlayerYLo": 0x68, "PlayerY": 0x69, "PlayerYHi": 0x6A,
+    "PlayerYVelLo": 0x6B, "PlayerYVel": 0x6C,
+}
+for symbol, address in p1_y_aliases.items():
+    line = next((line for line in vars.splitlines() if line.startswith(symbol + "\t")), "")
+    assert line and int(line.split("$")[-1], 16) == address, (
+        f"{symbol} P1 Y alias changed; re-audit P2 fixed-point mapping"
+    )
+assert [p2_ram_symbols[name] for name in (
+    "CoopP2YLo", "CoopP2Y", "CoopP2YHi", "CoopP2YVelLo", "CoopP2YVel"
+)] == [0x6007, 0x6008, 0x6009, 0x600A, 0x600B], (
+    "P2 Y position/velocity bytes must remain contiguous in P1-compatible order"
+)
+p1_integrator_start = prg0.index("MovePlayerX_EntY:")
+p1_integrator_end = prg0.index("\nMovePlayerY:", p1_integrator_start)
+p1_integrator = prg0[p1_integrator_start:p1_integrator_end]
+for token in (
+    "asl", "lsr", "sta $00", "sta $01", "sta $02",
+    "adc PlayerXLo,x", "adc PlayerX,x", "adc PlayerXHi,x",
+):
+    assert token in p1_integrator, (
+        f"P1 fixed-point integrator changed; re-audit P2 port: {token}"
+    )
+p1_y_move_start = prg0.index("MovePlayerY:")
+p1_y_move_end = prg0.index("\nHandlePlayerMovementY:", p1_y_move_start)
+p1_y_move = prg0[p1_y_move_start:p1_y_move_end]
+assert "ldx #$08" in p1_y_move and "jmp MovePlayerX_EntY" in p1_y_move, (
+    "P1 Y integration must continue to select the Y aliases through X=$08"
+)
+print("USA P2 vertical fixed-point layout audit: OK")
+
 p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
 p2_init_end = prg5.index(".endif", p2_init_start)
 p2_init = prg5[p2_init_start:p2_init_end]
