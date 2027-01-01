@@ -2210,6 +2210,30 @@ CoopP2IntegrateY_Positive:
 	rts
 
 ;P2-only geometry adapter; caller maps this PRG1 helper bank.
+;Apply P2-owned Y acceleration with the original velocity limits, then integrate.
+;Caller selects the appropriate acceleration from P2's grounded/air state.
+CoopP2ApplyYAcceleration_PRG1:
+	lda CoopP2YAccel
+	beq CoopP2ApplyYAcceleration_Integrate
+	clc
+	adc CoopP2YVel
+	bpl CoopP2ApplyYAcceleration_Down
+	cmp #$DD
+	bcs CoopP2ApplyYAcceleration_Store
+	lda #$DD
+	bne CoopP2ApplyYAcceleration_Store
+CoopP2ApplyYAcceleration_Down:
+	cmp #$23
+	bcc CoopP2ApplyYAcceleration_Store
+	lda #$23
+CoopP2ApplyYAcceleration_Store:
+	sta CoopP2YVel
+	lda #$00
+	sta CoopP2YAccel
+CoopP2ApplyYAcceleration_Integrate:
+	jsr CoopP2IntegrateY_PRG1
+	rts
+
 CoopP2GetCollisionTypeAtPosition:
 	;Preserve the caller's collision-offset index.
 	pha
