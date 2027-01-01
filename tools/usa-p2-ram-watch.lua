@@ -55,6 +55,7 @@ memory.registerwrite(first, count, function(address, size, value)
         frame = emu.framecount(),
         pc = pc,
         bank = prg_bank_for_pc(pc),
+        coop_mode = memory.readbyte(0x0026),
         address = address,
         value = value
     }
@@ -67,11 +68,11 @@ local function write_log()
         return
     end
 
-    file:write("frame,pc,prg_bank_8k,address,value\n")
+    file:write("frame,pc,prg_bank_8k,coop_mode,address,value\n")
     for _, event in ipairs(events) do
         local bank = event.bank and string.format("%d", event.bank) or ""
-        file:write(string.format("%d,$%04X,%s,$%04X,$%02X\n",
-            event.frame, event.pc, bank, event.address, event.value))
+        file:write(string.format("%d,$%04X,%s,$%02X,$%04X,$%02X\n",
+            event.frame, event.pc, bank, event.coop_mode, event.address, event.value))
     end
     file:close()
     print(string.format(
