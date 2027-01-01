@@ -650,7 +650,7 @@ probe_start = prg1.index("CoopP2ProbeVerticalGeometry_PRG1:")
 probe_end = prg1.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
 probe = prg1[probe_start:probe_end]
 assert probe.index("lda #$00") < probe.index("jsr CoopP2GetCollisionTypeAtPosition") < probe.index("sta CoopP2CollBottom")
-assert probe.index("lda #$01") < probe.index("sta CoopP2CollBottom") < probe.rindex("jsr CoopP2GetCollisionTypeAtPosition") < probe.index("sta CoopP2CollTop")
+assert probe.index("lda #$00") < probe.index("jsr CoopP2GetCollisionTypeAtPosition") < probe.index("sta CoopP2CollBottom") < probe.index("lda #$01") < probe.rindex("jsr CoopP2GetCollisionTypeAtPosition") < probe.index("sta CoopP2CollTop")
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
 assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
