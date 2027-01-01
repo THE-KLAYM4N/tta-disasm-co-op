@@ -119,7 +119,7 @@ assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
     "left/right movement must propagate through the P2 world-X coordinate"
 )
 left_borrow = p2_move.index("dec CoopP2XHi")
-left_return = p2_move.index("\\trts", left_borrow)
+left_return = p2_move.index("rts", left_borrow)
 right_path = p2_move.index("CoopP2UpdateX_PRG5_CheckRight:")
 assert left_borrow < left_return < right_path, (
     "leftward borrow must return before the rightward input path"
