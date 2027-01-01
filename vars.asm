@@ -868,4 +868,6 @@ CoopP2AttackMode	.equ $601C
 CoopP2AttackTimer	.equ $601D
 CoopP2EffectMode	.equ $601E
 CoopP2EffectTimer	.equ $601F
+CoopP2CollBottom	.equ $6020
+CoopP2CollTop		.equ $6021
 .endif
