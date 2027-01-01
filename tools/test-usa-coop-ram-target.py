@@ -158,3 +158,97 @@ assert "partially implemented USA-only expanded-board prototype" in design
 assert "InitCoopPRGRAM_PRG4" in design and "PRG4's USA free-space region" in design
 assert "No emulator runtime session" in design
 assert "P2 vertical physics, jump, collision" in design
+
+
+# Execute the actual P2 horizontal helper in a tiny 6502 subset interpreter.
+# This catches carry/borrow regressions that simple source-string checks miss.
+def run_p2_x_helper(coop, active, buttons, x, x_hi):
+    source_lines = prg5.splitlines()
+    start = next(i for i, line in enumerate(source_lines)
+                 if line.strip() == "CoopP2UpdateX_PRG5:")
+    body = []
+    for line in source_lines[start + 1:]:
+        stripped = line.split(";", 1)[0].strip()
+        if stripped == ".endif":
+            break
+        if stripped and not stripped.startswith("."):
+            body.append(stripped)
+
+    labels = {}
+    instructions = []
+    for line in body:
+        if line.endswith(":"):
+            labels[line[:-1]] = len(instructions)
+        else:
+            instructions.append(line)
+
+    mem = {
+        "CoopModeFlag": coop, "CoopP2Mode": active,
+        "CoopP2JoypadCur": buttons, "CoopP2X": x,
+        "CoopP2XHi": x_hi,
+    }
+    a = 0
+    carry = 0
+    zero = False
+    pc = 0
+    for _ in range(100):
+        ins = instructions[pc]
+        pc += 1
+        op, _, arg = ins.partition(" ")
+        arg = arg.strip()
+        if op == "lda":
+            a = (int(arg[1:], 16) if arg.startswith("#$")
+                 else {"JOY_LEFT": 0x02, "JOY_RIGHT": 0x01}.get(arg, mem[arg]))
+            a &= 0xFF
+            zero = a == 0
+        elif op == "and":
+            a &= int(arg[1:], 16) if arg.startswith("#$") else {"JOY_LEFT": 0x02, "JOY_RIGHT": 0x01}[arg]
+            zero = a == 0
+        elif op == "sec":
+            carry = 1
+        elif op == "clc":
+            carry = 0
+        elif op == "sbc":
+            value = int(arg[1:], 16)
+            result = a - value - (1 - carry)
+            carry = int(result >= 0)
+            a = result & 0xFF
+            zero = a == 0
+        elif op == "adc":
+            value = int(arg[1:], 16)
+            result = a + value + carry
+            carry = int(result > 0xFF)
+            a = result & 0xFF
+            zero = a == 0
+        elif op == "sta":
+            mem[arg] = a
+        elif op == "dec":
+            mem[arg] = (mem[arg] - 1) & 0xFF
+            zero = mem[arg] == 0
+        elif op == "inc":
+            mem[arg] = (mem[arg] + 1) & 0xFF
+            zero = mem[arg] == 0
+        elif op in ("beq", "bne", "bcs", "bcc"):
+            take = {"beq": zero, "bne": not zero,
+                    "bcs": bool(carry), "bcc": not carry}[op]
+            if take:
+                pc = labels[arg]
+        elif op == "rts":
+            return mem["CoopP2X"], mem["CoopP2XHi"]
+        else:
+            raise AssertionError(f"Unsupported instruction in P2 helper: {ins}")
+        assert 0 <= pc <= len(instructions), f"Invalid branch target after {ins}"
+    raise AssertionError("P2 horizontal helper did not return")
+
+# Normal movement and 8-bit world-coordinate carry/borrow.
+assert run_p2_x_helper(1, 1, 0x02, 0x20, 0x04) == (0x1F, 0x04)
+assert run_p2_x_helper(1, 1, 0x01, 0x20, 0x04) == (0x21, 0x04)
+assert run_p2_x_helper(1, 1, 0x02, 0x00, 0x04) == (0xFF, 0x03)
+assert run_p2_x_helper(1, 1, 0x01, 0xFF, 0x04) == (0x00, 0x05)
+# No input, disabled co-op, and inactive P2 must leave coordinates untouched.
+assert run_p2_x_helper(1, 1, 0x00, 0x55, 0x06) == (0x55, 0x06)
+assert run_p2_x_helper(0, 1, 0x01, 0x55, 0x06) == (0x55, 0x06)
+assert run_p2_x_helper(1, 0, 0x01, 0x55, 0x06) == (0x55, 0x06)
+# Left has priority if opposing directions are held simultaneously.
+assert run_p2_x_helper(1, 1, 0x03, 0x55, 0x06) == (0x54, 0x06)
+print("USA P2 horizontal helper behavior: OK")
