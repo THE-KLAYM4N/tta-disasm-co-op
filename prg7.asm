@@ -2812,14 +2812,8 @@ RunGameSubmode_MainGamePlay_NoClearTTSound:
 	;Control player
 	jsr ControlPlayer_L
 .ifdef VER_COOP
-	;Run the independent P2 horizontal prototype after P1's normal pass.
-	lda CoopModeFlag
-	beq RunGameSubmode_MainGamePlay_NoP2X
-	lda #$39
-	jsr LoadPRGBank
-	jsr CoopP2UpdateX_PRG4
-	jsr RestorePRGBank
-RunGameSubmode_MainGamePlay_NoP2X:
+	;Run the P2 prototype; its mode byte gates single-player frames.
+	jsr CoopP2UpdateX_L
 .endif
 	;Set sound water flag
 	lda PlayerInWaterFlag
@@ -9754,6 +9748,16 @@ TitleMenu2PStrip:
 
 
 
+
+
+.ifdef VER_COOP
+;Switch to PRG4 for the independent P2 horizontal update.
+CoopP2UpdateX_L:
+	lda #$39
+	jsr LoadPRGBank
+	jsr CoopP2UpdateX_PRG4
+	jmp RestorePRGBank
+.endif
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
