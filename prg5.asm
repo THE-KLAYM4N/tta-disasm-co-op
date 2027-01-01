@@ -11340,6 +11340,7 @@ CoopP2UpdateX_PRG5_CheckRight:
 	inc CoopP2XHi
 CoopP2UpdateX_PRG5_Exit:
 	rts
+.endif
 
 
 ;.ifdef VER_JPN
