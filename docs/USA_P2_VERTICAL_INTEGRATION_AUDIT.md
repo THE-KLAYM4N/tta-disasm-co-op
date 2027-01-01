@@ -1,0 +1,44 @@
+# USA P2 vertical fixed-point integration audit
+
+## Confirmed data representation
+
+The P1 movement engine stores a world coordinate as three bytes and its signed 4.4 velocity as two bytes. In the Y-axis view, the relevant P1 addresses are:
+
+- `PlayerYLo = $68`: fractional coordinate byte.
+- `PlayerY = $69`: integer coordinate byte.
+- `PlayerYHi = $6A`: high world-coordinate byte.
+- `PlayerYVelLo = $6B`: fractional velocity byte.
+- `PlayerYVel = $6C`: signed 4.4 velocity byte.
+
+The co-op PRG-RAM layout mirrors that exact five-byte order for P2:
+
+- `CoopP2YLo = $6007`
+- `CoopP2Y = $6008`
+- `CoopP2YHi = $6009`
+- `CoopP2YVelLo = $600A`
+- `CoopP2YVel = $600B`
+
+This makes the original `MovePlayerX_EntY` arithmetic reusable in principle: it expands the signed 4.4 velocity into a fractional addend, adds it to the low coordinate byte, then propagates carry/sign through the integer and high coordinate bytes. The existing P1 path selects Y by setting X to `$08`, relying on parallel indexed arrays. P2 must use its own explicit addresses rather than that indexed P1 alias.
+
+## Physics constants and state ownership
+
+The P1 Y engine clamps downward velocity to `$38`; upward velocity remains negative and is bounded earlier by `HandlePlayerMovementY` to `$DD`. Air acceleration is selected by `HandlePlayerInAir` and is not one universal gravity constant: quicksand, wall-hit, water, character flight, and held A/B alter it. The basic normal-air acceleration is `$05`, while held A/B can reduce it to `$01` for slow fall.
+
+P2 has separate coordinate and velocity bytes, but does not yet have the complete independent movement state needed to reproduce those branches. In particular, P2 still needs explicit grounded/airborne, water/quicksand, wall-contact, jump-hold/slow-fall, and character flight policy. Reusing P1's `PlayerInAirFlag`, `PlayerYAccel`, `PlayerWallHitTimer`, or character state would couple the players and is not acceptable.
+
+## Collision sequencing
+
+The explicit geometry adapter `CoopP2GetCollisionTypeAtPosition` loads P2's current world coordinates into the collision scratch inputs and calls the shared geometry query. A vertical integration pass must:
+
+1. Update P2's velocity using P2-owned state.
+2. Integrate the candidate Y coordinate using the five-byte P2 layout.
+3. Probe the appropriate top/bottom geometry using the audited offset indices.
+4. Resolve the candidate against the actual collision geometry before committing the position.
+5. Update P2 grounded/airborne state and clear downward velocity on landing.
+6. Keep the active level bank mapped while the collision query reads level data.
+
+A type-only check is insufficient for robust floor snapping on slopes or tile edges; the query's collision position and tile identity must be understood before implementing response. The current adapter is a query seam, not a complete collision solver.
+
+## Status
+
+This audit confirms that the P2 RAM layout can represent the same fixed-point Y motion as P1. It does not add vertical movement code. No gravity-only implementation is being connected before a grounded-state model and collision response can be tested together.
