@@ -34,6 +34,22 @@ assert "sta PlayerPlatformIndex" not in hurt, (
     "hurt-mode index lifetime changed; review and update this test intentionally"
 )
 
+
+init = section(prg0, "InitPlayer:", "ControlPlayerDemo:")
+assert "PlayerPlatformIndex" not in init, "InitPlayer detach semantics changed; review explicitly"
+
+grounded = section(prg0, "SetPlayerGrounded:", "HandlePlayerSolidSlopeCollision:")
+assert "PlayerPlatformIndex" not in grounded, "grounding helper must not silently own platform slot"
+
+air = section(prg0, "SetPlayerInAir:", "SetPlayerStomp:")
+assert "PlayerPlatformIndex" not in air, "airborne helper must not silently own platform slot"
+
+death = section(prg0, "PlayerModeSub3:", "PlayerDeathSub0:")
+assert "PlayerPlatformIndex" not in death, "death-mode detach semantics changed; review explicitly"
+
+kill = section(prg0, "KillPlayer:", "UpdatePlayerDeathAnim:")
+assert "PlayerPlatformIndex" not in kill, "kill path detach semantics changed; review explicitly"
+
 gameplay = section(
     prg7,
     "RunGameSubmode_MainGamePlay_NoSecretAnim:",
