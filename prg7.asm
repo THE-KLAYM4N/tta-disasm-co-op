@@ -9560,6 +9560,18 @@ ReadInput:
 .ifdef VER_USA
 	jsr ReadInput_Set
 	;USA co-op preserves controller 1 and controller 2 independently
+.ifdef VER_COOP
+	lda CoopModeFlag
+	beq ReadInput_OriginalUSA
+	;Snapshot P2's pressed-this-frame and held-button masks in PRG-RAM.
+	;P1 continues using the original zero-page JoypadDown/JoypadCur pair.
+	lda JoypadDown+1
+	sta $6000
+	lda JoypadCur+1
+	sta $6001
+	jmp ReadInput_Exit
+ReadInput_OriginalUSA:
+.endif
 	lda CoopModeFlag
 	bne ReadInput_Exit
 	;Original USA single-player controller selection
