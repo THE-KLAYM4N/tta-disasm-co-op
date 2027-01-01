@@ -536,6 +536,114 @@ assert "cannot consume the P2 fields" in vertical_audit
 assert "not implemented" in vertical_audit
 print("USA P2 vertical ownership guards: OK")
 
+
+# Execute the actual P2 signed 4.4 fixed-point Y integrator.  This verifies
+# fractional accumulation, negative movement, 24-bit carry/borrow and the
+# downward terminal-velocity clamp rather than only checking source tokens.
+def run_p2_y_integrator(velocity, y_lo, y, y_hi):
+    source_lines = prg1.splitlines()
+    start = next(i for i, line in enumerate(source_lines)
+                 if line.strip() == "CoopP2IntegrateY_PRG1:")
+    body = []
+    for line in source_lines[start + 1:]:
+        stripped = line.split(";", 1)[0].strip()
+        if stripped == ".endif":
+            break
+        if stripped and not stripped.startswith("."):
+            body.append(stripped)
+
+    labels = {}
+    instructions = []
+    for line in body:
+        if line.endswith(":"):
+            labels[line[:-1]] = len(instructions)
+        else:
+            instructions.append(line)
+
+    memory = {
+        "CoopP2YVel": velocity, "CoopP2YLo": y_lo,
+        "CoopP2Y": y, "CoopP2YHi": y_hi,
+    }
+    a = x = 0
+    carry = zero = negative = False
+    stack = []
+    pc = 0
+    for _ in range(160):
+        ins = instructions[pc]
+        pc += 1
+        op, _, arg = ins.partition(" ")
+        arg = arg.strip()
+        if op == "lda":
+            a = int(arg[2:], 16) if arg.startswith("#$") else memory[arg]
+            a &= 0xFF
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "pha":
+            stack.append(a)
+        elif op == "pla":
+            a = stack.pop()
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "asl":
+            carry = bool(a & 0x80)
+            a = (a << 1) & 0xFF
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "lsr":
+            carry = bool(a & 0x01)
+            a >>= 1
+            zero, negative = a == 0, False
+        elif op == "ldy":
+            x = int(arg[2:], 16) & 0xFF
+        elif op == "dey":
+            x = (x - 1) & 0xFF
+            zero, negative = x == 0, bool(x & 0x80)
+        elif op == "ora":
+            a |= int(arg[2:], 16)
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "cmp":
+            value = int(arg[2:], 16)
+            result = (a - value) & 0x1FF
+            carry = a >= value
+            zero = (a & 0xFF) == value
+            negative = bool(result & 0x80)
+        elif op == "bmi":
+            if negative:
+                pc = labels[arg]
+        elif op == "bcc":
+            if not carry:
+                pc = labels[arg]
+        elif op == "sta":
+            memory[arg] = a
+        elif op == "sty":
+            memory[arg] = x
+        elif op == "clc":
+            carry = False
+        elif op == "adc":
+            value = memory[arg] if not arg.startswith("#") else int(arg[2:], 16)
+            result = a + value + int(carry)
+            a = result & 0xFF
+            carry = result > 0xFF
+            zero, negative = a == 0, bool(a & 0x80)
+        elif op == "rts":
+            assert not stack, "P2 integrator must balance its temporary stack use"
+            return (memory["CoopP2YLo"], memory["CoopP2Y"],
+                    memory["CoopP2YHi"], memory["CoopP2YVel"])
+        else:
+            raise AssertionError(f"Unsupported instruction in P2 Y integrator: {ins}")
+        assert 0 <= pc <= len(instructions), f"Invalid branch target after {ins}"
+    raise AssertionError("P2 Y integrator did not return")
+
+# +1.0 px, -1.0 px, +0.5 px and -0.5 px, including fractional wrap.
+assert run_p2_y_integrator(0x10, 0x00, 0x20, 0x03) == (0x00, 0x21, 0x03, 0x10)
+assert run_p2_y_integrator(0xF0, 0x00, 0x20, 0x03) == (0x00, 0x1F, 0x03, 0xF0)
+assert run_p2_y_integrator(0x08, 0x00, 0x20, 0x03) == (0x80, 0x20, 0x03, 0x08)
+assert run_p2_y_integrator(0xF8, 0x80, 0x20, 0x03) == (0x00, 0x20, 0x03, 0xF8)
+# Carry and borrow across the 24-bit world-Y coordinate.
+assert run_p2_y_integrator(0x10, 0xF0, 0xFF, 0x03) == (0xF0, 0x00, 0x04, 0x10)
+assert run_p2_y_integrator(0xF0, 0x10, 0x00, 0x04) == (0x10, 0xFF, 0x03, 0xF0)
+# The integrator clamps downward velocity to the original $38 terminal value.
+assert run_p2_y_integrator(0x50, 0x00, 0x20, 0x03) == (0x80, 0x23, 0x03, 0x38)
+print("USA P2 Y integrator behavior: OK")
+
+
 # Guard the bank-window constraint and the isolated temporary bank swap.
 level_bank_start = prg7.index("LoadLevelPRGBank:")
 level_bank_end = prg7.index("RestoreLevelPRGBank:", level_bank_start)
