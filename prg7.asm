@@ -7123,11 +7123,6 @@ WriteTitleNametableData:
 	jsr LoadPRGBank
 	;Write title nametable data
 	jsr WriteTitleNametableDataSub
-	;Write co-op mode choices
-	lda #$06
-	jsr WriteVRAMStrip
-	lda #$07
-	jsr WriteVRAMStrip
 	;Restore PRG bank
 	jmp RestorePRGBank
 
@@ -9620,16 +9615,6 @@ CopyProtectCHRCheckSumTable:
 CopyProtectPRGCheckSumTable:
 	.db $7C,$00
 .endif
-
-;TITLE MENU STRIPS (fixed PRG7; pointed to by PRG0 table)
-TitleMenu1PStrip:
-	.dw $22AB
-	.db $02,$00,$1A,$16,$0B,$23,$0F,$1C
-	.db $FF
-TitleMenu2PStrip:
-	.dw $22CB
-	.db $03,$00,$1A,$16,$0B,$23,$0F,$1C,$1D
-	.db $FF
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
