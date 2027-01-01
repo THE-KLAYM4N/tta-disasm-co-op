@@ -11295,36 +11295,7 @@ UpdatePlayerSharedFrame_USA_PRG5_Exit:
 	rts
 
 .ifdef VER_COOP
-;Minimal independent P2 horizontal input/motion prototype.
-;One pixel per frame; collision, acceleration and bounds are deferred.
-CoopP2UpdateX_PRG5:
-	lda CoopModeFlag
-	beq CoopP2UpdateX_PRG5_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateX_PRG5_Exit
-	lda CoopP2JoypadCur
-	and #JOY_LEFT
-	beq CoopP2UpdateX_PRG5_CheckRight
-	sec
-	lda CoopP2X
-	sbc #$01
-	sta CoopP2X
-	bcs CoopP2UpdateX_PRG5_Exit
-	dec CoopP2XHi
-	rts
-CoopP2UpdateX_PRG5_CheckRight:
-	lda CoopP2JoypadCur
-	and #JOY_RIGHT
-	beq CoopP2UpdateX_PRG5_Exit
-	clc
-	lda CoopP2X
-	adc #$01
-	sta CoopP2X
-	bcc CoopP2UpdateX_PRG5_Exit
-	inc CoopP2XHi
-CoopP2UpdateX_PRG5_Exit:
-	rts
-.endif
+
 
 
 .endif
