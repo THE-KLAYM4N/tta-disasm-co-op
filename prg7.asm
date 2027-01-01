@@ -3439,24 +3439,6 @@ GetCollisionTypeAtPosition:
 	tay
 	jmp GetCollisionOffsetSub
 
-.ifdef VER_COOP
-;P2-only adapter for the side-effect-free USA geometry query.
-;Input: A = collision offset index
-;Output: A = collision type, Y = collision tile ID
-;Clobbers the shared collision scratch bytes, never P1's world coordinates.
-CoopP2GetCollisionTypeAtPosition:
-	pha
-	lda CoopP2YHi
-	sta $10
-	lda CoopP2XHi
-	sta $12
-	lda CoopP2Y
-	sta $01
-	lda CoopP2X
-	sta $00
-	pla
-	jmp GetCollisionTypeAtPosition
-.endif
 
 .endif
 
