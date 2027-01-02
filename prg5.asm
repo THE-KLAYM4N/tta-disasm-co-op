@@ -11286,6 +11286,9 @@ CoopP2ProbeVerticalGeometry_Under:
 	lda #$08
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollUnder
+	bcc CoopP2ProbeVerticalGeometry_Top
+	ora #$80
+	sta CoopP2CollUnder
 CoopP2ProbeVerticalGeometry_Top:
 	lda #$01
 	jsr CoopP2GetCollisionTypeAtPosition
