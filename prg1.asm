@@ -2218,29 +2218,6 @@ CoopP2HasFlatSolidSupport_PRG1:
 CoopP2HasFlatSolidSupport_No:
 	clc
 	rts
-;Return carry set when either P2 lower corner is a ground spike
-;($94/$96) and Y's lower nibble is >= $08. No attack immunity until P2
-;attack semantics are implemented.
-CoopP2HasGroundSpikeHazard_PRG1:
-	lda CoopP2CollBottomLeftTile
-	and #$FD
-	cmp #$94
-	beq CoopP2HasGroundSpikeHazard_CheckY
-	lda CoopP2CollBottomRightTile
-	and #$FD
-	cmp #$94
-	bne CoopP2HasGroundSpikeHazard_Safe
-CoopP2HasGroundSpikeHazard_CheckY:
-	lda CoopP2Y
-	and #$0F
-	cmp #$08
-	bcc CoopP2HasGroundSpikeHazard_Safe
-	sec
-	rts
-CoopP2HasGroundSpikeHazard_Safe:
-	clc
-	rts
-
 CoopP2IntegrateY_PRG1:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
