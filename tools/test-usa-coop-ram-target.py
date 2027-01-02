@@ -320,7 +320,7 @@ assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.rindex("jsr RestorePRGBan
 probe_call = shared.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
 probe_gate = shared.rfind("lda CoopModeFlag", 0, probe_call)
 probe_active_gate = shared.rfind("lda CoopP2Mode", 0, probe_call)
-probe_map = shared.rfind("lda #$3B", 0, probe_call)
+probe_map = shared.rfind("lda #$3A", 0, probe_call)
 probe_load = shared.rfind("jsr LoadPRGBank", 0, probe_call)
 probe_restore = shared.find("jsr RestorePRGBank", probe_call)
 assert probe_gate >= 0 and "beq UpdatePlayerSharedFrame_USA_NoP2Probe" in shared[probe_gate:probe_call], (
