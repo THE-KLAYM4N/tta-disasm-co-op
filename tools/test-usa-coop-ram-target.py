@@ -83,8 +83,20 @@ assert "PlayerGetCollisionType" not in p2_query and "CheckSpecialTile" not in p2
 assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
     "P2 geometry adapter must remain in the isolated PRG5 helper bank"
 )
-assert "CoopP2ProbeVerticalGeometry_PRG5" not in prg7, (
-    "P2 geometry sampler must be called only after its PRG5 helper bank is mapped"
+# The fixed-bank wrapper may reference the PRG5 sampler only inside the
+# co-op frame hook, after mapping bank $3B and before restoring the caller bank.
+shared_hook_start = prg7.index("UpdatePlayerSharedFrame_USA:")
+shared_hook_end = prg7.index(".endif", shared_hook_start)
+shared_hook = prg7[shared_hook_start:shared_hook_end]
+probe_call = shared_hook.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
+probe_bank = shared_hook.rfind("lda #$3B", 0, probe_call)
+probe_load = shared_hook.rfind("jsr LoadPRGBank", 0, probe_call)
+probe_restore = shared_hook.find("jsr RestorePRGBank", probe_call)
+assert probe_bank >= 0 and probe_load > probe_bank and probe_restore > probe_call, (
+    "P2 geometry sampler must run with PRG5 bank $3B mapped and restore the caller bank"
+)
+assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
+    "P2 geometry adapter must remain in the isolated PRG5 helper bank"
 )
 # Lock down the collision probe indices from the existing P1 call sites.
 # These indices select geometry offsets; they are not collision-type IDs.
