@@ -208,7 +208,7 @@ p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
 p2_init_end = prg1.index("\n\trts", p2_init_start)
 p2_init = prg1[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
-    "ldx #$24", "sta CoopP2XLo,x", "dex",
+    "ldx #$26", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
 )), "P2 initialization must clear exactly the dedicated context without touching input bytes"
 assert "adc #$10" in p2_init and "sta CoopP2X" in p2_init, (
@@ -660,7 +660,8 @@ assert probe.index("lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.i
 assert probe.index("\n\tsta CoopP2CollBottom\n") < probe.index("\n\tsty CoopP2CollBottomTile\n") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("\n\tsta CoopP2CollTop\n") < probe.index("\n\tsty CoopP2CollTopTile\n")
 assert "bcc CoopP2ProbeVerticalGeometry_BottomLeft" in probe
 assert "bcc CoopP2ProbeVerticalGeometry_BottomRight" in probe
-assert "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "CoopP2ProbeVerticalGeometry_Underneath:" in probe and "CoopP2CollUnder" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
 assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
