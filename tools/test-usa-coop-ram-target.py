@@ -939,6 +939,20 @@ print("USA P2 jump-edge host model: OK")
 
 
 
+# Host model for the P1 baseline airborne gravity step. P1 adds $05,
+# preserving negative/upward velocity, and clamps downward velocity at $23.
+def p2_gravity_velocity_step(y_velocity):
+    velocity = (y_velocity + 0x05) & 0xFF
+    if velocity < 0x80 and velocity >= 0x23:
+        velocity = 0x23
+    return velocity
+
+assert p2_gravity_velocity_step(0xC8) == 0xCD
+assert p2_gravity_velocity_step(0xF0) == 0xF5
+assert p2_gravity_velocity_step(0x1E) == 0x23
+assert p2_gravity_velocity_step(0x23) == 0x23
+print("USA P2 baseline gravity host model: OK")
+
 # Host model for the P1 ordinary lower-corner landing threshold.
 # This defines the intended P2 predicate without allocating scarce ROM bytes.
 def p2_tile_land_candidate(left, right, y):
