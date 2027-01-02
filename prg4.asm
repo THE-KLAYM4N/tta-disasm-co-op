@@ -10744,7 +10744,7 @@ TitlePasswordCheck_PRG4_Done:
 
 
 .ifdef VER_COOP
-;Enable MMC3 PRG-RAM and clear the 37-byte co-op state window.
+;Enable MMC3 PRG-RAM and clear the 39-byte co-op state window.
 
 InitCoopPRGRAM_PRG4:
 	lda #$80
