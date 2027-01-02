@@ -56,6 +56,10 @@ The observed and asserted eight-byte output is:
 11 A5 A5 A5 22 A5 A5 33
 ```
 
-This proves that `.org $8004` emits three filler bytes using the currently active `$A5` fill value, just like `.dsb 2`. Changing `.base` to `$9000` does not itself insert bytes. The initial fixture placed `.fillvalue` after `.org`, which only demonstrated default zero fill; moving it before `.org` exposed the active-fill behavior. The first run with this stronger fixture failed because the test still expected zeroes. The corrected byte-for-byte expectation is now `$A5` for all five filler bytes.
+This proves that `.org $8004` emits three filler bytes using the currently active `$A5` fill value, just like `.dsb 2`. Changing `.base` to `$9000` does not itself insert bytes. The earlier fixture placed `.fillvalue` after `.org`, which did not test the active-fill case; the strengthened fixture corrected that ordering. CI run 53322732240 for commit `b08e078` passed all five jobs with the active-fill expectation.
 
-CI run 53322497661 for commit `771ba9c` passed all five jobs with the earlier fixture. The strengthened active-fill fixture then exposed the incorrect expectation in run 53322641117; its test correction is in commit `b08e078`. CI for that correction is pending. This binary fixture verifies directive padding semantics only; it does not prove the expanded PRG layout or runtime compatibility.
+## ROM payload boundary and fixed-vector check
+
+`tools/test-rom-layout.py` is now run against every assembled variant in CI. It verifies the complete file is 262,160 bytes, the header declares 8 PRG and 16 CHR units, PRG occupies file offsets `[0x10, 0x20010)`, and CHR occupies `[0x20010, 0x40010)`. It reads the final six bytes of the PRG payload (file offsets `0x2000A–0x2000F`) as NMI, Reset, and IRQ vectors and verifies each little-endian address lies in the fixed PRG7 CPU window `$C000–$FFF0`.
+
+CI run 53322803116 for commit `ef9a1ee` completed all five jobs successfully with the new ROM layout check in the workflow. This verifies the current assembled images' payload lengths, PRG/CHR boundary, and vector placement range. It does not inspect every byte of each switchable bank, prove expanded-bank mapping, or establish emulator/hardware compatibility.
