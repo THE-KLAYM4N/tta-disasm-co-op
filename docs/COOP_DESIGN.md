@@ -318,19 +318,16 @@ This confirms that simply routing P2 death into `KillPlayer` or the P1 death fad
 The co-op design deliberately leaves that policy unresolved rather than silently choosing one: (a) shared team life consumed on either player's death, with a defined survivor/respawn rule; (b) independent player lives, requiring a new counter and HUD/map/Game Over semantics; or (c) revive/respawn without consuming a life. Until a choice is made, P2 death timers remain reserved and disconnected, and no P2 collision may call `KillPlayer`, set `PlayerDeathFlag`, modify `NumLives`, or write P1 game-mode state.
 
 
-## P2 baseline jump/gravity/ordinary landing integration (2027-01-02)
+## Follow-up bank-budget verification (2027-01-02)
 
-A compact first vertical movement pass is now wired into the USA co-op shared-frame wrapper:
+Two implementation placements were tested after the initial source audit and both failed the USA co-op ASM6F build:
 
-- P2 grounded state is bit 0 of `CoopP2Flags`. On a grounded A edge (`CoopP2JoypadDown & JOY_A`), P2 receives the baseline jump velocity `$C8` and clears grounded.
-- Airborne frames add gravity `$05`, preserving upward/negative velocity and capping downward velocity at `$23`; the existing signed 4.4 P2 integrator updates the independent 24-bit Y position.
-- The wrapper runs horizontal update and vertical integration in PRG1, samples the updated P2 geometry in PRG5, then applies the ordinary flat-tile landing response in the same PRG5 mapping.
-- Landing checks either in-bounds lower corner at collision type `$14` or higher and the P1 fractional-Y threshold below `$06`. It applies the one/two-pixel integer-Y correction, clears only `CoopP2YVel`, and sets grounded bit 0 while preserving other flags and subpixel fields.
-- The implementation does not read or write P1 position, velocity, grounded, health, death, or life state. It is isolated to the USA co-op build.
+1. Adding the jump/gravity handler to the PRG1 tail reported bank overflow at the PRG1 bank boundary.
+2. Relocating the integrator, jump/gravity handler and landing response into PRG5, and calling them inside the existing PRG5 mapping, still reported PRG5 and PRG7 bank overflow.
 
-This is deliberately baseline physics only. Horizontal movement still has no speed/acceleration model, so jump impulse uses `$C8` without P1's speed-dependent offset. Slopes, semisolids, moving platforms, wall-jump, water, quicksand, variable-height/slow-fall, Plucky/Furrball flight, animation, and damage/death are not implemented. The spike classifier remains observational and disconnected.
+Both gameplay wiring attempts have been reverted. The last known-good source layout remains: P2 horizontal helper, geometry sampler, isolated signed 4.4 Y integrator, and ordinary tile-landing candidate query. No live P2 jump/gravity/landing response is present.
 
-The first PRG1 placement exceeded the actual co-op bank boundary despite the documented free-space estimate and was discarded. The vertical integrator, jump/gravity update, and ordinary landing response were then co-located in PRG5, using the existing single PRG5 mapping around the geometry sampler. The wrapper adds no extra bank switch.
+The free-space byte comments in the assembly are historical estimates and cannot be treated as the actual co-op build budget after conditional co-op code and fixed-bank wrapper changes. The next safe step is a listing-driven relocation audit: identify specific existing routines/data that can be moved or compacted, then measure the resulting addresses from the generated USA co-op listing before adding more P2 code. Do not retry the same PRG1/PRG5 tail placements based only on the comments.
 
 ## P2 jump/gravity source audit and bank-placement result (2027-01-02)
 
