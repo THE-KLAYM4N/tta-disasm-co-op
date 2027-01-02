@@ -34,6 +34,14 @@ for file_index in range(7):
         f"expected 0x{expected_marker:02X}, got 0x{actual_marker:02X}"
     )
 
+# Report the first byte of every physical 8 KiB bank. LoadPRGBank
+# snapshots the byte read at $8000, so odd-bank call paths need this data
+# when auditing SaveBank/RestorePRGBank nesting.
+physical_bank_starts = [
+    data[HEADER_SIZE + bank * 0x2000] for bank in range(16)
+]
+print("physical 8 KiB bank start bytes: " + " ".join(f"{value:02X}" for value in physical_bank_starts))
+
 prg_start = HEADER_SIZE
 prg_end = prg_start + PRG_SIZE
 chr_start = prg_end
