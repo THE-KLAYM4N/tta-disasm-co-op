@@ -6815,16 +6815,10 @@ UpdatePlayerSharedFrame_USA:
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	lda CoopP2Mode
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
-	;The geometry adapter may load the level bank internally. Preserve
-	;the outer PRG bank on the stack because LoadPRGBank uses one SaveBank byte.
-	ldy $8000
-	tya
-	pha
 	lda #$3B
-	jsr PRGBankSub
+	jsr LoadPRGBank
 	jsr CoopP2ProbeVerticalGeometry_PRG5
-	pla
-	jsr PRGBankSub
+	jsr RestorePRGBank
 UpdatePlayerSharedFrame_USA_NoP2Probe:
 	rts
 .else
