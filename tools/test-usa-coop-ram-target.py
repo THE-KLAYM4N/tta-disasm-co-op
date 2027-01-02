@@ -709,6 +709,10 @@ for field in ("CoopP2CollBottomTile", "CoopP2CollBottomLeftTile", "CoopP2CollBot
         f"{field} must be cleared before any geometry query"
     )
 assert probe.index("lda #$00", clear_start - 32) < clear_start
+assert probe.index("sta CoopP2CollTopTile", clear_start) < first_query
+assert probe[probe.index("sta CoopP2CollTopTile", clear_start):first_query].count("lda #$00") == 0, (
+    "the initial zero accumulator should be reused as the first probe offset"
+)
 assert probe.index("bcs CoopP2ProbeVerticalGeometry_BottomOOB") < probe.index("sty CoopP2CollBottomTile")
 assert probe.index("bcs CoopP2ProbeVerticalGeometry_TopOOB") < probe.index("sty CoopP2CollTopTile")
 assert "BottomLeftOOB" in probe and "BottomRightOOB" in probe
