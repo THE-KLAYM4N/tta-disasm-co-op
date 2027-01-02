@@ -16,11 +16,11 @@ assert loader.count("sta $8001") == 2, "expected exactly R6 and R7 data writes"
 # P2's geometry sampler resides in PRG5's upper half (physical $3B).
 # Map it at $A000 with base $3A so $8000 continues to expose the $3A
 # bank marker, which LoadPRGBank snapshots into SaveBank on nested loads.
-wrapper_start = source.index("UpdatePlayerSharedFrame_USA:\\n")
+wrapper_start = source.index("UpdatePlayerSharedFrame_USA:\n")
 wrapper_end = source.index("UpdatePlayerSharedFrame_USA_NoP2Probe:", wrapper_start)
 wrapper = source[wrapper_start:wrapper_end]
 assert (
-    "lda #$3A\\n\\tjsr LoadPRGBank\\n\\tjsr CoopP2ProbeVerticalGeometry_PRG5"
+    "lda #$3A\n\tjsr LoadPRGBank\n\tjsr CoopP2ProbeVerticalGeometry_PRG5"
     in wrapper
 ), "P2 geometry sampler must be mapped as $3A/$3B, not $3B/$3C"
 
