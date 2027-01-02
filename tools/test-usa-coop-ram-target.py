@@ -34,8 +34,8 @@ ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "ldx #$26" in ram_init and "sta $6000,x" in ram_init, (
-    "PRG-RAM helper must clear the complete 39-byte co-op state window ($6000-$6026)"
+assert "ldx #$24" in ram_init and "sta $6000,x" in ram_init, (
+    "PRG-RAM helper must clear the complete 37-byte co-op state window ($6000-$6024)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
     "PRG-RAM state clear must cover offsets $00-$23"
@@ -205,7 +205,7 @@ p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
 p2_init_end = prg5.index(".endif", p2_init_start)
 p2_init = prg5[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
-    "ldx #$24", "sta CoopP2XLo,x", "dex",
+    "ldx #$22", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
 )), "P2 initialization must clear exactly the dedicated context without touching input bytes"
 assert "adc #$10" in p2_init and "sta CoopP2X" in p2_init, (
@@ -427,7 +427,7 @@ def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, playe
             instructions.append(line)
 
     addresses = {name: address for name, address in p2_ram_symbols.items()}
-    memory = {address: 0xA5 for address in range(0x6000, 0x6027)}
+    memory = {address: 0xA5 for address in range(0x6000, 0x6025)}
     memory[0x6000] = 0x5A  # Physical P2 input snapshots must survive init.
     memory[0x6001] = 0xC3
     memory.update({
@@ -658,11 +658,9 @@ assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
 assert "CoopP2CollBottomTile" in vars and "$6022" in vars
 assert "CoopP2CollTopTile" in vars and "$6023" in vars
-assert "CoopP2CollBottomLeft" in vars and "$6024" in vars
-assert "CoopP2CollBottomRight" in vars and "$6025" in vars
-assert "CoopP2CollUnder" in vars and "$6026" in vars
+assert "CoopP2CollUnder" in vars and "$6024" in vars
 assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
-for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomRight"), ("$08", "CoopP2CollUnder")):
+for index, field in (("$08", "CoopP2CollUnder"),):
     assert f"lda #{index}\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
     assert field in probe and field in vars
 assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
