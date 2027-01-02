@@ -2164,6 +2164,77 @@ CoopP2UpdateX_PRG1_CheckRight:
 CoopP2UpdateX_PRG1_Exit:
 	rts
 
+
+;Initialize P2's dedicated state after P1's level spawn is complete.
+;Preserve physical P2 input bytes at $6000-$6001.
+InitCoopPlayer2State_PRG1:
+	ldx #$24
+	lda #$00
+InitCoopPlayer2State_Clear:
+	sta CoopP2XLo,x
+	dex
+	bpl InitCoopPlayer2State_Clear
+	lda PlayerXLo
+	sta CoopP2XLo
+	lda PlayerXHi
+	sta CoopP2XHi
+	clc
+	lda PlayerX
+	adc #$10
+	sta CoopP2X
+	bcc InitCoopPlayer2State_NoCarry
+	inc CoopP2XHi
+InitCoopPlayer2State_NoCarry:
+	lda PlayerYLo
+	sta CoopP2YLo
+	lda PlayerY
+	sta CoopP2Y
+	lda PlayerYHi
+	sta CoopP2YHi
+	inc CoopP2Mode
+	rts
+
+;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
+;This remains disconnected from the live frame path until collision response is complete.
+CoopP2IntegrateY_PRG1:
+	lda CoopP2YVel
+	bmi CoopP2IntegrateY_NoClamp
+	cmp #$38
+	bcc CoopP2IntegrateY_NoClamp
+	lda #$38
+	sta CoopP2YVel
+CoopP2IntegrateY_NoClamp:
+	lda CoopP2YVel
+	pha
+	asl
+	asl
+	asl
+	asl
+	sta $00
+	ldy #$00
+	pla
+	lsr
+	lsr
+	lsr
+	lsr
+	cmp #$08
+	bcc CoopP2IntegrateY_Positive
+	dey
+	ora #$F0
+CoopP2IntegrateY_Positive:
+	sta $01
+	sty $02
+	clc
+	lda $00
+	adc CoopP2YLo
+	sta CoopP2YLo
+	lda $01
+	adc CoopP2Y
+	sta CoopP2Y
+	lda $02
+	adc CoopP2YHi
+	sta CoopP2YHi
+	rts
 .endif
 
 ;UNUSED SPACE
