@@ -2222,7 +2222,45 @@ CoopP2CanLandOnTileSurface_CheckY:
 CoopP2CanLandOnTileSurface_No:
 	clc
 	rts
-
+CoopP2IntegrateY_PRG1:
+	lda CoopP2YVel
+	bmi CoopP2IntegrateY_NoClamp
+	cmp #$38
+	bcc CoopP2IntegrateY_NoClamp
+	lda #$38
+	sta CoopP2YVel
+CoopP2IntegrateY_NoClamp:
+	lda CoopP2YVel
+	pha
+	asl
+	asl
+	asl
+	asl
+	sta $00
+	ldy #$00
+	pla
+	lsr
+	lsr
+	lsr
+	lsr
+	cmp #$08
+	bcc CoopP2IntegrateY_Positive
+	dey
+	ora #$F0
+CoopP2IntegrateY_Positive:
+	sta $01
+	sty $02
+	clc
+	lda $00
+	adc CoopP2YLo
+	sta CoopP2YLo
+	lda $01
+	adc CoopP2Y
+	sta CoopP2Y
+	lda $02
+	adc CoopP2YHi
+	sta CoopP2YHi
+	rts
 .endif
 
 ;UNUSED SPACE
