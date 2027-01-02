@@ -2200,22 +2200,26 @@ InitCoopPlayer2State_NoCarry:
 ;Classify only fully in-bounds, ordinary flat-solid support at all three
 ;bottom probes. Carry set means candidate support; no position/state is changed.
 ;Slope types ($0A-$13), semisolids, and OOB are rejected.
-CoopP2HasFlatSolidSupport_PRG1:
-	lda CoopP2CollBottom
-	bmi CoopP2HasFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasFlatSolidSupport_No
+;Ordinary tile landing candidate; slope and moving-platform handling is separate.
+;Either in-bounds lower corner may trigger a landing, matching P1's $14 threshold.
+CoopP2CanLandOnTileSurface_PRG1:
 	lda CoopP2CollBottomLeft
-	bmi CoopP2HasFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasFlatSolidSupport_No
+	bmi CoopP2CanLandOnTileSurface_CheckRight
+	cmp #$14
+	bcs CoopP2CanLandOnTileSurface_CheckY
+CoopP2CanLandOnTileSurface_CheckRight:
 	lda CoopP2CollBottomRight
-	bmi CoopP2HasFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasFlatSolidSupport_No
+	bmi CoopP2CanLandOnTileSurface_No
+	cmp #$14
+	bcc CoopP2CanLandOnTileSurface_No
+CoopP2CanLandOnTileSurface_CheckY:
+	lda CoopP2Y
+	and #$0F
+	cmp #$06
+	bcs CoopP2CanLandOnTileSurface_No
 	sec
 	rts
-CoopP2HasFlatSolidSupport_No:
+CoopP2CanLandOnTileSurface_No:
 	clc
 	rts
 CoopP2IntegrateY_PRG1:
