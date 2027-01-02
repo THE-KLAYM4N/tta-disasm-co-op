@@ -291,3 +291,10 @@ The ROM build workflow now invokes ASM6F with `-l` and publishes the matching `.
 The USA co-op ASM6F listing from build run #598 places `CoopP2HasGroundSpikeHazard_PRG5` at CPU addresses $BFD6-$BFF4 in PRG5 (MMC3 PRG bank $3B). The routine is 31 bytes; the same listing shows 10 bytes remain before the bank-number byte at $BFFF. This is measured output from the co-op listing, not a source-comment estimate.
 
 The helper returns carry set for either retained lower-corner tile $94/$96 when `CoopP2Y & $0F >= $08`; otherwise it clears carry. It deliberately does not infer attack immunity from the reserved `CoopP2AttackMode` byte. It remains uncalled: P2 damage, death, respawn, and collision response are not yet implemented. Any caller must map PRG5 ($3B) first and restore its previous bank afterwards.
+
+
+## P2 spike damage integration gate
+
+A source audit of the stock USA damage path confirms that a ground-spike hit sets `PlayerDeathFlag` directly; it does not enter the ordinary hurt/HP-decrement path. The ordinary `HurtPlayer` routine decrements `CurHP`, starts `PlayerInvinTimer`, switches `PlayerMode` to hurt, and eventually calls the shared P1 death flow. Those globals cannot be reused for P2 without damaging or killing P1.
+
+P2's dedicated `CoopP2Health`, `CoopP2InvinTimer`, `CoopP2HurtTimer`, and `CoopP2DeathTimer` are cleared by `InitCoopPlayer2State_PRG1`; there is not yet a defined initial-health value, a P2 hurt/death state machine, or a respawn policy. Therefore the PRG5 spike classifier intentionally remains a pure query and is not connected to the live frame hook. The next implementation step must first define P2's initial health and distinct hurt/death transitions; it must not write `CurHP`, `PlayerMode`, `PlayerDeathFlag`, or P1 invincibility state.
