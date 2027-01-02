@@ -256,4 +256,4 @@ The USA co-op branch has a 39-byte expanded PRG-RAM state window (`$6000-$6026`)
 The USA co-op P2 geometry result window now extends through $6028 (41 bytes total). Bottom-left and bottom-right tile IDs are retained at $6027/$6028 only for in-bounds probes; OOB results clear the associated tile-ID byte and set bit 7 in the collision-type byte. This is observation data only; no hazard-aware landing response is enabled.
 
 
-The P2 vertical probe path includes a conservative spike-aware flat-support classifier: after confirming three in-bounds ordinary solid samples, it rejects side tile IDs $94/$96 (the ground-spike IDs used by P1). This remains disconnected from gameplay; it is not a complete hazard system and does not enable P2 landing or gravity.
+The P2 vertical probe path retains side tile IDs so a future spike gate can check $94/$96 (the ground-spike IDs used by P1). A separate executable classifier is deferred because the current PRG1, PRG5, and PRG4 bank layouts do not have enough safe space without a bank-placement refactor. The flat-support classifier remains disconnected from gameplay; it does not enable P2 landing or gravity.
