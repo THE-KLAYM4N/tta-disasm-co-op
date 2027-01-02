@@ -1,6 +1,6 @@
 # USA co-op storage target decision
 
-Status: partially implemented USA-only expanded-board prototype. The separate co-op build header, MMC3 PRG-RAM enable/clear routine, 39-byte P2 state and geometry reservation, P2 spawn initialization, independent P2 input snapshot, and a minimal horizontal movement slice are present. Full co-op gameplay and runtime validation are not complete.
+Status: partially implemented USA-only expanded-board prototype. The separate co-op build header, MMC3 PRG-RAM enable/clear routine, 37-byte P2 state and geometry reservation, P2 spawn initialization, independent P2 input snapshot, and a minimal horizontal movement slice are present. Full co-op gameplay and runtime validation are not complete.
 
 ## Finding
 
@@ -60,7 +60,7 @@ This is still only an input and state foundation, not a complete second player. 
 
 ## Dedicated P2 context map
 
-The expanded target now names the first 39 bytes of PRG-RAM in `vars.asm`:
+The expanded target now names the first 37 bytes of PRG-RAM in `vars.asm`:
 
 | Address range | State |
 |---|---|
@@ -78,7 +78,7 @@ These are dedicated P2 state symbols, not aliases for P1 zero-page variables. Th
 
 ## PRG-RAM startup, P2 spawn and horizontal input prototype
 
-The compact PRG-RAM reset helper resides in PRG4's USA free-space region. Reset maps helper bank `$39`, calls `InitCoopPRGRAM_PRG4` to enable MMC3 PRG-RAM and clear the 39-byte `$6000-$6026` co-op state window, then restores the previous bank. The P2 spawn helper resides in PRG5: the level-load wrapper calls it after P1's spawn; it clears `$6002-$6026`, preserves P2 input bytes, copies P1's complete world coordinates, offsets P2 sixteen pixels right, and marks P2 active.
+The compact PRG-RAM reset helper resides in PRG4's USA free-space region. Reset maps helper bank `$39`, calls `InitCoopPRGRAM_PRG4` to enable MMC3 PRG-RAM and clear the 37-byte `$6000-$6024` co-op state window, then restores the previous bank. The P2 spawn helper resides in PRG5: the level-load wrapper calls it after P1's spawn; it clears `$6002-$6024`, preserves P2 input bytes, copies P1's complete world coordinates, offsets P2 sixteen pixels right, and marks P2 active.
 
 The existing USA shared-frame hook maps PRG5, advances the original shared camera-shake/bubble timers, and restores the original bank. It then temporarily maps PRG1 and calls `CoopP2UpdateX_PRG1` from PRG1's isolated executable tail before restoring the active level bank. The helper has no level-data references or nested bank calls, and first checks both `CoopModeFlag` and `CoopP2Mode` so stale state cannot move P2 in a later one-player session. The prototype reads only P2's held-button snapshot and updates P2's own world-X bytes by one pixel per frame to the left or right; it does not write P1 input, coordinates or velocity. This is deliberately an early movement slice: no acceleration, collision, gravity, level-boundary clamp, camera tracking, rendering, health or character-specific actions are implemented yet. Static source invariants and all four ROM builds must pass before treating this as a usable build.
 
@@ -105,4 +105,4 @@ The USA player collision call sites establish these reusable geometric probe ind
 
 ### P2 vertical probe RAM initialization
 
-The co-op reset helper clears offsets `$00-$26` (39 bytes) at CPU `$6000-$6026`. This includes centerline collision types at `$6020-$6021`, centerline tile IDs at `$6022-$6023`, and bottom-left, bottom-right, and underneath collision types at `$6024-$6026`. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
+The co-op reset helper clears offsets `$00-$24` (37 bytes) at CPU `$6000-$6024`. This includes centerline collision types at `$6020-$6021`, centerline tile IDs at `$6022-$6023`, and underneath collision type at `$6024`. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
