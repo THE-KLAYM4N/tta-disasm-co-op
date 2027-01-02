@@ -298,3 +298,12 @@ The helper returns carry set for either retained lower-corner tile $94/$96 when 
 A source audit of the stock USA damage path confirms that a ground-spike hit sets `PlayerDeathFlag` directly; it does not enter the ordinary hurt/HP-decrement path. The ordinary `HurtPlayer` routine decrements `CurHP`, starts `PlayerInvinTimer`, switches `PlayerMode` to hurt, and eventually calls the shared P1 death flow. Those globals cannot be reused for P2 without damaging or killing P1.
 
 P2's dedicated `CoopP2Health`, `CoopP2InvinTimer`, `CoopP2HurtTimer`, and `CoopP2DeathTimer` are cleared by `InitCoopPlayer2State_PRG1`; there is not yet a defined initial-health value, a P2 hurt/death state machine, or a respawn policy. Therefore the PRG5 spike classifier intentionally remains a pure query and is not connected to the live frame hook. The next implementation step must first define P2's initial health and distinct hurt/death transitions; it must not write `CurHP`, `PlayerMode`, `PlayerDeathFlag`, or P1 invincibility state.
+
+
+## P2 initial-health baseline audit (2027-01-02)
+
+The campaign initialization path clears P1's `CurHP` to zero when a new game is started. The existing HUD also hides the HP sprites when `CurHP` is zero. Therefore P2 must not be assigned an invented positive starting-health value: the current parity baseline is `CoopP2Health = 0` at player-context initialization, matching the original player's starting state. This is a baseline observation, not a final co-op balance decision.
+
+P1's ordinary `HurtPlayer` path checks for zero HP before decrementing; otherwise it decrements `CurHP`, starts `PlayerInvinTimer`, and enters hurt mode. Ground spikes and falling out of bounds instead set the P1 death flag and clear HP directly. The stomp/extra-life path can increment HP from zero. These paths establish that HP is a collectible/continuation resource in the original game, not a fixed full health pool assumed at spawn.
+
+P2 integration remains gated: initialize its health independently to the parity baseline, then define how P2 earns HP and whether P2 death consumes a shared life, a separate life, or triggers a team-wide failure. Until that policy is explicit, do not decrement P2 health, trigger P2 death, or update the P1 HUD/state as a substitute. The P2 health byte remains independently cleared and the P2 hurt/death timers remain unused.
