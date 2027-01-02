@@ -2167,6 +2167,10 @@ CoopP2UpdateX_PRG1_Exit:
 ;P2's first independent vertical pass: A-edge jump while grounded, gravity,
 ;and signed 4.4 integration. Ground/collision response runs after the probe.
 CoopP2UpdateVertical_PRG1:
+	lda CoopModeFlag
+	beq CoopP2UpdateVertical_Exit
+	lda CoopP2Mode
+	beq CoopP2UpdateVertical_Exit
 	lda CoopP2Flags
 	and #$01
 	beq CoopP2UpdateVertical_Airborne
@@ -2189,6 +2193,10 @@ CoopP2UpdateVertical_Exit:
 
 ;Resolve only ordinary lower-corner tile landings. Slopes/platforms remain separate.
 CoopP2ResolveTileLanding_PRG1:
+	lda CoopModeFlag
+	beq CoopP2ResolveTileLanding_Exit
+	lda CoopP2Mode
+	beq CoopP2ResolveTileLanding_Exit
 	lda CoopP2Flags
 	and #$01
 	bne CoopP2ResolveTileLanding_Exit
@@ -2246,6 +2254,8 @@ InitCoopPlayer2State_NoCarry:
 	lda #$01
 	sta CoopP2Flags
 InitCoopPlayer2State_SetMode:
+	lda #$02
+	sta CoopP2Character
 	lda #$01
 	sta CoopP2Mode
 	rts
