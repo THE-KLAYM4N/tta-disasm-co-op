@@ -2150,6 +2150,7 @@ CoopP2UpdateVertical_PRG1:
 	sta CoopP2Flags
 	lda #$C8
 	sta CoopP2YVel
+	lda #$00
 	sta CoopP2YVelLo
 CoopP2UpdateVertical_Airborne:
 	lda CoopP2YVel
