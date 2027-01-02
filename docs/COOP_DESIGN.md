@@ -357,6 +357,7 @@ The USA co-op frame hook now runs an independent P2 vertical pass before samplin
 
 - P2 initializes as Dizzy (character ID 2), and its grounded bit mirrors P1's spawn-time in-air state.
 - While grounded, only the P2 newly-pressed A bit starts a basic jump. The initial signed 4.4 Y velocity is $C8; gravity adds $05 each airborne frame, then the existing P2 24-bit Y integrator advances its own coordinate.
+- The jump impulse is stored in `CoopP2YVel` only. `CoopP2YVelLo` is explicitly cleared to zero; P1's ordinary `MovePlayerY` path likewise integrates the signed 4.4 high-byte velocity and only clears its low-byte field in the special wall-hit path.
 - The resolver samples the new position. It only accepts ordinary lower-corner tiles while descending; landing applies P1's one/two-pixel correction and clears P2 fractional Y and vertical velocity.
 - A grounded P2 that loses support clears its own grounded bit and begins falling on the following frame.
 - Both update and resolver are gated by co-op mode and P2 activation. No P1 position, velocity, input, hurt/death, or life variables are modified.
