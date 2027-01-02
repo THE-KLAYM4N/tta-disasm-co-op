@@ -6815,7 +6815,10 @@ UpdatePlayerSharedFrame_USA:
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	lda CoopP2Mode
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
-	lda #$3B
+	;PRG5 sampler lives in physical bank $3B at $A000. Keep
+	;the even $3A marker at $8000 so nested level-bank loads can
+	;save and restore the caller through SaveBank correctly.
+	lda #$3A
 	jsr LoadPRGBank
 	jsr CoopP2ProbeVerticalGeometry_PRG5
 	jsr RestorePRGBank
