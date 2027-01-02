@@ -111,3 +111,7 @@ The co-op reset helper clears offsets `$00-$26` (39 bytes) at CPU `$6000-$6026`.
 ## Vertical geometry sampler update (2027-01-02)
 
 The co-op PRG5 geometry sampler now queries bottom-middle (`$00`), bottom-left (`$02`), bottom-right (`$03`), underneath (`$08`), and top-middle (`$01`) through the P2-coordinate adapter. All five probes preserve OOB in bit 7, including the underneath sample; only bottom-middle and top-middle retain tile IDs. This is query data only: there is still no P2-owned landing, ceiling, slope, spike, quicksand, or platform response, and gravity remains disconnected.
+
+### Spike-aware support classifier capacity check (2027-01-02)
+
+A direct extension of `CoopP2HasFlatSolidSupport_PRG1` to reject ground-spike tile IDs `$94/$96` at all three bottom probes was attempted and rejected by the USA co-op assembler: PRG1 ran out of bank space. The change was reverted, and the existing collision-type-only predicate remains unchanged and disconnected from gameplay. Do not call it hazard-aware. A future implementation must first relocate or compact existing PRG1 code with measured bank offsets, or place a small classifier in a bank with verified capacity and a documented bank-switch contract. The source annotation alone is not sufficient evidence of room.
