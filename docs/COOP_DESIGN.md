@@ -382,3 +382,16 @@ Correction to the initial input-path inspection: P2's physical input snapshot is
 A host-side model now verifies the intended basic jump contract: a newly pressed A starts a jump only when P2 is grounded, sets signed 4.4 Y velocity to $C8, and then applies the ordinary $05 gravity increment. Pressing A while airborne does not create a second jump.
 
 An attempted live 6502 implementation added independent jump/gravity, post-integration geometry sampling, support-loss handling, and tile landing response. Assembly exposed simultaneous bank-capacity overflows in PRG1 and PRG4. Those ROM edits were reverted to the last known-good build rather than leaving a broken co-op target. Consequently, the live ROM still has only P2 horizontal movement and geometry sampling; the jump-edge model is not connected to gameplay. A future implementation needs a measured relocation or code-size reduction before adding vertical code.
+
+
+## USA co-op assembler-listing measurements (2027-01-02)
+
+The CI workflow now uploads `tta-usa-coop.lst` as `asm-listing-usa-coop`, including when the assembler exits unsuccessfully. The first successful listing is from commit `e22a797fbe6ba921cc1940ce6381fc0cd77e2b0e` (CI run 53317617172).
+
+Measured directly from that listing:
+
+- The PRG1 tail contains `CoopP2UpdateX_PRG1` at CPU address `$BF2C`, `CoopP2CanLandOnTileSurface_PRG1` immediately after it, and `CoopP2IntegrateY_PRG1` at `$BFB6`. The integrator's final `RTS` is at `$BFF9`; the next address is `$BFFA`. Thus this contiguous executable tail has only six bytes before the `$C000` bank boundary. The source's commented `$9D`-byte free-space estimate is stale because the corresponding fill directives are commented out; it is not available assembled capacity.
+- The P2 horizontal helper, landing candidate query, and isolated Y integrator already occupy the PRG1 tail. Adding a live jump/gravity/landing state machine there without relocating existing code cannot fit.
+- This confirms why tail-only additions repeatedly overflowed. Future placement decisions must use the generated listing, not the historical `UNUSED SPACE` comments.
+
+The listing was produced by a successful CI build of the stable source layout; it does not demonstrate that P2 vertical gameplay is connected. The isolated integrator and landing candidate remain disconnected, and no emulator runtime test has been performed.
