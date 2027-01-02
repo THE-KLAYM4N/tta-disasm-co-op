@@ -63,3 +63,21 @@ This proves that `.org $8004` emits three filler bytes using the currently activ
 `tools/test-rom-layout.py` is now run against every assembled variant in CI. It verifies the complete file is 262,160 bytes, the header declares 8 PRG and 16 CHR units, PRG occupies file offsets `[0x10, 0x20010)`, and CHR occupies `[0x20010, 0x40010)`. It reads the final six bytes of the PRG payload (file offsets `0x2000A–0x2000F`) as NMI, Reset, and IRQ vectors and verifies each little-endian address lies in the fixed PRG7 CPU window `$C000–$FFF0`.
 
 CI run 53322803116 for commit `ef9a1ee` completed all five jobs successfully with the new ROM layout check in the workflow. This verifies the current assembled images' payload lengths, PRG/CHR boundary, and vector placement range. It does not inspect every byte of each switchable bank, prove expanded-bank mapping, or establish emulator/hardware compatibility.
+
+
+## MMC3 physical 8 KiB bank-pair audit
+
+The USA/EUR \`PRGBankSub\` implementation selects MMC3 register 6, writes the requested bank value to \`$8001\`, then selects register 7 and writes the requested value plus one. Thus a request \`N\` maps physical 8 KiB bank \`N\` at CPU \`$8000-$9FFF\` and bank \`N+1\` at \`$A000-$BFFF\`. The physical PRG image has 16 banks; on this board the high nibble of the source's \`$30-$3F\` bank labels is not an additional physical-bank index. The low nibble selects physical banks \`$0-$F\`.
+
+The first byte of each of \`prg0.asm\` through \`prg6.asm\` is a bank marker: \`$30,$32,$34,$36,$38,$3A,$3C\`. The ROM-layout test now checks those seven marker bytes at the corresponding 16 KiB file boundaries. This anchors the source bank labels to the emitted binary. \`prg7.asm\` remains the fixed \`$C000-$FFFF\` 16 KiB region, and its three vectors are checked separately.
+
+\`tools/test-mmc3-bank-map.py\` checks the MMC3 loader's R6/R7 write sequence and inventories literal \`LoadPRGBank\` requests in the fixed-bank source. The observed literal request bases are \`$30,$32,$33,$34,$35,$36,$38,$39,$3A,$3B\`, producing these pairs:
+
+- \`$30/$31\`, \`$32/$33\`, \`$33/$34\`, \`$34/$35\`, \`$35/$36\`
+- \`$36/$37\`, \`$38/$39\`, \`$39/$3A\`, \`$3A/$3B\`, \`$3B/$3C\`
+
+Odd bases are intentional where a routine resides in the upper 8 KiB half of a 16 KiB source file; they map that bank into the \`$8000\` slot. The overlapping pairs are therefore not by themselves evidence of an alias bug.
+
+The audit is deliberately scoped: it checks literal requests in \`prg7.asm\` and the seven emitted source-bank markers. It does not yet prove the complete set of values returned by dynamic \`LoadLevelPRGBank\`, every runtime-saved bank value, MMC3 register mode under every code path, or emulator/hardware behavior. Those remain required before any PRG expansion or bank-layout change.
+
+CI run 53323107991 for commit \`5bfc5c5\` passed all five jobs. The USA co-op ROM passed the PRG/CHR boundary and fixed-vector check; the tooling job passed the MMC3 source audit; all four ROM variants passed their respective layout checks.
