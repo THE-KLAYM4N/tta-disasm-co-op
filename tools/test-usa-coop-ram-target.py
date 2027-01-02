@@ -652,7 +652,7 @@ probe = prg5[probe_start:probe_end]
 assert "lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert "lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert probe.index("\n\tsta CoopP2CollBottom\n") < probe.index("\n\tsty CoopP2CollBottomTile\n") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("\n\tsta CoopP2CollTop\n") < probe.index("\n\tsty CoopP2CollTopTile\n")
-assert "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "bcc CoopP2ProbeVerticalGeometry_Under" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
 assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
