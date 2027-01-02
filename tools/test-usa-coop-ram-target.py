@@ -762,9 +762,9 @@ print("USA P2 flat-solid support classifier guards: OK")
 
 # PRG5 has room for a hazard-aware variant without enlarging PRG1.
 # Match P1 ground-spike semantics: IDs $94/$96 are hazardous only at Y nibble >= 8.
-safe_start = prg5.index("CoopP2HasSafeFlatSolidSupport_PRG5:")
-safe_end = prg5.index(".endif", safe_start)
-safe = prg5[safe_start:safe_end]
+safe_start = prg4.index("CoopP2HasSafeFlatSolidSupport_PRG5:")
+safe_end = prg4.index(".endif", safe_start)
+safe = prg4[safe_start:safe_end]
 assert safe.count("jsr CoopP2CheckGroundSpike_PRG5") == 2
 assert "lda CoopP2CollBottomLeftTile" in safe and "lda CoopP2CollBottomRightTile" in safe
 assert "cmp #$94" in safe and "cmp #$96" in safe
