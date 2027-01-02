@@ -123,3 +123,7 @@ The P2 geometry sampler calls the fixed-bank collision engine, which may call `L
 ### Candidate bank-save RAM byte rejected (2027-01-02)
 
 The apparent zero-page candidate `$C9` is not safe for a dedicated nested bank-save slot. Although `vars.asm` labels it unused, `prg0.asm` reads and decrements `$C9` in `HandlePlayerCollision` (the dummy-C timer path), so borrowing it would change original P1 collision behavior. The other zero-page bytes marked unused in `vars.asm` also have code/data references or require a broader lifetime audit. Do not allocate `$C9` or another byte based on the comment alone. A safe bank-save location must be selected by cross-bank read/write and lifetime audit, including gameplay and transition paths.
+
+### Dedicated outer-bank scratch attempt rejected (2027-01-02)
+
+A cross-source search found no direct code references to `$05D1`, unlike the rejected `$C9` candidate. A targeted P2 wrapper was tried using `$05D1` to preserve the caller's MMC3 PRG bank across the nested collision query, then restoring through `PRGBankSub`. The USA co-op assembler rejected the change with `prg7.asm(9803): Bank out of space`; the tooling source check also correctly flagged that its old wrapper contract still expected `LoadPRGBank`/`RestorePRGBank`. The wrapper was reverted. `$05D1` remains only a candidate, not an allocated save slot: direct-reference absence is not a full runtime lifetime proof, and the required PRG7 space has not been recovered.
