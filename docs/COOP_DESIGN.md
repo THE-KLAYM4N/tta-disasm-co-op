@@ -284,3 +284,10 @@ A dedicated P2 classifier was prototyped, but the available executable space in 
 ## Reproducible bank-layout evidence
 
 The ROM build workflow now invokes ASM6F with `-l` and publishes the matching `.lst` file beside each ROM artifact. ASM6F listings include emitted addresses and instruction/data bytes, allowing bank-end usage to be measured from the actual USA, USA co-op, EUR, and JPN assemblies rather than inferred from the historical `UNUSED SPACE` comments. No code placement or runtime behavior is changed by this workflow update.
+
+
+## P2 ground-spike classifier placement
+
+The USA co-op ASM6F listing from build run #598 places `CoopP2HasGroundSpikeHazard_PRG5` at CPU addresses $BFD6-$BFF4 in PRG5 (MMC3 PRG bank $3B). The routine is 31 bytes; the same listing shows 10 bytes remain before the bank-number byte at $BFFF. This is measured output from the co-op listing, not a source-comment estimate.
+
+The helper returns carry set for either retained lower-corner tile $94/$96 when `CoopP2Y & $0F >= $08`; otherwise it clears carry. It deliberately does not infer attack immunity from the reserved `CoopP2AttackMode` byte. It remains uncalled: P2 damage, death, respawn, and collision response are not yet implemented. Any caller must map PRG5 ($3B) first and restore its previous bank afterwards.
