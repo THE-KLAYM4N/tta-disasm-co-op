@@ -11243,6 +11243,13 @@ Demo3Data:
 CoopP2ProbeVerticalGeometry_PRG5:
 	;Capture type, tile ID and OOB status for center and underneath probes.
 	;The query is side-effect-free: no special-tile pickup or destruction.
+	;Clear all retained tile IDs once before the probes. OOB samples then
+	;cannot leave a stale tile ID from the previous frame.
+	lda #$00
+	sta CoopP2CollBottomTile
+	sta CoopP2CollBottomLeftTile
+	sta CoopP2CollBottomRightTile
+	sta CoopP2CollTopTile
 	lda #$00
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottom
@@ -11250,8 +11257,6 @@ CoopP2ProbeVerticalGeometry_PRG5:
 	sty CoopP2CollBottomTile
 	bcc CoopP2ProbeVerticalGeometry_BottomLeft
 CoopP2ProbeVerticalGeometry_BottomOOB:
-	lda #$00
-	sta CoopP2CollBottomTile
 	lda CoopP2CollBottom
 	ora #$80
 	sta CoopP2CollBottom
@@ -11263,8 +11268,6 @@ CoopP2ProbeVerticalGeometry_BottomLeft:
 	sty CoopP2CollBottomLeftTile
 	bcc CoopP2ProbeVerticalGeometry_BottomRight
 CoopP2ProbeVerticalGeometry_BottomLeftOOB:
-	lda #$00
-	sta CoopP2CollBottomLeftTile
 	lda CoopP2CollBottomLeft
 	ora #$80
 	sta CoopP2CollBottomLeft
@@ -11276,8 +11279,6 @@ CoopP2ProbeVerticalGeometry_BottomRight:
 	sty CoopP2CollBottomRightTile
 	bcc CoopP2ProbeVerticalGeometry_Underneath
 CoopP2ProbeVerticalGeometry_BottomRightOOB:
-	lda #$00
-	sta CoopP2CollBottomRightTile
 	lda CoopP2CollBottomRight
 	ora #$80
 	sta CoopP2CollBottomRight
@@ -11293,8 +11294,6 @@ CoopP2ProbeVerticalGeometry_Top:
 	sty CoopP2CollTopTile
 	bcc CoopP2ProbeVerticalGeometry_Done
 CoopP2ProbeVerticalGeometry_TopOOB:
-	lda #$00
-	sta CoopP2CollTopTile
 	lda CoopP2CollTop
 	ora #$80
 	sta CoopP2CollTop
