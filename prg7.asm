@@ -9772,50 +9772,7 @@ TitleMenu2PStrip:
 
 
 
-.ifdef VER_COOP
-;Carry set only when all three bottom probes are ordinary flat solids.
-;Reject the same ground-spike tile IDs and Y threshold used by P1.
-CoopP2HasSafeFlatSolidSupport_PRG7:
-	lda CoopP2CollBottom
-	bmi CoopP2HasSafeFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomLeft
-	bmi CoopP2HasSafeFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomLeftTile
-	jsr CoopP2CheckGroundSpike_PRG7
-	bcs CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomRight
-	bmi CoopP2HasSafeFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomRightTile
-	jsr CoopP2CheckGroundSpike_PRG7
-	bcs CoopP2HasSafeFlatSolidSupport_No
-	sec
-	rts
-CoopP2CheckGroundSpike_PRG7:
-	cmp #$94
-	beq CoopP2CheckGroundSpike_Y
-	cmp #$96
-	bne CoopP2CheckGroundSpike_No
-CoopP2CheckGroundSpike_Y:
-	lda CoopP2Y
-	and #$0F
-	cmp #$08
-	bcs CoopP2CheckGroundSpike_Yes
-CoopP2CheckGroundSpike_No:
-	clc
-	rts
-CoopP2CheckGroundSpike_Yes:
-	sec
-	rts
-CoopP2HasSafeFlatSolidSupport_No:
-	clc
-	rts
-.endif
+
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
