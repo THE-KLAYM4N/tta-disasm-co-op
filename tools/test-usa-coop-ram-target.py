@@ -208,8 +208,8 @@ print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
-p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
-p2_init_end = prg1.index(".endif", p2_init_start)
+p2_init_start = prg4.index("InitCoopPlayer2State_PRG4:")
+p2_init_end = prg4.index(".endif", p2_init_start)
 p2_init = prg1[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
     "ldx #$24", "sta CoopP2XLo,x", "dex",
@@ -224,17 +224,17 @@ assert all(f"sta {symbol}" in p2_init for symbol in ("CoopP2YLo", "CoopP2Y", "Co
 wrapper_start = prg7.index("InitPlayer_L:")
 wrapper_end = prg7.index("ControlPlayer_L:", wrapper_start)
 wrapper = prg7[wrapper_start:wrapper_end]
-assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG1"), (
+assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG4"), (
     "P2 must be seeded only after P1 initialization has established its spawn"
 )
-assert "lda #$33\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG1 helper bank"
-assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr RestorePRGBank"), (
+assert "lda #$39\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG4 helper bank"
+assert wrapper.index("jsr InitCoopPlayer2State_PRG4") < wrapper.index("jsr RestorePRGBank"), (
     "the PRG1 bank must be restored after the P2 initializer returns"
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
-p2_move_end = prg1.index("\n;Initialize P2's dedicated state", p2_move_start)
+p2_move_end = prg1.index("\n;Integrate P2's signed 4.4 Y velocity", p2_move_start)
 p2_move = prg1[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
@@ -416,7 +416,7 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
     source_lines = prg1.splitlines()
     start = next(i for i, line in enumerate(source_lines)
-                 if line.strip() == "InitCoopPlayer2State_PRG1:")
+                 if line.strip() == "InitCoopPlayer2State_PRG4:")
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
