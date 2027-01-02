@@ -11242,7 +11242,7 @@ Demo3Data:
 ;Initialize P2's dedicated state after P1's level spawn is complete.
 ;Preserve physical P2 input bytes at $6000-$6001.
 InitCoopPlayer2State_PRG5:
-	ldx #$24
+	ldx #$22
 	lda #$00
 InitCoopPlayer2State_Clear:
 	sta CoopP2XLo,x
@@ -11273,29 +11273,15 @@ InitCoopPlayer2State_NoCarry:
 ;P2 vertical geometry query; caller maps this PRG5 helper bank.
 .ifdef VER_COOP
 CoopP2ProbeVerticalGeometry_PRG5:
-	;Capture type, tile ID and OOB status for center and foot-edge probes.
+	;Capture type, tile ID and OOB status for center and underneath probes.
 	;The query is side-effect-free: no special-tile pickup or destruction.
 	lda #$00
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottom
 	sty CoopP2CollBottomTile
-	bcc CoopP2ProbeVerticalGeometry_BottomLeft
-	ora #$80
-	sta CoopP2CollBottom
-CoopP2ProbeVerticalGeometry_BottomLeft:
-	lda #$02
-	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollBottomLeft
-	bcc CoopP2ProbeVerticalGeometry_BottomRight
-	ora #$80
-	sta CoopP2CollBottomLeft
-CoopP2ProbeVerticalGeometry_BottomRight:
-	lda #$03
-	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollBottomRight
 	bcc CoopP2ProbeVerticalGeometry_Under
 	ora #$80
-	sta CoopP2CollBottomRight
+	sta CoopP2CollBottom
 CoopP2ProbeVerticalGeometry_Under:
 	lda #$08
 	jsr CoopP2GetCollisionTypeAtPosition
