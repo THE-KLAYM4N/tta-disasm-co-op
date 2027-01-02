@@ -244,3 +244,8 @@ The current source is authoritative where earlier historical notes in this docum
 - The current USA confirmation behavior is START-based: controller 1 START latches 1P; controller 2 START latches co-op. It is not an UP/DOWN cursor menu.
 - The USA-only PRG4 helper commits `CoopModeFlag` and forces `JoypadIndex=0` for the co-op input path. JPN remains pad-1-only; EUR retains its legacy controller-selection behavior.
 - This remains a mode-selection/input foundation, not a second player implementation. No P2 movement, independent HP, midpoint camera, P2 rendering, or character transformation has been implemented.
+
+
+## Current implementation boundary (2027-01-02)
+
+The USA co-op branch has a 39-byte expanded PRG-RAM state window (`$6000-$6026`), a P2 spawn initializer in PRG1, independent one-pixel horizontal movement, an isolated fixed-point Y integrator, and a PRG5 geometry sampler covering bottom-middle, bottom-left, bottom-right, underneath, and top-middle. The geometry sampler does not yet resolve collisions; the Y integrator is not wired into the live frame path. Camera midpoint, P2 rendering/OAM, independent health/HUD, transformations, and the complete character state machine remain unimplemented. The stock retail TLROM-03 board does not provide PRG-RAM, so the expanded NES 2.0 co-op target requires compatible hardware/emulator configuration.
