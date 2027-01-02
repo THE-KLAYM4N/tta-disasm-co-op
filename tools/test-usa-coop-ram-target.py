@@ -222,6 +222,28 @@ assert "pla\n\tsta SaveBank\n\trts" in sampler, (
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
+# P2 ground-spike classifier consumes only the retained P2 corner tiles
+# and P2 Y coordinate. It remains disconnected from gameplay until P2
+# attack/death semantics and collision response are implemented.
+p2_spike_start = prg5.index("CoopP2HasGroundSpikeHazard_PRG5:")
+p2_spike_end = prg5.index("\n.endif", p2_spike_start)
+p2_spike = prg5[p2_spike_start:p2_spike_end]
+for token in (
+    "lda CoopP2CollBottomLeftTile", "lda CoopP2CollBottomRightTile",
+    "and #$FD", "cmp #$94", "lda CoopP2Y", "and #$0F", "cmp #$08",
+    "sec", "clc", "rts",
+):
+    assert token in p2_spike, f"P2 ground-spike classifier missing: {token}"
+assert "PlayerY" not in p2_spike and "PlayerSpinAttackMode" not in p2_spike
+assert "CoopP2AttackMode" not in p2_spike, (
+    "P2 attack immunity must not be inferred before attack-mode semantics exist"
+)
+assert "jsr CoopP2HasGroundSpikeHazard_PRG5" not in sampler, (
+    "P2 spike classifier must remain disconnected until collision response is ready"
+)
+print("USA P2 ground-spike classifier source audit: OK")
+
+
 p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
 p2_init_end = prg1.index("\n\trts", p2_init_start)
 p2_init = prg1[p2_init_start:p2_init_end]
