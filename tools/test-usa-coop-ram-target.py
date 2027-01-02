@@ -721,9 +721,14 @@ assert probe.index("sta CoopP2CollTopTile", clear_start) < first_query
 assert probe[probe.index("sta CoopP2CollTopTile", clear_start):first_query].count("lda #$00") == 0, (
     "the initial zero accumulator should be reused as the first probe offset"
 )
-for label in ("Bottom", "BottomLeft", "BottomRight", "Top"):
+for label, tile_field in (
+    ("Bottom", "BottomTile"),
+    ("BottomLeft", "BottomLeftTile"),
+    ("BottomRight", "BottomRightTile"),
+    ("Top", "TopTile"),
+):
     assert f"bcc CoopP2ProbeVerticalGeometry_{label}InBounds" in probe
-    assert f"sty CoopP2Coll{label if label == 'Top' else label + 'Tile'}" in probe
+    assert f"sty CoopP2Coll{tile_field}" in probe
 assert probe.count("ora #$80") == 4
 assert "bcs CoopP2ProbeVerticalGeometry_Underneath" in probe
 assert "bcs CoopP2ProbeVerticalGeometry_Done" in probe
