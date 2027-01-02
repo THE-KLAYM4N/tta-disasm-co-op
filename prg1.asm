@@ -2218,6 +2218,31 @@ CoopP2HasFlatSolidSupport_PRG1:
 CoopP2HasFlatSolidSupport_No:
 	clc
 	rts
+;Return carry set for a P1-style ordinary tile landing candidate.
+;Either lower corner must be in-bounds and have collision type >= $14.
+;P1's CheckPlayerLand accepts Y low-nibble $00-$05 only. This query
+;does not adjust Y, ground P2, or handle slopes/platforms.
+CoopP2CanLandOnTileSurface_PRG1:
+	lda CoopP2CollBottomLeft
+	bmi CoopP2CanLandOnTileSurface_CheckRight
+	cmp #$14
+	bcs CoopP2CanLandOnTileSurface_CheckY
+CoopP2CanLandOnTileSurface_CheckRight:
+	lda CoopP2CollBottomRight
+	bmi CoopP2CanLandOnTileSurface_No
+	cmp #$14
+	bcc CoopP2CanLandOnTileSurface_No
+CoopP2CanLandOnTileSurface_CheckY:
+	lda CoopP2Y
+	and #$0F
+	cmp #$06
+	bcs CoopP2CanLandOnTileSurface_No
+	sec
+	rts
+CoopP2CanLandOnTileSurface_No:
+	clc
+	rts
+
 CoopP2IntegrateY_PRG1:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
