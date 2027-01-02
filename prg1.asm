@@ -2145,12 +2145,11 @@ CoopP2UpdateVerticalFrame_PRG1:
 	beq CoopP2UpdateVertical_Airborne
 	lda CoopP2JoypadDown
 	and #JOY_A
-	beq CoopP2UpdateVertical_Exit
+	beq CoopP2UpdateVerticalFrame_Exit
 	lda #$00
 	sta CoopP2Flags
 	lda #$C8
 	sta CoopP2YVel
-	lda #$00
 	sta CoopP2YVelLo
 CoopP2UpdateVertical_Airborne:
 	lda CoopP2YVel
@@ -2158,11 +2157,7 @@ CoopP2UpdateVertical_Airborne:
 	adc #$05
 	sta CoopP2YVel
 	jsr CoopP2IntegrateY_PRG1
-CoopP2UpdateVerticalFrame_Exit:
-	rts
-
-;Resolve only ordinary lower-corner tile landings. Slopes/platforms remain separate.
-
+	;Sample the post-integration P2 position in PRG5.
 	lda SaveBank
 	pha
 	lda #$3B
