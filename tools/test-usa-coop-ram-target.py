@@ -835,7 +835,7 @@ print("USA P2 ground-spike policy source audit: OK")
 # P2 ground-spike classification is deliberately isolated from gameplay
 # until P2 attack semantics and death/respawn handling are implemented.
 p2_spike_start = prg2.index("CoopP2HasGroundSpikeHazard_PRG2:")
-p2_spike_end = prg2.index("\\n.endif", p2_spike_start)
+p2_spike_end = prg2.index("\n.endif", p2_spike_start)
 p2_spike = prg2[p2_spike_start:p2_spike_end]
 for token in (
     "lda CoopP2CollBottomLeftTile", "lda CoopP2CollBottomRightTile",
