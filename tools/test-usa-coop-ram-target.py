@@ -698,6 +698,12 @@ for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomR
     assert field in probe and field in vars
 assert "sty CoopP2CollBottomLeftTile" in probe
 assert "sty CoopP2CollBottomRightTile" in probe
+assert "CoopP2ProbeVerticalGeometry_BottomOOB:" in probe
+assert "sta CoopP2CollBottomTile" in probe
+assert "CoopP2ProbeVerticalGeometry_TopOOB:" in probe
+assert "sta CoopP2CollTopTile" in probe
+assert probe.index("bcs CoopP2ProbeVerticalGeometry_BottomOOB") < probe.index("sty CoopP2CollBottomTile")
+assert probe.index("bcs CoopP2ProbeVerticalGeometry_TopOOB") < probe.index("sty CoopP2CollTopTile")
 assert "BottomLeftOOB" in probe and "BottomRightOOB" in probe
 assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
