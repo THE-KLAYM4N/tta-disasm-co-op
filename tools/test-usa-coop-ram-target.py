@@ -776,23 +776,23 @@ assert "bcs CoopP2ProbeVerticalGeometry_Underneath" in probe
 assert "bcs CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
-# The first response-stage primitive is deliberately classification-only:
-# all three bottom samples must be in-bounds and at/above the audited flat
-# solid threshold. It must not move P2 or mutate grounded/velocity state.
-flat_start = prg1.index("CoopP2HasFlatSolidSupport_PRG1:")
-flat_end = prg1.index("CoopP2HasFlatSolidSupport_No:", flat_start)
-flat = prg1[flat_start:flat_end]
-for field in ("CoopP2CollBottom", "CoopP2CollBottomLeft", "CoopP2CollBottomRight"):
-    assert f"lda {field}" in flat
-assert flat.count("bmi CoopP2HasFlatSolidSupport_No") == 3
-assert flat.count("cmp #$15") == 3
-assert flat.count("bcc CoopP2HasFlatSolidSupport_No") == 3
-assert "sec\n\trts" in flat and "clc\n\trts" not in flat
-assert "jsr CoopP2HasFlatSolidSupport_PRG1" not in prg7
-print("USA P2 flat-solid support classifier guards: OK")
-
-
-
+# P2's ROM-resident ordinary landing candidate uses the same-size slot as
+# the former conservative three-point support predicate.
+p2_land_start = prg1.index("CoopP2CanLandOnTileSurface_PRG1:")
+p2_land_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_land_start)
+p2_land = prg1[p2_land_start:p2_land_end]
+assert "lda CoopP2CollBottomLeft" in p2_land
+assert "lda CoopP2CollBottomRight" in p2_land
+assert "lda CoopP2CollBottom\\n" not in p2_land
+assert "cmp #$14" in p2_land
+assert "and #$0F" in p2_land and "cmp #$06" in p2_land
+assert "bmi CoopP2CanLandOnTileSurface_CheckRight" in p2_land
+assert "bmi CoopP2CanLandOnTileSurface_No" in p2_land
+assert "sec\\n\\trts" in p2_land and "clc\\n\\trts" in p2_land
+assert "sta CoopP2" not in p2_land
+assert not any(x in p2_land for x in ("PlayerY", "PlayerInAirFlag", "PlayerDeathFlag", "NumLives", "PlatformXVel"))
+assert "CoopP2CanLandOnTileSurface_PRG1" not in prg7
+print("USA P2 ordinary tile-landing candidate guards: OK")
 
 
 # Guard the bank-window constraint and the isolated temporary bank swap.
@@ -911,30 +911,6 @@ assert "CoopP2JoypadCur" in p2_x
 assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
 print("USA P2 controller-action integration gate audit: OK")
-
-
-# P1's actual downward landing threshold is >= $14 at either lower corner;
-# P2's three-point >= $15 helper is intentionally only a conservative
-# support predicate and must not be mistaken for a full landing port.
-land_start = prg0.index("CheckPlayerLand:")
-land_end = prg0.index("CheckPlayerPlatformLand:", land_start)
-p1_land = prg0[land_start:land_end]
-assert "and #$0F" in p1_land and "cmp #$06" in p1_land
-assert "bcs SetPlayerGrounded_Exit" in p1_land
-collision_down_start = prg0.index("HandlePlayerCollision_Down:")
-collision_down_end = prg0.index("CheckPlayerSpikeCollision:", collision_down_start)
-p1_down = prg0[collision_down_start:collision_down_end]
-assert p1_down.count("cmp #$14") >= 2
-assert p1_down.count("bcs CheckPlayerLand") >= 2
-assert p1_down.index("lda #$02") < p1_down.index("lda #$03")
-p2_support_start = prg1.index("CoopP2HasFlatSolidSupport_PRG1:")
-p2_support_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_support_start)
-p2_support = prg1[p2_support_start:p2_support_end]
-assert p2_support.count("cmp #$15") == 3
-assert "CoopP2HasFlatSolidSupport_PRG1" not in prg7
-print("USA P2 landing-classification boundary audit: OK")
-
-
 
 
 # Host model for the P1 ordinary lower-corner landing threshold.
