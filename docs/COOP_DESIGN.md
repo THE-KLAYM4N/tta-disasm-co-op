@@ -279,3 +279,8 @@ P1's ground-spike handler checks the two lower-corner tile IDs independently. Ti
 P2's geometry sampler now retains the lower-left and lower-right tile IDs at $6027/$6028 and samples its own Y coordinate. The P2 attack bytes ($601C/$601D) are reserved but have no gameplay semantics or call sites yet. They must not be treated as equivalent to PlayerSpinAttackMode, and P2 must not inherit P1's spin immunity by aliasing state.
 
 A dedicated P2 classifier was prototyped, but the available executable space in PRG1, PRG2, and the USA fixed PRG7 bank was insufficient in the current layout. Those attempts were removed rather than leaving a build-breaking branch. The current source therefore captures the required inputs but does not classify P2 spikes or apply P2 damage. Revisit this after a measured bank relocation/refactor; do not connect P2 landing or death handling until collision response and attack semantics are defined.
+
+
+## Reproducible bank-layout evidence
+
+The ROM build workflow now invokes ASM6F with `-l` and publishes the matching `.lst` file beside each ROM artifact. ASM6F listings include emitted addresses and instruction/data bytes, allowing bank-end usage to be measured from the actual USA, USA co-op, EUR, and JPN assemblies rather than inferred from the historical `UNUSED SPACE` comments. No code placement or runtime behavior is changed by this workflow update.
