@@ -6817,9 +6817,7 @@ UpdatePlayerSharedFrame_USA:
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	lda #$3B
 	jsr LoadPRGBank
-	jsr CoopP2UpdateVertical_PRG5
 	jsr CoopP2ProbeVerticalGeometry_PRG5
-	jsr CoopP2ResolveTileLanding_PRG5
 	jsr RestorePRGBank
 UpdatePlayerSharedFrame_USA_NoP2Probe:
 	rts
