@@ -97,3 +97,11 @@ Static tooling now asserts this \`$3A/$3B\` window selection in both the MMC3 ba
 
 
 CI run 53323567927 for commit `5a9be7a` passed all five jobs after the P2 sampler bank-window correction and the corresponding test updates. The USA co-op ROM reports physical bank-start bytes `30 C9 32 1C 34 A0 36 93 38 9D 3A BE 3C B3 54 00`; the co-op build and tooling validation both passed. No FCEUX runtime validation is claimed.
+
+## Odd-bank reachable-call audit
+
+The MMC3 source test now walks the statically resolvable control-flow graph from each reviewed odd-base entry point (`$33`, `$35`, and `$39`). It follows direct source-label `JSR` calls and direct source-label `JMP` tail calls, checks reachable routine bodies for `JSR LoadPRGBank` or `JMP LoadPRGBank`, and fails when a direct call/jump target cannot be resolved to a source label. Each root is resolved against its expected source file first.
+
+For the current source revision, the three reviewed roots each resolve to one routine body, with no unresolved direct edges and no reachable nested `LoadPRGBank` call. CI run 53324312011 for commit `3981527` passed all five jobs: tooling validation and USA, USA co-op, EUR, and JPN builds.
+
+This is a deliberately bounded static check. It does not resolve indirect `JMP` operands, computed jump tables, runtime function-pointer-like dispatch, assembler macros that synthesize control flow, or conditional paths beyond the source text it scans. It also does not prove mapper state or bank restoration on hardware/emulator. Treat it as a guard against straightforward direct-call regressions, not a complete control-flow or runtime proof.
