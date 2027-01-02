@@ -2209,7 +2209,7 @@ CoopP2IntegrateY_Positive:
 	sta CoopP2YHi
 	rts
 
-;P2-only geometry adapter; caller maps this PRG1 helper bank.
+;P2 geometry adapter lives in PRG5; this PRG1 block contains only Y acceleration/integration.
 ;Apply P2-owned Y acceleration with the original velocity limits, then integrate.
 ;Caller selects the appropriate acceleration from P2's grounded/air state.
 CoopP2ApplyYAcceleration_PRG1:
