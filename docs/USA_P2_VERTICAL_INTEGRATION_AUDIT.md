@@ -148,3 +148,24 @@ The USA co-op frame wrapper now calls `CoopP2ProbeVerticalGeometry_PRG5` once pe
 This placement is deliberate: the geometry adapter uses the shared collision scratch bytes, so it must not run inside or overlap another collision operation. Running it before P1's pass lets P1 repopulate its own collision scratch afterward. The sampler only updates P2's result bytes at `$6020-$6026`; it does not change P2 coordinates, velocity, grounded state, or P1 state.
 
 This is the first live-frame use of the P2 geometry data, not a playable vertical-movement implementation. P2 Y is still not integrated, no gravity/jump policy is active, and no collision response is applied. The USA-co-op CI build must validate the new bank-call path; runtime behavior still requires emulator testing.
+
+
+## Current probe contract and collision-response gate (2027-01-02)
+
+The current live sampler writes the following result bytes on every active USA co-op player-control frame:
+
+| Address | Field | Probe | Stored format |
+|---|---|---|---|
+| $6020 | `CoopP2CollBottom` | $00 bottom-middle | collision type; bit 7 = OOB |
+| $6021 | `CoopP2CollTop` | $01 top-middle | collision type; bit 7 = OOB |
+| $6022 | `CoopP2CollBottomTile` | $00 bottom-middle | tile ID (only valid for this probe) |
+| $6023 | `CoopP2CollTopTile` | $01 top-middle | tile ID (only valid for this probe) |
+| $6024 | `CoopP2CollUnder` | $08 underneath | collision type only; OOB is not retained |
+| $6025 | `CoopP2CollBottomLeft` | $02 bottom-left | collision type; bit 7 = OOB |
+| $6026 | `CoopP2CollBottomRight` | $03 bottom-right | collision type; bit 7 = OOB |
+
+For the four fields with OOB encoding, response code must mask bit 7 before interpreting the collision type and must reject the sample as an ordinary tile contact when bit 7 is set. The underneath field is not currently safe for boundary-sensitive response because its OOB status is discarded. The bottom and top tile IDs must not be read as if they belonged to the side/underneath probes.
+
+The source collision flow confirms why a conservative first landing response needs more than a single comparison. Collision types $0A-$13 select solid-slope logic; $05-$09 select semisolid-slope logic only under the original airborne/downward conditions. Ordinary landing checks bottom-left and bottom-right, including spike tile IDs $94/$96, before platform handling. The normal floor path then adjusts Y to the tile boundary and performs the P1-only grounded reset sequence. None of those P1 routines is safe to call for P2.
+
+The next implementation should therefore be split into independently testable stages: (1) decode and validate the probe bytes including OOB; (2) implement flat-solid landing only for explicitly supported ordinary solid types, with no slope, hazard, quicksand, or platform side effects; (3) add P2-owned grounded/airborne flags and Y snap/velocity transition; (4) only then enable gravity. Until stage (2) is complete, the live sampler remains observational and must not move P2 vertically. Slope response, semisolid rules, spikes, ceiling, and platform attachment remain separate follow-ons.
