@@ -227,10 +227,7 @@ wrapper = prg7[wrapper_start:wrapper_end]
 assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG7"), (
     "P2 must be seeded only after P1 initialization has established its spawn"
 )
-assert "lda #$39\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG4 helper bank"
-assert wrapper.index("jsr InitCoopPlayer2State_PRG4") < wrapper.index("jsr RestorePRGBank"), (
-    "the PRG1 bank must be restored after the P2 initializer returns"
-)
+assert "jsr InitCoopPlayer2State_PRG7" in wrapper, "fixed-bank P2 initializer must be called directly"
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
