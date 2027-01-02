@@ -2140,10 +2140,6 @@ MainGameCHRBankTable:
 ;P2's first independent vertical pass: A-edge jump while grounded, gravity,
 ;and signed 4.4 integration. Ground/collision response runs after the probe.
 CoopP2UpdateVertical_PRG1:
-	lda CoopModeFlag
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateVertical_Exit
 	lda CoopP2Flags
 	and #$01
 	beq CoopP2UpdateVertical_Airborne
@@ -2168,10 +2164,6 @@ CoopP2UpdateVertical_Exit:
 ;One P2 vertical frame: integrate, sample with PRG5, then resolve in PRG1.
 ;Preserve the caller's single-slot bank save around the nested PRG5 swap.
 CoopP2UpdateVerticalFrame_PRG1:
-	lda CoopModeFlag
-	beq CoopP2UpdateVerticalFrame_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateVerticalFrame_Exit
 	jsr CoopP2UpdateVertical_PRG1
 	lda SaveBank
 	pha
@@ -2186,10 +2178,6 @@ CoopP2UpdateVerticalFrame_Exit:
 	rts
 
 CoopP2ResolveTileLanding_PRG1:
-	lda CoopModeFlag
-	beq CoopP2ResolveTileLanding_Exit
-	lda CoopP2Mode
-	beq CoopP2ResolveTileLanding_Exit
 	lda CoopP2Flags
 	and #$01
 	beq CoopP2ResolveTileLanding_Airborne
