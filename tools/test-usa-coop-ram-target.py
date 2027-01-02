@@ -180,50 +180,69 @@ p1_y_move = prg0[p1_y_move_start:p1_y_move_end]
 assert "ldx #$08" in p1_y_move and "jmp MovePlayerX_EntY" in p1_y_move, (
     "P1 Y integration must continue to select the Y aliases through X=$08"
 )
-# The P2 signed 4.4 integrator, jump/gravity update and ordinary landing
-# response now run in PRG5 around the existing geometry sampler.
-p2_y_integrator_start = prg5.index("CoopP2IntegrateY_PRG5:")
-p2_y_integrator_end = prg5.index("\n;Baseline P2 jump/gravity", p2_y_integrator_start)
-p2_y_integrator = prg5[p2_y_integrator_start:p2_y_integrator_end]
+# The isolated P2 integrator must mirror the P1 signed 4.4 arithmetic,
+# update only P2's five-byte Y state, and remain unconnected until collision
+# response is implemented (otherwise a falling player could pass through floors).
+p2_y_integrator_start = prg1.index("CoopP2IntegrateY_PRG1:")
+p2_y_integrator_end = prg1.index("\n.endif", p2_y_integrator_start)
+p2_y_integrator = prg1[p2_y_integrator_start:p2_y_integrator_end]
 for token in (
     "lda CoopP2YVel", "cmp #$38", "lda #$38",
     "asl", "lsr", "ora #$F0", "adc CoopP2YLo",
     "sta CoopP2YLo", "adc CoopP2Y", "sta CoopP2Y",
     "adc CoopP2YHi", "sta CoopP2YHi", "rts",
 ):
-    assert token in p2_y_integrator, f"P2 fixed-point Y integrator missing: {token}"
+    assert token in p2_y_integrator, (
+        f"P2 fixed-point Y integrator missing: {token}"
+    )
 for token in ("PlayerYLo", "PlayerYVel", "PlayerYHi", "PlayerXLo", "PlayerXHi"):
-    assert token not in p2_y_integrator, f"P2 integrator aliases P1: {token}"
-assert "CoopP2IntegrateY_PRG1:" not in prg1
+    assert token not in p2_y_integrator, (
+        f"P2 Y integrator must not alias P1 state: {token}"
+    )
+assert "CoopP2IntegrateY_PRG1" not in prg7, (
+    "P2 Y integrator must not enter gameplay before collision response is implemented"
+)
+print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
-p2_vertical_start = prg5.index("CoopP2UpdateVertical_PRG5:")
-p2_vertical_end = prg5.index("CoopP2ResolveTileLanding_PRG5:", p2_vertical_start)
-p2_vertical = prg5[p2_vertical_start:p2_vertical_end]
-for token in ("CoopP2JoypadDown", "and #JOY_A", "lda #$C8", "adc #$05", "cmp #$23", "jsr CoopP2IntegrateY_PRG5"):
-    assert token in p2_vertical, f"P2 vertical update missing: {token}"
-for token in ("PlayerY", "PlayerYVel", "JoypadDown", "CurCharacter", "PlayerInAirFlag"):
-    assert token not in p2_vertical, f"P2 vertical update aliases P1: {token}"
-
-p2_landing_start = prg5.index("CoopP2ResolveTileLanding_PRG5:")
-p2_landing_end = prg5.index("\n.endif", p2_landing_start)
-p2_landing = prg5[p2_landing_start:p2_landing_end]
-for token in ("CoopP2CollBottomLeft", "CoopP2CollBottomRight", "#$14", "#$06", "sta CoopP2YVel", "ora #$01", "sta CoopP2Flags"):
-    assert token in p2_landing, f"P2 landing response missing: {token}"
-for token in ("PlayerY", "PlayerYVel", "PlayerInAirFlag", "PlayerDeathFlag", "CurHP", "NumLives"):
-    assert token not in p2_landing, f"P2 landing response aliases P1: {token}"
-
+# The underneath sample must retain the collision routine carry/OOB result.
+# Otherwise P2 can mistake an out-of-level sample for ordinary empty geometry.
 sampler_start = prg5.index("CoopP2ProbeVerticalGeometry_PRG5:")
 sampler_end = prg5.index("\nCoopP2GetCollisionTypeAtPosition:", sampler_start)
 sampler = prg5[sampler_start:sampler_end]
-assert "lda SaveBank\n\tpha" in sampler
-assert "pla\n\tsta SaveBank\n\trts" in sampler
-assert "jsr CoopP2HasGroundSpikeHazard_PRG5" not in sampler
-shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
-shared_end = prg7.index(".else", shared_start)
-shared = prg7[shared_start:shared_end]
-assert "CoopP2UpdateVertical_PRG1" not in shared
-assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.index("jsr CoopP2UpdateVertical_PRG5") < shared.index("jsr CoopP2ProbeVerticalGeometry_PRG5") < shared.index("jsr CoopP2ResolveTileLanding_PRG5")
-print("USA P2 integrated vertical movement source audit: OK")
+under_start = sampler.index("CoopP2ProbeVerticalGeometry_Underneath:")
+top_start = sampler.index("CoopP2ProbeVerticalGeometry_Top:", under_start)
+under_probe = sampler[under_start:top_start]
+assert "bcc CoopP2ProbeVerticalGeometry_UnderInBounds" in under_probe
+assert "ora #$80" in under_probe and "sta CoopP2CollUnder" in under_probe
+assert "lda SaveBank\n\tpha" in sampler, (
+    "P2 sampler must push the caller bank before nested level collision queries"
+)
+assert "pla\n\tsta SaveBank\n\trts" in sampler, (
+    "P2 sampler must restore the caller bank from the stack before returning"
+)
+
+print("USA P2 vertical fixed-point layout audit: OK")
+
+# P2 ground-spike classifier consumes only the retained P2 corner tiles
+# and P2 Y coordinate. It remains disconnected from gameplay until P2
+# attack/death semantics and collision response are implemented.
+p2_spike_start = prg5.index("CoopP2HasGroundSpikeHazard_PRG5:")
+p2_spike_end = prg5.index("\n.endif", p2_spike_start)
+p2_spike = prg5[p2_spike_start:p2_spike_end]
+for token in (
+    "lda CoopP2CollBottomLeftTile", "lda CoopP2CollBottomRightTile",
+    "and #$FD", "cmp #$94", "lda CoopP2Y", "and #$0F", "cmp #$08",
+    "sec", "clc", "rts",
+):
+    assert token in p2_spike, f"P2 ground-spike classifier missing: {token}"
+assert "PlayerY" not in p2_spike and "PlayerSpinAttackMode" not in p2_spike
+assert "CoopP2AttackMode" not in p2_spike, (
+    "P2 attack immunity must not be inferred before attack-mode semantics exist"
+)
+assert "jsr CoopP2HasGroundSpikeHazard_PRG5" not in sampler, (
+    "P2 spike classifier must remain disconnected until collision response is ready"
+)
+print("USA P2 ground-spike classifier source audit: OK")
 
 
 p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
@@ -895,27 +914,7 @@ p2_x = prg1[p2_x_start:p2_x_end]
 assert "CoopP2JoypadCur" in p2_x
 assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
-assert "CoopP2IntegrateY_PRG1:" not in prg1
-p2_vertical_start = prg5.index("CoopP2UpdateVertical_PRG5:")
-p2_vertical_end = prg5.index("CoopP2ResolveTileLanding_PRG5:", p2_vertical_start)
-p2_vertical = prg5[p2_vertical_start:p2_vertical_end]
-for token in ("CoopP2JoypadDown", "and #JOY_A", "lda #$C8", "adc #$05", "cmp #$23", "jsr CoopP2IntegrateY_PRG5"):
-    assert token in p2_vertical, f"P2 vertical update missing: {token}"
-for token in ("PlayerY", "PlayerYVel", "JoypadDown", "CurCharacter", "PlayerInAirFlag"):
-    assert token not in p2_vertical, f"P2 vertical update aliases P1: {token}"
-p2_landing_start = prg5.index("CoopP2ResolveTileLanding_PRG5:")
-p2_landing_end = prg5.index("\n.endif", p2_landing_start)
-p2_landing = prg5[p2_landing_start:p2_landing_end]
-for token in ("CoopP2CollBottomLeft", "CoopP2CollBottomRight", "#$14", "#$06", "sta CoopP2YVel", "ora #$01", "sta CoopP2Flags"):
-    assert token in p2_landing, f"P2 landing response missing: {token}"
-for token in ("PlayerY", "PlayerYVel", "PlayerInAirFlag", "PlayerDeathFlag", "CurHP", "NumLives"):
-    assert token not in p2_landing, f"P2 landing response aliases P1: {token}"
-shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
-shared_end = prg7.index(".else", shared_start)
-shared = prg7[shared_start:shared_end]
-assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.index("jsr CoopP2UpdateVertical_PRG5") < shared.index("jsr CoopP2ProbeVerticalGeometry_PRG5") < shared.index("jsr CoopP2ResolveTileLanding_PRG5")
 print("USA P2 controller-action integration gate audit: OK")
-print("USA P2 vertical jump/gravity/landing integration audit: OK")
 
 # The physical P2 edge snapshot is already captured by ReadInput in co-op mode.
 read_input_start = prg7.index("ReadInput:")
