@@ -6812,13 +6812,16 @@ UpdatePlayerSharedFrame_USA:
 	;Sample P2 geometry before P1 enters its collision pass. The query
 	;uses shared collision scratch, which P1 will repopulate afterward.
 	lda CoopModeFlag
+	ora CoopP2Mode
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
-	lda CoopP2Mode
-	beq UpdatePlayerSharedFrame_USA_NoP2Probe
+	;Preserve the caller bank on the CPU stack across nested level-bank queries.
+	lda $8000
+	pha
 	lda #$3B
-	jsr LoadPRGBank
+	jsr PRGBankSub
 	jsr CoopP2ProbeVerticalGeometry_PRG5
-	jsr RestorePRGBank
+	pla
+	jmp PRGBankSub
 UpdatePlayerSharedFrame_USA_NoP2Probe:
 	rts
 .else
