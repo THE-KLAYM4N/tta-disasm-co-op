@@ -6808,7 +6808,19 @@ UpdatePlayerSharedFrame_USA:
 	lda #$32
 	jsr LoadPRGBank
 	jsr CoopP2UpdateX_PRG1
-	jmp RestorePRGBank
+	jsr RestorePRGBank
+	;Sample P2 geometry before P1 enters its collision pass. The query
+	;uses shared collision scratch, which P1 will repopulate afterward.
+	lda CoopModeFlag
+	beq UpdatePlayerSharedFrame_USA_NoP2Probe
+	lda CoopP2Mode
+	beq UpdatePlayerSharedFrame_USA_NoP2Probe
+	lda #$3B
+	jsr LoadPRGBank
+	jsr CoopP2ProbeVerticalGeometry_PRG5
+	jsr RestorePRGBank
+UpdatePlayerSharedFrame_USA_NoP2Probe:
+	rts
 .else
 	;Clear camera shake Y position.
 	lda #$00
