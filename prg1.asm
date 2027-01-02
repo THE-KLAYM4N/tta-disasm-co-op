@@ -2219,28 +2219,6 @@ CoopP2HasFlatSolidSupport_No:
 	clc
 	rts
 
-;Carry set only for flat support with no known ground-spike tile under either side.
-;Spike IDs $94/$96 match CheckPlayerSpikeCollision; P2 has no spin immunity state.
-;OOB and unsupported collision types are rejected by the flat classifier first.
-CoopP2HasSafeFlatSolidSupport_PRG1:
-	jsr CoopP2HasFlatSolidSupport_PRG1
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomLeftTile
-	cmp #$94
-	beq CoopP2HasSafeFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomRightTile
-	cmp #$94
-	beq CoopP2HasSafeFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasSafeFlatSolidSupport_No
-	sec
-	rts
-CoopP2HasSafeFlatSolidSupport_No:
-	clc
-	rts
-
 CoopP2IntegrateY_PRG1:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
