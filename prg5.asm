@@ -11241,6 +11241,9 @@ Demo3Data:
 ;P2 vertical geometry query; caller maps this PRG5 helper bank.
 .ifdef VER_COOP
 CoopP2ProbeVerticalGeometry_PRG5:
+	;Preserve the caller bank across nested level-data collision queries.
+	lda SaveBank
+	pha
 	;Capture type, tile ID and OOB status for center and underneath probes.
 	;The query is side-effect-free: no special-tile pickup or destruction.
 	;Clear all retained tile IDs once before the probes. OOB samples then
@@ -11292,6 +11295,8 @@ CoopP2ProbeVerticalGeometry_TopInBounds:
 	bcs CoopP2ProbeVerticalGeometry_Done
 	sty CoopP2CollTopTile
 CoopP2ProbeVerticalGeometry_Done:
+	pla
+	sta SaveBank
 	rts
 
 CoopP2GetCollisionTypeAtPosition:
@@ -11309,29 +11314,6 @@ CoopP2GetCollisionTypeAtPosition:
 	jmp GetCollisionTypeAtPosition
 
 
-.endif
-
-.ifdef VER_COOP
-;USA shared per-frame effects moved here to free fixed-bank space.
-UpdatePlayerSharedFrame_USA_PRG5:
-	lda #$00
-	sta CameraShakeY
-	lda CameraShakeTimer
-	beq UpdatePlayerSharedFrame_USA_PRG5_NoShake
-	dec CameraShakeTimer
-	lda CameraShakeTimer
-	and #$02
-	sta CameraShakeY
-UpdatePlayerSharedFrame_USA_PRG5_NoShake:
-	lda #$01
-	sta BubbleSpawnTimer
-	lda PlayerMode
-	cmp #$01
-	bne UpdatePlayerSharedFrame_USA_PRG5_Exit
-	dec BubbleSpawnTimer
-	inc BubbleAnimTimer
-UpdatePlayerSharedFrame_USA_PRG5_Exit:
-	rts
 .endif
 
 ;UNUSED SPACE
