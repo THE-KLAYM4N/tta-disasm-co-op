@@ -81,3 +81,16 @@ Odd bases are intentional where a routine resides in the upper 8 KiB half of a 1
 The audit is deliberately scoped: it checks literal requests in \`prg7.asm\` and the seven emitted source-bank markers. It does not yet prove the complete set of values returned by dynamic \`LoadLevelPRGBank\`, every runtime-saved bank value, MMC3 register mode under every code path, or emulator/hardware behavior. Those remain required before any PRG expansion or bank-layout change.
 
 CI run 53323107991 for commit \`5bfc5c5\` passed all five jobs. The USA co-op ROM passed the PRG/CHR boundary and fixed-vector check; the tooling job passed the MMC3 source audit; all four ROM variants passed their respective layout checks.
+
+
+## P2 sampler bank-window correction
+
+The emitted USA co-op ROM reports these first bytes for physical 8 KiB banks 0 through 15:
+
+\`30 C9 32 1C 34 A0 36 93 38 9D 3A BE 3C B3 54 00\`
+
+In particular, physical bank \`$3A\` begins with marker \`$3A\`, while physical bank \`$3B\` begins with ordinary code/data byte \`$B3\`. \`LoadPRGBank\` snapshots the byte read from CPU \`$8000\` into \`SaveBank\`; it does not read an MMC3 bank register. The P2 geometry sampler calls \`GetCollisionTileSub\`, which performs a nested level-bank load and restore. Therefore mapping physical \`$3B\` into \`$8000\` (the previous \`lda #$3B\` call) would save \`$B3\` as the return bank, not \`$3B\`.
+
+The fixed-bank USA wrapper now loads base \`$3A\`, mapping physical \`$3A\` at \`$8000\` and sampler code in physical \`$3B\` at \`$A000\`. Nested level-bank loads then snapshot the stable \`$3A\` marker and restore the \`$3A/$3B\` pair, leaving the sampler executable at \`$A000\`. The sampler's existing stack preservation of the outer \`SaveBank\` remains necessary so the wrapper can finally restore its own caller.
+
+Static tooling now asserts this \`$3A/$3B\` window selection in both the MMC3 bank audit and the co-op RAM-target test. The assembled ROM boundary/vector check prints all 16 physical bank-start bytes. This fixes the identified source-level bank-window hazard; it is not an emulator runtime validation.
