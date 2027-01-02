@@ -176,3 +176,10 @@ The next implementation should therefore be split into independently testable st
 Added an isolated PRG1 helper, `CoopP2HasFlatSolidSupport_PRG1`, as the first response-stage primitive. It returns carry set only when bottom-middle, bottom-left, and bottom-right samples are all in-bounds and each collision type is at least $15. The classifier rejects OOB samples and all lower collision types, including semisolid and slope ranges. It changes no coordinates, velocity, or grounded state and is not called from the frame loop.
 
 This is not yet a landing handler. In particular, side-probe tile IDs are not retained, so spike/hazard safety cannot be established from the current three type bytes alone. Do not snap Y, clear velocity, or enable gravity based on this classifier until side tile identity/hazard checks and P2-owned grounded transitions are implemented. The source guard verifies the three input fields, OOB rejection, flat-solid threshold, and absence of a gameplay call site.
+
+
+## Side-probe tile identity retention (2027-01-02)
+
+The live geometry sampler now also stores the tile IDs returned by the bottom-left ($02) and bottom-right ($03) probes at $6027 and $6028. Each side tile ID is stored only when the corresponding collision query reports an in-bounds result (carry clear); for an out-of-bounds result it explicitly clears that tile-ID byte and retains the OOB marker in the collision-type byte's bit 7. Consumers must test the OOB bit before interpreting either tile ID.
+
+The USA co-op PRG-RAM window is now 41 bytes, $6000-$6028. Both reset-time PRG-RAM clearing and P2 state initialization cover the expanded range. The flat-solid classifier remains disconnected from gameplay and still does not perform landing, hazard response, or gravity. The side tile IDs provide the missing input needed for a later explicit spike/hazard gate, but that gate has not yet been implemented.
