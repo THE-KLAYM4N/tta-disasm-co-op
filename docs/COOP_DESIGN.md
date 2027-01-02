@@ -365,17 +365,21 @@ This is deliberately not a complete landing resolver. P1 handles slopes through 
 
 ## P2 landing response contract (2027-01-02)
 
-The ordinary tile candidate predicate remains classification-only in PRG1. A separate P2-only response routine, `CoopP2ApplyTileLanding_PRG2`, now lives in PRG2's USA co-op tail so it does not consume PRG1's six-byte remaining executable tail. It expects the caller to preserve and restore the candidate predicate's carry result across the PRG bank switch. The routine remains disconnected from the frame wrapper until that bank-switch call flow and P2 airborne/grounded transitions are integrated. The host-side model specifies the same intended response:
+The ordinary tile candidate predicate remains classification-only in PRG1. The host-side model specifies the intended P2-only response once a code placement is available:
 
 - CoopP2Flags bit 0 is reserved as the P2 grounded flag; no existing code currently consumes this byte.
 - On a valid ordinary landing, integer Y is corrected exactly like P1's CheckPlayerLand: low nibble $00 means no integer correction, $01 moves up one pixel, and $02-$05 moves up two pixels.
 - The P1 SetPlayerGrounded path clears only the signed Y velocity byte. It does not clear the fractional coordinate byte YLo or the adjacent YVelLo byte. The P2 host contract therefore preserves CoopP2YLo and CoopP2YVelLo, clears only CoopP2YVel, and preserves YHi.
 - The proposed P2 grounded flag sets bit 0 while preserving other flag bits. Invalid candidates leave all P2 motion and flag state unchanged.
 
-The response routine is executable source code but is not yet called by the frame wrapper. The current frame wrapper only updates P2 horizontal motion and samples geometry; it does not integrate P2 Y, apply gravity, or process P2 A-button jump edges. Therefore connecting the response before a P2 airborne/jump state machine exists would not produce meaningful gameplay. The next implementation slice must establish P2 in-air/grounded transitions and gravity/jump ownership, and explicitly preserve/restore carry across the PRG bank switch, before the response is called. No P1 state or shared life/death state may be modified.
+The current frame wrapper only updates P2 horizontal motion and samples geometry; it does not integrate P2 Y, apply gravity, or process P2 A-button jump edges. Therefore connecting the response before a P2 airborne/jump state machine exists would not produce meaningful gameplay. No P1 state or shared life/death state may be modified.
 
 A trial ROM implementation of `CoopP2ApplyTileLanding_PRG1` was added after the candidate predicate, but the USA co-op assembler reported PRG1 bank overflow at the end of the executable tail. The helper was removed and the host-side response contract retained; the follow-up tooling test was restored to check the classification-only helper and host model. This confirms the existing listing measurement: PRG1 has no spare contiguous tail for a separate response routine. Do not retry by assuming the commented `$9D` free-space estimate is real. Any executable landing response now requires measured code relocation/compaction or a different bank placement, followed by all-variant CI builds.
 
+
+
+
+A placement experiment added the compact response routine to the PRG2 USA co-op tail, whose source comment suggests 42 bytes of free space. The assembler still reported PRG2 bank overflow at the routine's end. The experiment and its source assertions were removed. This is a second confirmation that commented free-space estimates are not authoritative for the co-op layout: PRG1 and PRG2 both overflow when a separate response routine is appended. Keep the response host-only until a real listing-backed relocation or compaction plan identifies sufficient room in a target bank.
 
 ## P2 jump-edge and vertical-code capacity audit (2027-01-02)
 
