@@ -38,6 +38,17 @@ The current `.github/workflows/build-roms.yml` assembles each variant with ASM6F
 
 For co-op it also checks the NES 2.0 identifier, mapper/mirroring flags, the volatile PRG-RAM declaration (`data[10] == $07`), and reserved header bytes. It explicitly requires `data[4] == $08`, so the current automated build contract rejects a 256 KiB PRG image. This is a useful guardrail, not proof of emulator or board compatibility.
 
-The workflow clones the current `freem/asm6f` default branch at build time rather than pinning an immutable commit. Any future layout fixture should therefore record the assembler revision used, and the workflow should eventually pin that revision for reproducible builds.
+The workflow now checks out the immutable ASM6F revision `fd03633e7bf2612d7485280b291f9089197ae74b` before building the assembler. The pin was added in commit `d837a611`; its push-triggered workflow completed successfully (run 53321000345).
 
-No combined status checks were returned for the preceding documentation commit, so its CI state remains unverified. The earlier successful five-job run applies to commit `44d4727`, not to later documentation commits.
+## Pinned ASM6F directive semantics
+
+Source inspection of `asm6f.c` at the pinned revision confirms the following implementation details:
+
+- The first `.org` delegates to `.base` while the program counter is undefined. `.base` sets the assembler address counter; it does not itself emit padding.
+- A later `.org` delegates to `.pad`. `.pad` computes the difference between the requested address and the current address, then emits that many filler bytes.
+- `.dsb` evaluates its count and emits that many filler bytes.
+- `.fillvalue` changes the byte value used by the filler routine.
+
+This distinction matters for the proposed bank layout: `.base $C000` establishes a CPU address origin, while a later `.org $E000` pads forward in the output stream to the requested CPU address. It does not independently create an arbitrary file offset or a new physical bank. The source inspection establishes directive behavior, but it is not a substitute for the required assembled fixture and raw binary boundary checks.
+
+The pinned revision's source also defines `.ORG`, `.BASE`, `.PAD`, `.DSB`, and `.FILLVALUE` as assembler directives. The fixture requirement remains open: no minimal assembled fixture or byte-for-byte output proof has yet been added.
