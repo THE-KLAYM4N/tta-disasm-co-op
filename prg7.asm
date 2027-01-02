@@ -9774,6 +9774,7 @@ TitleMenu2PStrip:
 
 
 
+.ifdef VER_COOP
 ;Return carry set when either P2 lower corner is a ground spike
 ;($94/$96) and Y's lower nibble is >= $08. No attack immunity until P2
 ;attack semantics are implemented.
@@ -9796,6 +9797,8 @@ CoopP2HasGroundSpikeHazard_CheckY:
 CoopP2HasGroundSpikeHazard_Safe:
 	clc
 	rts
+
+.endif
 
 ;UNUSED SPACE
 ;.ifdef VER_JPN
