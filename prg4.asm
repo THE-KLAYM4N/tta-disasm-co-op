@@ -10759,39 +10759,6 @@ InitCoopPRGRAM_PRG4_Clear:
 .endif
 
 
-;Classify ordinary flat support and reject known ground-spike tiles $94/$96.
-;Carry set means candidate support only; this helper does not move P2.
-CoopP2HasSafeFlatSolidSupport_PRG5:
-	lda CoopP2CollBottom
-	bmi CoopP2HasSafeFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomLeft
-	bmi CoopP2HasSafeFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomRight
-	bmi CoopP2HasSafeFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomLeftTile
-	cmp #$94
-	beq CoopP2HasSafeFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasSafeFlatSolidSupport_No
-	lda CoopP2CollBottomRightTile
-	cmp #$94
-	beq CoopP2HasSafeFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasSafeFlatSolidSupport_No
-	sec
-	rts
-CoopP2HasSafeFlatSolidSupport_No:
-	clc
-	rts
-
-
-
 
 ;.ifdef VER_JPN
 	;$B1 bytes of free space available
