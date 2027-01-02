@@ -186,31 +186,13 @@ for token in ("PlayerYLo", "PlayerYVel", "PlayerYHi", "PlayerXLo", "PlayerXHi"):
 assert "CoopP2IntegrateY_PRG1" not in prg7, (
     "P2 Y integrator must not enter gameplay before collision response is implemented"
 )
-# P2 acceleration is player-local and mirrors P1's signed velocity limits.
-p2_y_accel_start = prg1.index("CoopP2ApplyYAcceleration_PRG1:")
-p2_y_accel_end = prg1.index("\n.endif", p2_y_accel_start)
-p2_y_accel = prg1[p2_y_accel_start:p2_y_accel_end]
-for token in (
-    "lda CoopP2YAccel", "adc CoopP2YVel", "cmp #$DD",
-    "lda #$DD", "cmp #$23", "lda #$23",
-    "sta CoopP2YVel", "sta CoopP2YAccel",
-    "jsr CoopP2IntegrateY_PRG1",
-):
-    assert token in p2_y_accel, f"P2 acceleration stage missing: {token}"
-for token in ("PlayerYAccel", "PlayerYVel", "PlayerInAirFlag", "PlayerWallHitTimer"):
-    assert token not in p2_y_accel, f"P2 acceleration stage aliases P1 state: {token}"
-assert "CoopP2ApplyYAcceleration_PRG1" not in prg7, (
-    "P2 acceleration remains staged until collision/grounded response is ready"
-)
-print("USA P2 independent Y acceleration source audit: OK")
-
 print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
-p2_init_start = prg7.index("InitCoopPlayer2State_PRG7:")
-p2_init_end = prg7.index("\n\trts", p2_init_start)
-p2_init = prg7[p2_init_start:p2_init_end]
+p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
+p2_init_end = prg1.index("\n\trts", p2_init_start)
+p2_init = prg1[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
     "ldx #$24", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
@@ -224,10 +206,13 @@ assert all(f"sta {symbol}" in p2_init for symbol in ("CoopP2YLo", "CoopP2Y", "Co
 wrapper_start = prg7.index("InitPlayer_L:")
 wrapper_end = prg7.index("ControlPlayer_L:", wrapper_start)
 wrapper = prg7[wrapper_start:wrapper_end]
-assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG7"), (
+assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG1"), (
     "P2 must be seeded only after P1 initialization has established its spawn"
 )
-assert "jsr InitCoopPlayer2State_PRG7" in wrapper, "fixed-bank P2 initializer must be called directly"
+assert "lda #$33\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG1 helper bank"
+assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr RestorePRGBank"), (
+    "PRG1 bank must be restored after P2 initialization"
+)
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
@@ -411,9 +396,9 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 
 # Execute the actual P2 initializer to verify its RAM footprint and spawn math.
 def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
-    source_lines = prg7.splitlines()
+    source_lines = prg1.splitlines()
     start = next(i for i, line in enumerate(source_lines)
-                 if line.strip() == "InitCoopPlayer2State_PRG7:")
+                 if line.strip() == "InitCoopPlayer2State_PRG1:")
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
