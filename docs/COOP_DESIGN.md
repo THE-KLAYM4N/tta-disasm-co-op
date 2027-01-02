@@ -395,3 +395,20 @@ Measured directly from that listing:
 - This confirms why tail-only additions repeatedly overflowed. Future placement decisions must use the generated listing, not the historical `UNUSED SPACE` comments.
 
 The listing was produced by a successful CI build of the stable source layout; it does not demonstrate that P2 vertical gameplay is connected. The isolated integrator and landing candidate remain disconnected, and no emulator runtime test has been performed.
+
+
+## USA co-op PRG2/PRG4/PRG5/PRG7 listing audit (2027-01-02)
+
+The successful USA co-op listing from CI run 53317617172 was inspected beyond the PRG1 tail. The final executable/data bytes before each switchable-bank marker are:
+
+| Bank | Last emitted content before marker | Observation |
+|---|---:|---|
+| PRG1 ($32) | $BFF9 | P2 Y integrator ends at $BFF9; only six bytes remain. |
+| PRG2 ($35) | $BFFC | USA shared-frame effects helper ends with RTS at $BFFC; two bytes remain. |
+| PRG4 ($37) | $BFFB | InitCoopPRGRAM_PRG4 occupies $BFEC-$BFFB; three bytes remain. |
+| PRG5 ($3B) | $BFF4 | P2 ground-spike classifier occupies $BFD6-$BFF4; ten bytes remain. |
+| PRG7 fixed | $FFFE | Fixed-bank data/vectors extend to the IRQ vector at $FFFE; no tail region is available. |
+
+These measurements show that the immediately available tails in PRG1, PRG2, PRG4 and PRG5 are too small for a meaningful P2 vertical state machine. PRG7 is the fixed bank and is occupied through its interrupt vectors. Merely moving another short P2 helper between these bank tails will not create enough room; a viable next step must identify a substantial existing routine or data table with safe bank-independent call sites, or reclaim a genuinely unused region elsewhere. PRG6 is predominantly level/graphics data and is not assumed to be executable spare capacity.
+
+The listing also confirms that PRG4's co-op RAM initializer is at the very end of that bank and PRG5's ground-spike classifier is disconnected but already consumes its tail. Neither is silently treated as free space. No source relocation was made during this audit; the ROM code remains at the last known-good layout.
