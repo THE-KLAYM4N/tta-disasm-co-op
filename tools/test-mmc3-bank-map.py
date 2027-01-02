@@ -24,6 +24,34 @@ assert (
     in wrapper
 ), "P2 geometry sampler must be mapped as $3A/$3B, not $3B/$3C"
 
+# The fixed-bank wrapper must restore its caller after each banked helper.
+# The sampler itself also saves/restores SaveBank around nested level queries.
+wrapper_calls = (
+    "lda #$35\n\tjsr LoadPRGBank\n\tjsr UpdatePlayerSharedFrame_USA_PRG2\n"
+    "\tjsr RestorePRGBank",
+    "lda #$32\n\tjsr LoadPRGBank\n\tjsr CoopP2UpdateX_PRG1\n"
+    "\tjsr RestorePRGBank",
+    "lda #$3A\n\tjsr LoadPRGBank\n\tjsr CoopP2ProbeVerticalGeometry_PRG5\n"
+    "\tjsr RestorePRGBank",
+)
+for sequence in wrapper_calls:
+    assert sequence in wrapper, (
+        "co-op frame wrapper is missing a banked-helper call/restore sequence"
+    )
+
+sampler_source = Path("prg5.asm").read_text(encoding="utf-8")
+sampler_start = sampler_source.index("CoopP2ProbeVerticalGeometry_PRG5:")
+sampler_end = sampler_source.index(
+    "\nCoopP2GetCollisionTypeAtPosition:", sampler_start
+)
+sampler = sampler_source[sampler_start:sampler_end]
+assert re.search(
+    r"lda SaveBank\s+pha", sampler
+), "P2 sampler must push the outer SaveBank before nested level queries"
+assert re.search(
+    r"pla\s+sta SaveBank\s+rts\s*$", sampler
+), "P2 sampler must restore the outer SaveBank before returning"
+
 pattern = re.compile(
     r"lda #\$([0-9A-Fa-f]{2})[ \t]*\n"
     r"(?:(?:[ \t]*(?:;[^\n]*)?\n)|(?:[ \t]*\.(?:if|else|endif)[^\n]*\n))*"
