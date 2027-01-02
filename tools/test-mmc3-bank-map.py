@@ -7,7 +7,7 @@ import re
 source = Path("prg7.asm").read_text(encoding="utf-8")
 
 # PRGBankSub writes the requested value to R6, then value+1 to R7.
-loader_start = source.index("PRGBankSub:\n")
+loader_start = source.rindex("PRGBankSub:\n")
 loader_end = source.index("\nSetMirroring:", loader_start)
 loader = source[loader_start:loader_end]
 required = (
