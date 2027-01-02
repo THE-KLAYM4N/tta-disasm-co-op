@@ -10760,25 +10760,24 @@ InitCoopPRGRAM_PRG4_Clear:
 
 CoopP2UpdateX_PRG4:
 	lda CoopP2JoypadCur
-	and #JOY_LEFT
-	beq CoopP2UpdateX_PRG4_CheckRight
-	sec
-	lda CoopP2X
-	sbc #$01
-	sta CoopP2X
-	bcs CoopP2UpdateX_PRG4_Exit
-	dec CoopP2XHi
-	rts
-CoopP2UpdateX_PRG4_CheckRight:
-	lda CoopP2JoypadCur
-	and #JOY_RIGHT
-	beq CoopP2UpdateX_PRG4_Exit
+	lsr
+	and #$01
+	bne CoopP2UpdateX_PRG4_Left
+	bcc CoopP2UpdateX_PRG4_Exit
 	clc
 	lda CoopP2X
 	adc #$01
 	sta CoopP2X
 	bcc CoopP2UpdateX_PRG4_Exit
 	inc CoopP2XHi
+	rts
+CoopP2UpdateX_PRG4_Left:
+	sec
+	lda CoopP2X
+	sbc #$01
+	sta CoopP2X
+	bcs CoopP2UpdateX_PRG4_Exit
+	dec CoopP2XHi
 CoopP2UpdateX_PRG4_Exit:
 	rts
 
