@@ -122,6 +122,10 @@ p2_ram_symbols = {
     "CoopP2HurtTimer": 0x601A, "CoopP2DeathTimer": 0x601B,
     "CoopP2AttackMode": 0x601C, "CoopP2AttackTimer": 0x601D,
     "CoopP2EffectMode": 0x601E, "CoopP2EffectTimer": 0x601F,
+    "CoopP2CollBottom": 0x6020, "CoopP2CollTop": 0x6021,
+    "CoopP2CollBottomTile": 0x6022, "CoopP2CollTopTile": 0x6023,
+    "CoopP2CollUnder": 0x6024, "CoopP2CollBottomLeft": 0x6025,
+    "CoopP2CollBottomRight": 0x6026,
 }
 for symbol, address in p2_ram_symbols.items():
     line = next((line for line in vars.splitlines() if line.startswith(symbol + "\t")), "")
@@ -410,9 +414,9 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 
 # Execute the actual P2 initializer to verify its RAM footprint and spawn math.
 def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
-    source_lines = prg5.splitlines()
+    source_lines = prg1.splitlines()
     start = next(i for i, line in enumerate(source_lines)
-                 if line.strip() == "InitCoopPlayer2State_PRG5:")
+                 if line.strip() == "InitCoopPlayer2State_PRG1:")
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
@@ -430,7 +434,7 @@ def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, playe
             instructions.append(line)
 
     addresses = {name: address for name, address in p2_ram_symbols.items()}
-    memory = {address: 0xA5 for address in range(0x6000, 0x6025)}
+    memory = {address: 0xA5 for address in range(0x6000, 0x6027)}
     memory[0x6000] = 0x5A  # Physical P2 input snapshots must survive init.
     memory[0x6001] = 0xC3
     memory.update({
@@ -654,6 +658,8 @@ probe_end = prg5.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
 probe = prg5[probe_start:probe_end]
 assert "lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert "lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
+assert "lda #$02\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
+assert "lda #$03\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert probe.index("\n\tsta CoopP2CollBottom\n") < probe.index("\n\tsty CoopP2CollBottomTile\n") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("\n\tsta CoopP2CollTop\n") < probe.index("\n\tsty CoopP2CollTopTile\n")
 assert "bcc CoopP2ProbeVerticalGeometry_Under" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
@@ -662,8 +668,10 @@ assert "CoopP2CollTop" in vars and "$6021" in vars
 assert "CoopP2CollBottomTile" in vars and "$6022" in vars
 assert "CoopP2CollTopTile" in vars and "$6023" in vars
 assert "CoopP2CollUnder" in vars and "$6024" in vars
+assert "CoopP2CollBottomLeft" in vars and "$6025" in vars
+assert "CoopP2CollBottomRight" in vars and "$6026" in vars
 assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
-for index, field in (("$08", "CoopP2CollUnder"),):
+for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomRight"), ("$08", "CoopP2CollUnder")):
     assert f"lda #{index}\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
     assert field in probe and field in vars
 assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Under" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
