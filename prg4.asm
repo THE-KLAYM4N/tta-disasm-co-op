@@ -10810,13 +10810,11 @@ InitCoopPlayer2State_NoCarry:
 	;Mirror P1's initial grounded state without sharing its runtime flag.
 	lda PlayerInAirFlag
 	bne InitCoopPlayer2State_SetMode
-	lda #$01
-	sta CoopP2Flags
+	inc CoopP2Flags
 InitCoopPlayer2State_SetMode:
 	lda #$02
 	sta CoopP2Character
-	lda #$01
-	sta CoopP2Mode
+	inc CoopP2Mode
 	rts
 
 .endif
