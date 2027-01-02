@@ -270,6 +270,26 @@ assert shared.index("jsr RestorePRGBank") < shared.index("lda #$32"), (
 assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.rindex("jsr RestorePRGBank"), (
     "the caller bank must be restored after the PRG1 P2 update"
 )
+# The later geometry pass maps PRG5 again. It must be gated by both co-op
+# selection and P2 activation, and its own bank mapping must be restored.
+probe_call = shared.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
+probe_gate = shared.rfind("lda CoopModeFlag", 0, probe_call)
+probe_active_gate = shared.rfind("lda CoopP2Mode", 0, probe_call)
+probe_map = shared.rfind("lda #$3B", 0, probe_call)
+probe_load = shared.rfind("jsr LoadPRGBank", 0, probe_call)
+probe_restore = shared.find("jsr RestorePRGBank", probe_call)
+assert probe_gate >= 0 and "beq UpdatePlayerSharedFrame_USA_NoP2Probe" in shared[probe_gate:probe_call], (
+    "geometry sampling must be skipped outside co-op mode"
+)
+assert probe_active_gate > probe_gate and "beq UpdatePlayerSharedFrame_USA_NoP2Probe" in shared[probe_active_gate:probe_call], (
+    "geometry sampling must be skipped until P2 is initialized"
+)
+assert probe_map > probe_active_gate and probe_load > probe_map and probe_restore > probe_call, (
+    "the second PRG5 mapping must surround the geometry sampler and restore the caller bank"
+)
+assert shared.index("jsr RestorePRGBank", probe_call) == probe_restore, (
+    "geometry sampler must restore its own PRG5 mapping before returning"
+)
 control_start = prg7.index("ControlPlayer_L:")
 control_end = prg7.index("UpdatePlayerScrollScreenPos_L:", control_start)
 control = prg7[control_start:control_end]
