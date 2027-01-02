@@ -880,7 +880,8 @@ assert "CurHP" in new_game_context and "Clear player HP" in new_game_context
 hud_start = prg3.index("DrawHUDSprites_NoVertHP:")
 hud_end = prg3.index(";Set HUD sprites OAM X position", hud_start)
 hud_hp = prg3[hud_start:hud_end]
-assert "ldy CurHP" in hud_hp and "beq" in hud_hp
+assert "ldy CurHP" in hud_hp and "bne DrawHUDSprites_NoClearHP" in hud_hp
+assert "lda #$F4" in hud_hp, "zero HP must hide the original P1 HP sprites"
 assert "CoopP2Health" not in hud_hp, "P2 HP must not be drawn through the P1 HP slot"
 assert "sta CoopP2Health" not in p2_init, "P2 HP must remain zero from the dedicated clear, not a guessed assignment"
 print("USA P2 initial-health parity audit: OK")
