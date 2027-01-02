@@ -48,8 +48,13 @@ assert all((first & 0x0F) < 16 and (second & 0x0F) < 16 for first, second in pai
 def routine_body(path, label):
     text = Path(path).read_text(encoding="utf-8")
     start = text.index(label + ":")
-    match = re.search(r"(?m)^[A-Za-z_][A-Za-z0-9_]*:", text[start + len(label) + 1:])
-    end = start + len(label) + 1 + match.start() if match else len(text)
+    body_start = start + len(label) + 1
+    end = len(text)
+    for match in re.finditer(r"(?m)^([A-Za-z_][A-Za-z0-9_]*):", text[body_start:]):
+        next_label = match.group(1)
+        if not next_label.startswith(label):
+            end = body_start + match.start()
+            break
     return text[start:end]
 
 odd_call_targets = {
