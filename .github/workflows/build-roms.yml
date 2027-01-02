@@ -64,6 +64,10 @@ jobs:
       - name: Assemble ROM
         run: asm6f -l ${{ matrix.define }} tta.asm tta-${{ matrix.variant }}.nes tta-${{ matrix.variant }}.lst
 
+      - name: Verify USA co-op append-only PRG tail budget
+        if: matrix.variant == 'usa-coop'
+        run: python3 tools/test-usa-coop-bank-tail-budget.py tta-usa-coop.lst
+
       - name: Upload assembler listing for bank-budget audits
         if: always()
         uses: actions/upload-artifact@v4
