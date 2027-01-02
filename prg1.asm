@@ -2164,6 +2164,55 @@ CoopP2UpdateX_PRG1_CheckRight:
 CoopP2UpdateX_PRG1_Exit:
 	rts
 
+;P2's first independent vertical pass: A-edge jump while grounded, gravity,
+;and signed 4.4 integration. Ground/collision response runs after the probe.
+CoopP2UpdateVertical_PRG1:
+	lda CoopP2Flags
+	and #$01
+	beq CoopP2UpdateVertical_Airborne
+	lda CoopP2JoypadDown
+	and #JOY_A
+	beq CoopP2UpdateVertical_Exit
+	lda #$00
+	sta CoopP2Flags
+	lda #$C8
+	sta CoopP2YVel
+	sta CoopP2YVelLo
+CoopP2UpdateVertical_Airborne:
+	lda CoopP2YVel
+	clc
+	adc #$05
+	sta CoopP2YVel
+	jsr CoopP2IntegrateY_PRG1
+CoopP2UpdateVertical_Exit:
+	rts
+
+;Resolve only ordinary lower-corner tile landings. Slopes/platforms remain separate.
+CoopP2ResolveTileLanding_PRG1:
+	lda CoopP2Flags
+	and #$01
+	bne CoopP2ResolveTileLanding_Exit
+	jsr CoopP2CanLandOnTileSurface_PRG1
+	bcc CoopP2ResolveTileLanding_Exit
+	lda CoopP2Y
+	and #$0F
+	beq CoopP2ResolveTileLanding_ClearMotion
+	cmp #$01
+	beq CoopP2ResolveTileLanding_CorrectOne
+	dec CoopP2Y
+CoopP2ResolveTileLanding_CorrectOne:
+	dec CoopP2Y
+CoopP2ResolveTileLanding_ClearMotion:
+	lda #$00
+	sta CoopP2YLo
+	sta CoopP2YVelLo
+	sta CoopP2YVel
+	lda CoopP2Flags
+	ora #$01
+	sta CoopP2Flags
+CoopP2ResolveTileLanding_Exit:
+	rts
+
 
 ;Initialize P2's dedicated state after P1's level spawn is complete.
 ;Preserve physical P2 input bytes at $6000-$6001.
@@ -2191,6 +2240,12 @@ InitCoopPlayer2State_NoCarry:
 	sta CoopP2Y
 	lda PlayerYHi
 	sta CoopP2YHi
+	;Mirror P1's initial grounded state without sharing its runtime flag.
+	lda PlayerInAirFlag
+	bne InitCoopPlayer2State_SetMode
+	lda #$01
+	sta CoopP2Flags
+InitCoopPlayer2State_SetMode:
 	lda #$01
 	sta CoopP2Mode
 	rts
