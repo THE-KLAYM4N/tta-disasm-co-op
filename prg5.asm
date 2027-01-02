@@ -11313,118 +11313,27 @@ CoopP2GetCollisionTypeAtPosition:
 	pla
 	jmp GetCollisionTypeAtPosition
 
-
-
-;Independent P2 signed 4.4 Y integrator. Kept in PRG5 with the P2 frame pass.
-CoopP2IntegrateY_PRG5:
-	lda CoopP2YVel
-	bmi CoopP2IntegrateY_NoClamp
-	cmp #$38
-	bcc CoopP2IntegrateY_NoClamp
-	lda #$38
-	sta CoopP2YVel
-CoopP2IntegrateY_NoClamp:
-	lda CoopP2YVel
-	pha
-	asl
-	asl
-	asl
-	asl
-	sta $00
-	ldy #$00
-	pla
-	lsr
-	lsr
-	lsr
-	lsr
-	cmp #$08
-	bcc CoopP2IntegrateY_Positive
-	dey
-	ora #$F0
-CoopP2IntegrateY_Positive:
-	sta $01
-	sty $02
-	clc
-	lda $00
-	adc CoopP2YLo
-	sta CoopP2YLo
-	lda $01
-	adc CoopP2Y
-	sta CoopP2Y
-	lda $02
-	adc CoopP2YHi
-	sta CoopP2YHi
-	rts
-
-;Baseline P2 jump/gravity. Bit 0 of CoopP2Flags means grounded.
-CoopP2UpdateVertical_PRG5:
-	lda CoopModeFlag
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Flags
-	and #$01
-	beq CoopP2UpdateVertical_Airborne
-	lda CoopP2JoypadDown
-	and #JOY_A
-	beq CoopP2UpdateVertical_Exit
-	lda #$C8
-	sta CoopP2YVel
-	lda CoopP2Flags
-	and #$FE
-	sta CoopP2Flags
-	jmp CoopP2UpdateVertical_Integrate
-CoopP2UpdateVertical_Airborne:
-	clc
-	lda CoopP2YVel
-	adc #$05
-	bmi CoopP2UpdateVertical_Store
-	cmp #$23
-	bcc CoopP2UpdateVertical_Store
-	lda #$23
-CoopP2UpdateVertical_Store:
-	sta CoopP2YVel
-CoopP2UpdateVertical_Integrate:
-	jsr CoopP2IntegrateY_PRG5
-CoopP2UpdateVertical_Exit:
-	rts
-
-;Ordinary flat-tile landing response after the fresh geometry sample.
-CoopP2ResolveTileLanding_PRG5:
-	lda CoopModeFlag
-	beq CoopP2ResolveTileLanding_Exit
-	lda CoopP2Mode
-	beq CoopP2ResolveTileLanding_Exit
-	lda CoopP2Flags
-	and #$01
-	bne CoopP2ResolveTileLanding_Exit
-	lda CoopP2CollBottomLeft
-	bmi CoopP2ResolveTileLanding_CheckRight
-	cmp #$14
-	bcs CoopP2ResolveTileLanding_CheckY
-CoopP2ResolveTileLanding_CheckRight:
-	lda CoopP2CollBottomRight
-	bmi CoopP2ResolveTileLanding_Exit
-	cmp #$14
-	bcc CoopP2ResolveTileLanding_Exit
-CoopP2ResolveTileLanding_CheckY:
+;Return carry set if either P2 lower corner is over a ground spike
+;($94/$96) and P2 Y's low nibble is >= $08. P2 attack immunity is
+;intentionally not inferred until the attack state has defined semantics.
+CoopP2HasGroundSpikeHazard_PRG5:
+	lda CoopP2CollBottomLeftTile
+	and #$FD
+	cmp #$94
+	beq CoopP2HasGroundSpikeHazard_CheckY
+	lda CoopP2CollBottomRightTile
+	and #$FD
+	cmp #$94
+	bne CoopP2HasGroundSpikeHazard_Safe
+CoopP2HasGroundSpikeHazard_CheckY:
 	lda CoopP2Y
 	and #$0F
-	cmp #$06
-	bcs CoopP2ResolveTileLanding_Exit
-	beq CoopP2ResolveTileLanding_Grounded
-	cmp #$01
-	beq CoopP2ResolveTileLanding_DecOne
-	dec CoopP2Y
-CoopP2ResolveTileLanding_DecOne:
-	dec CoopP2Y
-CoopP2ResolveTileLanding_Grounded:
-	lda #$00
-	sta CoopP2YVel
-	lda CoopP2Flags
-	ora #$01
-	sta CoopP2Flags
-CoopP2ResolveTileLanding_Exit:
+	cmp #$08
+	bcc CoopP2HasGroundSpikeHazard_Safe
+	sec
+	rts
+CoopP2HasGroundSpikeHazard_Safe:
+	clc
 	rts
 
 .endif
