@@ -863,8 +863,7 @@ for field in ("CoopP2Health", "CoopP2InvinTimer", "CoopP2HurtTimer", "CoopP2Deat
     assert field in vars, f"missing dedicated P2 field: {field}"
     address_line = next(line for line in vars.splitlines() if field in line)
     address = int(address_line.split("$")[-1], 16)
-    assert 0x6002 <= address <= 0x6028,
-        f"{field} at address outside P2 init clear range"
+    assert 0x6002 <= address <= 0x6028, f"{field} at address outside P2 init clear range"
 assert "CurHP" not in p2_init and "PlayerInvinTimer" not in p2_init
 assert "sta CoopP2Mode" in p2_init
 print("USA P2 health/damage-state initialization guards: OK")
