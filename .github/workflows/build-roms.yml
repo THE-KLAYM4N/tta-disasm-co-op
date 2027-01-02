@@ -19,6 +19,8 @@ jobs:
         run: python3 tools/test-usa-platform-lifecycle.py
       - name: Validate USA co-op PRG-RAM target invariants
         run: python3 tools/test-usa-coop-ram-target.py
+      - name: Validate FCEUX RAM-watch CSV analyzer
+        run: python3 tools/test-analyze-usa-p2-ram-watch.py
 
       - name: Validate FCEUX Lua watch script syntax
         run: |
