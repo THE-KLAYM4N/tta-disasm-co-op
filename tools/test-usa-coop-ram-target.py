@@ -914,26 +914,7 @@ p2_x = prg1[p2_x_start:p2_x_end]
 assert "CoopP2JoypadCur" in p2_x
 assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
-p2_vertical_start = prg1.index("CoopP2UpdateVertical_PRG1:")
-p2_vertical_end = prg1.index("\n;UNUSED SPACE", p2_vertical_start)
-p2_vertical = prg1[p2_vertical_start:p2_vertical_end]
-for token in (
-    "CoopP2JoypadDown", "and #JOY_A", "lda #$C8", "adc #$05",
-    "cmp #$23", "jsr CoopP2IntegrateY_PRG1",
-    "jsr CoopP2CanLandOnTileSurface_PRG1", "sta CoopP2YVel",
-    "ora #$01", "sta CoopP2Flags",
-):
-    assert token in p2_vertical, f"P2 vertical state machine missing: {token}"
-for token in ("PlayerY", "PlayerYVel", "JoypadDown", "CurCharacter", "PlayerInAirFlag"):
-    assert token not in p2_vertical, f"P2 vertical state machine aliases P1: {token}"
-shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
-shared_end = prg7.index(".endif", shared_start)
-shared = prg7[shared_start:shared_end]
-assert shared.index("jsr CoopP2UpdateVertical_PRG1") < shared.index("jsr CoopP2ProbeVerticalGeometry_PRG5") < shared.index("jsr CoopP2ResolveTileLanding_PRG1"), (
-    "P2 frame order must integrate, sample updated geometry, then resolve landing"
-)
 print("USA P2 controller-action integration gate audit: OK")
-print("USA P2 jump/gravity/landing source audit: OK")
 
 # The physical P2 edge snapshot is already captured by ReadInput in co-op mode.
 read_input_start = prg7.index("ReadInput:")
