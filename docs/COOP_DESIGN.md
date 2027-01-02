@@ -270,3 +270,12 @@ A follow-up source inspection distinguishes the annotated end-of-bank padding fr
 The next safe refactor is therefore not a blind move of the classifier. Before relocating code, obtain assembled symbol addresses and final bank-end offsets for each of USA, EUR and JPN, then identify a donor routine that can be moved together with every call-site bank-switch contract. The source comments labelled `UNUSED SPACE` are historical estimates, not link-map output. No bank-placement change is accepted until all three regional assemblies and the co-op USA assembly pass.
 
 The existing flat-support predicate remains in PRG1 and disconnected from gameplay. It is intentionally not promoted to a landing decision: tile IDs and hazard policy are still incomplete, and P2 has no independent grounded/platform state transition.
+
+
+## P2 ground-spike policy audit (2027-01-02)
+
+P1's ground-spike handler checks the two lower-corner tile IDs independently. Tiles $94 and $96 are hazardous when the low nibble of PlayerY is at least $08; P1's spin-attack mode suppresses this check.
+
+P2's geometry sampler now retains the lower-left and lower-right tile IDs at $6027/$6028 and samples its own Y coordinate. The P2 attack bytes ($601C/$601D) are reserved but have no gameplay semantics or call sites yet. They must not be treated as equivalent to PlayerSpinAttackMode, and P2 must not inherit P1's spin immunity by aliasing state.
+
+A dedicated P2 classifier was prototyped, but the available executable space in PRG1, PRG2, and the USA fixed PRG7 bank was insufficient in the current layout. Those attempts were removed rather than leaving a build-breaking branch. The current source therefore captures the required inputs but does not classify P2 spikes or apply P2 damage. Revisit this after a measured bank relocation/refactor; do not connect P2 landing or death handling until collision response and attack semantics are defined.
