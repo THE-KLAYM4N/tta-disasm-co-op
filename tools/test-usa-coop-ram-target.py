@@ -38,7 +38,7 @@ assert "ldx #$24" in ram_init and "sta $6000,x" in ram_init, (
     "PRG-RAM helper must clear the complete 37-byte co-op state window ($6000-$6024)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
-    "PRG-RAM state clear must cover offsets $00-$23"
+    "PRG-RAM state clear must cover offsets $00-$24"
 )
 assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
@@ -81,7 +81,10 @@ assert "PlayerGetCollisionType" not in p2_query and "CheckSpecialTile" not in p2
     "P2 geometry query must not trigger P1 special-tile side effects"
 )
 assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
-    "P2 geometry adapter must remain in the isolated PRG1 helper bank"
+    "P2 geometry adapter must remain in the isolated PRG5 helper bank"
+)
+assert "CoopP2ProbeVerticalGeometry_PRG5" not in prg7, (
+    "P2 geometry sampler must be called only after its PRG5 helper bank is mapped"
 )
 # Lock down the collision probe indices from the existing P1 call sites.
 # These indices select geometry offsets; they are not collision-type IDs.
