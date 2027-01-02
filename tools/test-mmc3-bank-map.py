@@ -118,10 +118,18 @@ def reachable_bank_loads(root, preferred_path, definitions):
             continue
         if re.search(r"(?m)^\s*(?:jsr|jmp)\s+LoadPRGBank\b", body):
             loads.append(label)
-        for called in re.findall(
-            r"(?m)^\s*jsr\s+([A-Za-z_][A-Za-z0-9_]*)", body
-        ):
-            if called not in visited and called in definitions:
+        # Follow direct JSR calls and direct JMP tail calls. Indirect JMP
+        # operands are deliberately outside this static source-label graph.
+        edges = re.findall(
+            r"(?mi)^\s*(?:jsr|jmp)\s+([A-Za-z_][A-Za-z0-9_]*)\\b", body
+        )
+        for called in edges:
+            if called == "LoadPRGBank":
+                continue
+            if called not in definitions:
+                if called not in unresolved:
+                    unresolved.append(called)
+            elif called not in visited and called not in pending:
                 pending.append(called)
     return visited, loads, unresolved
 
