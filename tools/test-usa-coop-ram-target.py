@@ -278,10 +278,10 @@ assert not re.search(r"\b(jsr|jmp)\b", p2_move), (
 shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_end = prg7.index(".endif", shared_start)
 shared = prg7[shared_start:shared_end]
-assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared, (
-    "co-op shared-frame hook must map the PRG5 and PRG1 helper banks"
+assert "lda #$39" in shared and "jsr LoadPRGBank" in shared, (
+    "co-op shared-frame hook must map the PRG4 and PRG1 helper banks"
 )
-assert "jsr UpdatePlayerSharedFrame_USA_PRG5" in shared
+assert "jsr UpdatePlayerSharedFrame_USA_PRG4" in shared
 assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared
 assert "lda #$32" in shared and "jsr LoadPRGBank" in shared
 assert "jsr CoopP2UpdateX_PRG1" in shared
