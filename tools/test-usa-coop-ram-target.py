@@ -834,9 +834,9 @@ print("USA P2 ground-spike policy source audit: OK")
 
 # P2 ground-spike classification is deliberately isolated from gameplay
 # until P2 attack semantics and death/respawn handling are implemented.
-p2_spike_start = prg1.index("CoopP2HasGroundSpikeHazard_PRG1:")
-p2_spike_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_spike_start)
-p2_spike = prg1[p2_spike_start:p2_spike_end]
+p2_spike_start = prg7.index("CoopP2HasGroundSpikeHazard_PRG7:")
+p2_spike_end = prg7.index(";UNUSED SPACE", p2_spike_start)
+p2_spike = prg7[p2_spike_start:p2_spike_end]
 for token in (
     "lda CoopP2CollBottomLeftTile", "lda CoopP2CollBottomRightTile",
     "and #$FD", "cmp #$94", "lda CoopP2Y", "and #$0F", "cmp #$08",
@@ -849,7 +849,7 @@ assert "PlayerY" not in p2_spike and "PlayerSpinAttackMode" not in p2_spike, (
 assert "CoopP2AttackMode" not in p2_spike, (
     "P2 attack immunity must not be inferred before attack-mode semantics exist"
 )
-assert "CoopP2HasGroundSpikeHazard_PRG1" not in prg7, (
+assert "jsr CoopP2HasGroundSpikeHazard_PRG7" not in prg7, (
     "P2 spike classifier must remain disconnected until collision response is implemented"
 )
 print("USA P2 ground-spike classifier source audit: OK")
