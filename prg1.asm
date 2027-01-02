@@ -2136,33 +2136,6 @@ MainGameCHRBankTable:
 .ifdef VER_COOP
 ; Isolated P2 horizontal helper in PRG1's executable tail.
 ; PRG7 maps $32/$33 only for this call and restores the active level bank.
-CoopP2UpdateX_PRG1:
-	lda CoopModeFlag
-	beq CoopP2UpdateX_PRG1_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateX_PRG1_Exit
-	lda CoopP2JoypadCur
-	and #JOY_LEFT
-	beq CoopP2UpdateX_PRG1_CheckRight
-	sec
-	lda CoopP2X
-	sbc #$01
-	sta CoopP2X
-	bcs CoopP2UpdateX_PRG1_Exit
-	dec CoopP2XHi
-	rts
-CoopP2UpdateX_PRG1_CheckRight:
-	lda CoopP2JoypadCur
-	and #JOY_RIGHT
-	beq CoopP2UpdateX_PRG1_Exit
-	clc
-	lda CoopP2X
-	adc #$01
-	sta CoopP2X
-	bcc CoopP2UpdateX_PRG1_Exit
-	inc CoopP2XHi
-CoopP2UpdateX_PRG1_Exit:
-	rts
 
 ;P2's first independent vertical pass: A-edge jump while grounded, gravity,
 ;and signed 4.4 integration. Ground/collision response runs after the probe.
@@ -2192,6 +2165,26 @@ CoopP2UpdateVertical_Exit:
 	rts
 
 ;Resolve only ordinary lower-corner tile landings. Slopes/platforms remain separate.
+;One P2 vertical frame: integrate, sample with PRG5, then resolve in PRG1.
+;Preserve the caller's single-slot bank save around the nested PRG5 swap.
+CoopP2UpdateVerticalFrame_PRG1:
+	lda CoopModeFlag
+	beq CoopP2UpdateVerticalFrame_Exit
+	lda CoopP2Mode
+	beq CoopP2UpdateVerticalFrame_Exit
+	jsr CoopP2UpdateVertical_PRG1
+	lda SaveBank
+	pha
+	lda #$3B
+	jsr LoadPRGBank
+	jsr CoopP2ProbeVerticalGeometry_PRG5
+	jsr RestorePRGBank
+	pla
+	sta SaveBank
+	jsr CoopP2ResolveTileLanding_PRG1
+CoopP2UpdateVerticalFrame_Exit:
+	rts
+
 CoopP2ResolveTileLanding_PRG1:
 	lda CoopModeFlag
 	beq CoopP2ResolveTileLanding_Exit
@@ -2235,41 +2228,6 @@ CoopP2ResolveTileLanding_Exit:
 
 ;Initialize P2's dedicated state after P1's level spawn is complete.
 ;Preserve physical P2 input bytes at $6000-$6001.
-InitCoopPlayer2State_PRG1:
-	ldx #$26
-	lda #$00
-InitCoopPlayer2State_Clear:
-	sta CoopP2XLo,x
-	dex
-	bpl InitCoopPlayer2State_Clear
-	lda PlayerXLo
-	sta CoopP2XLo
-	lda PlayerXHi
-	sta CoopP2XHi
-	clc
-	lda PlayerX
-	adc #$10
-	sta CoopP2X
-	bcc InitCoopPlayer2State_NoCarry
-	inc CoopP2XHi
-InitCoopPlayer2State_NoCarry:
-	lda PlayerYLo
-	sta CoopP2YLo
-	lda PlayerY
-	sta CoopP2Y
-	lda PlayerYHi
-	sta CoopP2YHi
-	;Mirror P1's initial grounded state without sharing its runtime flag.
-	lda PlayerInAirFlag
-	bne InitCoopPlayer2State_SetMode
-	lda #$01
-	sta CoopP2Flags
-InitCoopPlayer2State_SetMode:
-	lda #$02
-	sta CoopP2Character
-	lda #$01
-	sta CoopP2Mode
-	rts
 
 ;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
 ;This remains disconnected from the live frame path until collision response is complete.
