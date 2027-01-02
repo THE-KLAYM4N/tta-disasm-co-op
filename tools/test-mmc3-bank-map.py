@@ -43,32 +43,84 @@ pairs = sorted({(value, value + 1) for value in requests})
 assert all((first & 0x0F) < 16 and (second & 0x0F) < 16 for first, second in pairs)
 
 # Odd request bases place the upper half of a 16 KiB source bank at $8000.
-# LoadPRGBank snapshots the byte at $8000, so these call targets must not
-# perform nested LoadPRGBank calls unless they explicitly preserve SaveBank.
-def routine_body(path, label):
-    text = Path(path).read_text(encoding="utf-8")
-    start = text.index(label + ":")
+# LoadPRGBank snapshots the byte at $8000. Walk the complete statically
+# resolvable JSR graph from each odd-bank target, rather than checking only
+# the first routine body for a nested bank switch.
+def source_labels():
+    definitions = {}
+    for path in Path(".").glob("prg[0-7].asm"):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"(?m)^([A-Za-z_][A-Za-z0-9_]*):", text):
+            definitions.setdefault(match.group(1), []).append(
+                (path, text, match.start())
+            )
+    return definitions
+
+
+def routine_body(label, preferred_path, definitions):
+    choices = definitions.get(label, [])
+    if not choices:
+        return None
+    path, text, start = next(
+        (item for item in choices if item[0].name == preferred_path),
+        choices[0],
+    )
     body_start = start + len(label) + 1
     end = len(text)
     for match in re.finditer(r"(?m)^([A-Za-z_][A-Za-z0-9_]*):", text[body_start:]):
-        next_label = match.group(1)
-        if not next_label.startswith(label):
+        if not match.group(1).startswith(label):
             end = body_start + match.start()
             break
     return text[start:end]
+
+
+def reachable_bank_loads(root, preferred_path, definitions):
+    pending = [root]
+    visited = set()
+    loads = []
+    unresolved = []
+    while pending:
+        label = pending.pop()
+        if label in visited:
+            continue
+        visited.add(label)
+        body = routine_body(label, preferred_path, definitions)
+        if body is None:
+            unresolved.append(label)
+            continue
+        if re.search(r"(?m)^\s*(?:jsr|jmp)\s+LoadPRGBank\b", body):
+            loads.append(label)
+        for called in re.findall(
+            r"(?m)^\s*jsr\s+([A-Za-z_][A-Za-z0-9_]*)", body
+        ):
+            if called not in visited and called in definitions:
+                pending.append(called)
+    return visited, loads, unresolved
+
 
 odd_call_targets = {
     0x33: ("prg1.asm", "InitCoopPlayer2State_PRG1"),
     0x35: ("prg2.asm", "UpdatePlayerSharedFrame_USA_PRG2"),
     0x39: ("prg4.asm", "InitCoopPRGRAM_PRG4"),
 }
-for bank, (path, label) in odd_call_targets.items():
+definitions = source_labels()
+for bank, (path, root) in odd_call_targets.items():
     if bank not in requests:
         continue
-    body = routine_body(path, label)
-    assert "jsr LoadPRGBank" not in body and "jmp LoadPRGBank" not in body, (
-        f"odd-bank target {label} in {path} performs a nested LoadPRGBank; "
-        "it must preserve SaveBank or be remapped to an even base"
+    visited, nested_loads, unresolved = reachable_bank_loads(
+        root, path, definitions
+    )
+    assert not nested_loads, (
+        f"odd-bank target \${bank:02X} reaches nested LoadPRGBank through: "
+        + ", ".join(nested_loads)
+    )
+    assert not unresolved, (
+        f"odd-bank target \${bank:02X} has unresolved JSR targets: "
+        + ", ".join(unresolved)
+    )
+    print(
+        f"odd-bank target \${bank:02X} ({root}): "
+        f"{len(visited)} reachable routine(s), no nested bank loads"
     )
 assert {value for value in requests if value & 1} <= set(odd_call_targets), (
     "an unreviewed odd MMC3 bank request was found"
