@@ -318,6 +318,19 @@ This confirms that simply routing P2 death into `KillPlayer` or the P1 death fad
 The co-op design deliberately leaves that policy unresolved rather than silently choosing one: (a) shared team life consumed on either player's death, with a defined survivor/respawn rule; (b) independent player lives, requiring a new counter and HUD/map/Game Over semantics; or (c) revive/respawn without consuming a life. Until a choice is made, P2 death timers remain reserved and disconnected, and no P2 collision may call `KillPlayer`, set `PlayerDeathFlag`, modify `NumLives`, or write P1 game-mode state.
 
 
+## P2 jump/gravity source audit and bank-placement result (2027-01-02)
+
+The P1 source audit is complete:
+
+- `HandlePlayerJump` consumes the newly pressed A bit from `JoypadDown`.
+- Ordinary jump starts from `PlayerJumpYVelTable` (`$C8`) and subtracts a speed-indexed offset from `PlayerJumpYVelOffsetTable` (`$00,$02,$04,$08,$08`). Furrball wall-jump has a separate index override.
+- `HandlePlayerInAir` applies the normal +5 gravity step, caps downward velocity at `$23`, and has separate quicksand, slow-fall, wall-hit and Plucky flight paths.
+- `MovePlayerY` applies the signed 4.4 velocity through the shared position integrator. Landing is checked after movement; the lower-corner probes are sampled at the updated position. The P1 landing correction adjusts integer Y by one/two pixels and clears the signed Y-velocity byte only.
+
+A first attempt to connect a minimal P2 jump/gravity/landing pass was assembled against the co-op target and failed: ASM6F reported bank overflow in both PRG1 and PRG7. Those source changes were reverted; no part of that attempt remains connected to gameplay. The previous known-good P2 horizontal helper, geometry sampler, isolated Y integrator, and landing-candidate query remain unchanged.
+
+This result matters for the next implementation: adding more code to the PRG1 tail or adding more bank-switch calls to the PRG7 shared-frame wrapper without first freeing/relocating code is not safe. The next implementation must first identify a real code relocation or a compact shared-bank orchestration point, then assemble the USA co-op target before keeping any gameplay wiring. Until that is solved, the P2 jump/gravity and landing-response contracts remain host/source models only.
+
 ## P2 controller-action integration gate (2027-01-02)
 
 The co-op RAM map reserves separate P2 input snapshots at `$6000` (`CoopP2JoypadDown`, newly pressed buttons) and `$6001` (`CoopP2JoypadCur`, held buttons). The only live P2 action helper currently consumes `CoopP2JoypadCur` for LEFT/RIGHT movement. It does not read the P2 edge-triggered byte and has no A-button/jump path.
