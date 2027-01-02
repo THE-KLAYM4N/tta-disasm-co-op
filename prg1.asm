@@ -2261,68 +2261,6 @@ CoopP2IntegrateY_Positive:
 	adc CoopP2YHi
 	sta CoopP2YHi
 	rts
-
-;Minimal independent P2 jump/gravity pass. Bit 0 of CoopP2Flags is grounded.
-;Character/terrain-specific movement remains outside this first slice.
-CoopP2UpdateVertical_PRG1:
-	lda CoopModeFlag
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Flags
-	and #$01
-	beq CoopP2UpdateVertical_Airborne
-	lda CoopP2JoypadDown
-	and #JOY_A
-	beq CoopP2UpdateVertical_Exit
-	lda #$C8
-	sta CoopP2YVel
-	lda CoopP2Flags
-	and #$FE
-	sta CoopP2Flags
-	jmp CoopP2UpdateVertical_Integrate
-CoopP2UpdateVertical_Airborne:
-	clc
-	lda CoopP2YVel
-	adc #$05
-	bmi CoopP2UpdateVertical_Store
-	cmp #$23
-	bcc CoopP2UpdateVertical_Store
-	lda #$23
-CoopP2UpdateVertical_Store:
-	sta CoopP2YVel
-CoopP2UpdateVertical_Integrate:
-	jsr CoopP2IntegrateY_PRG1
-CoopP2UpdateVertical_Exit:
-	rts
-
-;Resolve ordinary flat-tile landing after the updated P2 position is sampled.
-CoopP2ResolveTileLanding_PRG1:
-	lda CoopModeFlag
-	beq CoopP2ResolveTileLanding_Exit
-	lda CoopP2Mode
-	beq CoopP2ResolveTileLanding_Exit
-	lda CoopP2Flags
-	and #$01
-	bne CoopP2ResolveTileLanding_Exit
-	jsr CoopP2CanLandOnTileSurface_PRG1
-	bcc CoopP2ResolveTileLanding_Exit
-	lda CoopP2Y
-	and #$0F
-	beq CoopP2ResolveTileLanding_Grounded
-	cmp #$01
-	beq CoopP2ResolveTileLanding_DecOne
-	dec CoopP2Y
-CoopP2ResolveTileLanding_DecOne:
-	dec CoopP2Y
-CoopP2ResolveTileLanding_Grounded:
-	lda #$00
-	sta CoopP2YVel
-	lda CoopP2Flags
-	ora #$01
-	sta CoopP2Flags
-CoopP2ResolveTileLanding_Exit:
-	rts
 .endif
 
 ;UNUSED SPACE
