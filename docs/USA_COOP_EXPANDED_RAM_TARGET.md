@@ -127,3 +127,10 @@ The apparent zero-page candidate `$C9` is not safe for a dedicated nested bank-s
 ### Dedicated outer-bank scratch attempt rejected (2027-01-02)
 
 A cross-source search found no direct code references to `$05D1`, unlike the rejected `$C9` candidate. A targeted P2 wrapper was tried using `$05D1` to preserve the caller's MMC3 PRG bank across the nested collision query, then restoring through `PRGBankSub`. The USA co-op assembler rejected the change with `prg7.asm(9803): Bank out of space`; the tooling source check also correctly flagged that its old wrapper contract still expected `LoadPRGBank`/`RestorePRGBank`. The wrapper was reverted. `$05D1` remains only a candidate, not an allocated save slot: direct-reference absence is not a full runtime lifetime proof, and the required PRG7 space has not been recovered.
+
+
+### Dedicated outer-bank scratch candidate at $6029 (2027-01-02)
+
+A full scan of the nine assembly source files (PRG0-PRG7 and vars.asm) found no direct references to CPU address $6029 or a symbol for it. The co-op PRG-RAM initialization loop starts at $6000 with X=$26 and clears exactly $6000-$6026; $6029 is outside that reset window. The existing P2 spawn initializer also clears only offsets $02-$26. This makes $6029 a plausible dedicated outer-bank save byte: a P2 wrapper could capture the caller's current MMC3 bank there before entering the PRG5 geometry sampler, while nested level-bank calls continue using the existing SaveBank slot.
+
+This is not yet an allocation or a verified fix. The sampler clears tile-ID bytes $6022/$6027/$6028 and does not currently touch $6029, but absence of direct source references does not prove that no indirect/runtime consumer exists. The byte would need a targeted FCEUX write/read watch and a nested-bank regression test before adoption. A wrapper using this byte still needs additional PRG7 instructions (roughly the same order as the rejected stack-preserved wrapper), so measured PRG7 space must be recovered first. The live wrapper remains unchanged and the nested-save hazard remains open.
