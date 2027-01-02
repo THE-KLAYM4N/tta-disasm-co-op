@@ -26,13 +26,21 @@ def analyze(path):
             raise ValueError("unexpected CSV header; expected " + ",".join(FIELDS))
         rows = []
         for line, row in enumerate(reader, start=2):
+            if None in row:
+                raise ValueError(f"line {line}: unexpected extra CSV columns")
             frame = number(row["frame"], "frame", line)
             pc = number(row["pc"], "pc", line)
             address = number(row["address"], "address", line)
             value = number(row["value"], "value", line)
             mode = number(row["coop_mode"], "coop_mode", line)
-            bank_text = row["prg_bank_8k"].strip()
-            bank = int(bank_text, 10) if bank_text else None
+            bank_text = row["prg_bank_8k"]
+            bank = number(bank_text, "prg_bank_8k", line) if bank_text else None
+            if frame < 0:
+                raise ValueError(f"line {line}: frame must be non-negative")
+            if not 0 <= pc <= 0xFFFF:
+                raise ValueError(f"line {line}: PC outside 16-bit address range")
+            if bank is not None and not 0 <= bank <= 15:
+                raise ValueError(f"line {line}: PRG bank outside 0..15")
             if not FIRST <= address <= LAST:
                 raise ValueError(f"line {line}: address ${address:04X} outside watched range")
             if not 0 <= mode <= 255 or not 0 <= value <= 255:
