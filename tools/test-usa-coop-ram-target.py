@@ -9,6 +9,7 @@ tta = (root / "tta.asm").read_text()
 prg7 = (root / "prg7.asm").read_text()
 prg0 = (root / "prg0.asm").read_text()
 prg1 = (root / "prg1.asm").read_text()
+prg2 = (root / "prg2.asm").read_text()
 prg4 = (root / "prg4.asm").read_text()
 prg5 = (root / "prg5.asm").read_text()
 prg6 = (root / "prg6.asm").read_text()
@@ -212,6 +213,12 @@ top_start = sampler.index("CoopP2ProbeVerticalGeometry_Top:", under_start)
 under_probe = sampler[under_start:top_start]
 assert "bcc CoopP2ProbeVerticalGeometry_UnderInBounds" in under_probe
 assert "ora #$80" in under_probe and "sta CoopP2CollUnder" in under_probe
+assert "lda SaveBank\n\tpha" in sampler, (
+    "P2 sampler must push the caller bank before nested level collision queries"
+)
+assert "pla\n\tsta SaveBank\n\trts" in sampler, (
+    "P2 sampler must restore the caller bank from the stack before returning"
+)
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
@@ -271,10 +278,11 @@ assert not re.search(r"\b(jsr|jmp)\b", p2_move), (
 shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_end = prg7.index(".endif", shared_start)
 shared = prg7[shared_start:shared_end]
-assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared, (
-    "co-op shared-frame hook must map the PRG5 and PRG1 helper banks"
+assert "lda #$35" in shared and "jsr LoadPRGBank" in shared, (
+    "co-op shared-frame hook must map the PRG2 and PRG1 helper banks"
 )
-assert "jsr UpdatePlayerSharedFrame_USA_PRG5" in shared
+assert "jsr UpdatePlayerSharedFrame_USA_PRG2" in shared
+assert "UpdatePlayerSharedFrame_USA_PRG2:" in prg2
 assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared
 assert "lda #$32" in shared and "jsr LoadPRGBank" in shared
 assert "jsr CoopP2UpdateX_PRG1" in shared
