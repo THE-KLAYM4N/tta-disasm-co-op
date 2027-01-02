@@ -265,7 +265,7 @@ assert "jsr CoopP2UpdateX_PRG1" in shared
 assert shared.index("jsr RestorePRGBank") < shared.index("lda #$32"), (
     "PRG5 must be restored before mapping PRG1; LoadPRGBank has one SaveBank slot"
 )
-assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.rindex("jmp RestorePRGBank"), (
+assert shared.index("jsr CoopP2UpdateX_PRG1") < shared.rindex("jsr RestorePRGBank"), (
     "the caller bank must be restored after the PRG1 P2 update"
 )
 control_start = prg7.index("ControlPlayer_L:")
