@@ -216,7 +216,7 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr Resto
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
-p2_move_end = prg1.index("\n;Integrate P2's signed 4.4 Y velocity", p2_move_start)
+p2_move_end = prg1.index("\n;Initialize P2's dedicated state", p2_move_start)
 p2_move = prg1[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
