@@ -318,6 +318,20 @@ This confirms that simply routing P2 death into `KillPlayer` or the P1 death fad
 The co-op design deliberately leaves that policy unresolved rather than silently choosing one: (a) shared team life consumed on either player's death, with a defined survivor/respawn rule; (b) independent player lives, requiring a new counter and HUD/map/Game Over semantics; or (c) revive/respawn without consuming a life. Until a choice is made, P2 death timers remain reserved and disconnected, and no P2 collision may call `KillPlayer`, set `PlayerDeathFlag`, modify `NumLives`, or write P1 game-mode state.
 
 
+## P2 baseline jump/gravity/ordinary landing integration (2027-01-02)
+
+A compact first vertical movement pass is now wired into the USA co-op shared-frame wrapper:
+
+- P2 grounded state is bit 0 of `CoopP2Flags`. On a grounded A edge (`CoopP2JoypadDown & JOY_A`), P2 receives the baseline jump velocity `$C8` and clears grounded.
+- Airborne frames add gravity `$05`, preserving upward/negative velocity and capping downward velocity at `$23`; the existing signed 4.4 P2 integrator updates the independent 24-bit Y position.
+- The wrapper runs horizontal update and vertical integration in PRG1, samples the updated P2 geometry in PRG5, then applies the ordinary flat-tile landing response in the same PRG5 mapping.
+- Landing checks either in-bounds lower corner at collision type `$14` or higher and the P1 fractional-Y threshold below `$06`. It applies the one/two-pixel integer-Y correction, clears only `CoopP2YVel`, and sets grounded bit 0 while preserving other flags and subpixel fields.
+- The implementation does not read or write P1 position, velocity, grounded, health, death, or life state. It is isolated to the USA co-op build.
+
+This is deliberately baseline physics only. Horizontal movement still has no speed/acceleration model, so jump impulse uses `$C8` without P1's speed-dependent offset. Slopes, semisolids, moving platforms, wall-jump, water, quicksand, variable-height/slow-fall, Plucky/Furrball flight, animation, and damage/death are not implemented. The spike classifier remains observational and disconnected.
+
+The earlier bank-overflow attempt was reverted. This implementation uses the existing PRG1/PRG5 free-space tails and minimizes fixed-bank wrapper changes; build validation is required before treating it as retained.
+
 ## P2 jump/gravity source audit and bank-placement result (2027-01-02)
 
 The P1 source audit is complete:
