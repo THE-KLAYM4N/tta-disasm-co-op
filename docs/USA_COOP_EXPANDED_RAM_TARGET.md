@@ -105,9 +105,9 @@ The USA player collision call sites establish these reusable geometric probe ind
 
 ### P2 vertical probe RAM initialization
 
-The co-op reset helper clears offsets `$00-$26` (39 bytes) at CPU `$6000-$6026`. This includes centerline collision types at `$6020-$6021`, centerline tile IDs at `$6022-$6023`, underneath collision type at `$6024`, and bottom-left/bottom-right collision types at `$6025-$6026`. Bottom-middle and top-middle, plus both lower side probes, retain OOB in bit 7; underneath currently stores only collision type. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
+The co-op reset helper clears offsets `$00-$26` (39 bytes) at CPU `$6000-$6026`. This includes centerline collision types at `$6020-$6021`, centerline tile IDs at `$6022-$6023`, underneath collision type at `$6024`, and bottom-left/bottom-right collision types at `$6025-$6026`. Bottom-middle and top-middle, both lower side probes, and underneath retain OOB in bit 7; only the center probes retain tile IDs. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
 
 
 ## Vertical geometry sampler update (2027-01-02)
 
-The co-op PRG5 geometry sampler now queries bottom-middle (`$00`), bottom-left (`$02`), bottom-right (`$03`), underneath (`$08`), and top-middle (`$01`) through the P2-coordinate adapter. The four center/side probes preserve OOB in bit 7; the underneath probe does not yet retain OOB. This is query data only: there is still no P2-owned landing, ceiling, slope, spike, quicksand, or platform response, and gravity remains disconnected.
+The co-op PRG5 geometry sampler now queries bottom-middle (`$00`), bottom-left (`$02`), bottom-right (`$03`), underneath (`$08`), and top-middle (`$01`) through the P2-coordinate adapter. All five probes preserve OOB in bit 7; only bottom-middle and top-middle retain tile IDs. This is query data only: there is still no P2-owned landing, ceiling, slope, spike, quicksand, or platform response, and gravity remains disconnected.
