@@ -2222,79 +2222,7 @@ CoopP2CanLandOnTileSurface_CheckY:
 CoopP2CanLandOnTileSurface_No:
 	clc
 	rts
-CoopP2IntegrateY_PRG1:
-	lda CoopP2YVel
-	bmi CoopP2IntegrateY_NoClamp
-	cmp #$38
-	bcc CoopP2IntegrateY_NoClamp
-	lda #$38
-	sta CoopP2YVel
-CoopP2IntegrateY_NoClamp:
-	lda CoopP2YVel
-	pha
-	asl
-	asl
-	asl
-	asl
-	sta $00
-	ldy #$00
-	pla
-	lsr
-	lsr
-	lsr
-	lsr
-	cmp #$08
-	bcc CoopP2IntegrateY_Positive
-	dey
-	ora #$F0
-CoopP2IntegrateY_Positive:
-	sta $01
-	sty $02
-	clc
-	lda $00
-	adc CoopP2YLo
-	sta CoopP2YLo
-	lda $01
-	adc CoopP2Y
-	sta CoopP2Y
-	lda $02
-	adc CoopP2YHi
-	sta CoopP2YHi
-	rts
 
-;Advance P2's independent vertical state using the baseline P1 jump/gravity.
-;Bit 0 of CoopP2Flags means grounded. Special terrain/forms remain unsupported.
-CoopP2UpdateVertical_PRG1:
-	lda CoopModeFlag
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateVertical_Exit
-	lda CoopP2Flags
-	and #$01
-	beq CoopP2UpdateVertical_Airborne
-	lda CoopP2JoypadDown
-	and #JOY_A
-	beq CoopP2UpdateVertical_Exit
-	lda #$C8
-	sta CoopP2YVel
-	lda CoopP2Flags
-	and #$FE
-	sta CoopP2Flags
-	jmp CoopP2UpdateVertical_Integrate
-CoopP2UpdateVertical_Airborne:
-	clc
-	lda CoopP2YVel
-	adc #$05
-	bmi CoopP2UpdateVertical_Store
-	cmp #$23
-	bcc CoopP2UpdateVertical_Store
-	lda #$23
-CoopP2UpdateVertical_Store:
-	sta CoopP2YVel
-CoopP2UpdateVertical_Integrate:
-	jsr CoopP2IntegrateY_PRG1
-CoopP2UpdateVertical_Exit:
-	rts
 .endif
 
 ;UNUSED SPACE
