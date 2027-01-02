@@ -11309,41 +11309,7 @@ CoopP2GetCollisionTypeAtPosition:
 	pla
 	jmp GetCollisionTypeAtPosition
 
-;Return carry set only when all three lower probes are in-bounds flat solid
-;support and none of their tile IDs is a known ground-spike tile.
-CoopP2HasFlatSolidSupport_PRG5:
-	lda CoopP2CollBottom
-	bmi CoopP2HasFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomLeft
-	bmi CoopP2HasFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomRight
-	bmi CoopP2HasFlatSolidSupport_No
-	cmp #$15
-	bcc CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomTile
-	cmp #$94
-	beq CoopP2HasFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomLeftTile
-	cmp #$94
-	beq CoopP2HasFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomRightTile
-	cmp #$94
-	beq CoopP2HasFlatSolidSupport_No
-	cmp #$96
-	beq CoopP2HasFlatSolidSupport_No
-	sec
-	rts
-CoopP2HasFlatSolidSupport_No:
-	clc
-	rts
+
 .endif
 
 ;UNUSED SPACE
