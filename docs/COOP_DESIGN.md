@@ -330,7 +330,7 @@ A compact first vertical movement pass is now wired into the USA co-op shared-fr
 
 This is deliberately baseline physics only. Horizontal movement still has no speed/acceleration model, so jump impulse uses `$C8` without P1's speed-dependent offset. Slopes, semisolids, moving platforms, wall-jump, water, quicksand, variable-height/slow-fall, Plucky/Furrball flight, animation, and damage/death are not implemented. The spike classifier remains observational and disconnected.
 
-The earlier bank-overflow attempt was reverted. This implementation uses the existing PRG1/PRG5 free-space tails and minimizes fixed-bank wrapper changes; build validation is required before treating it as retained.
+The first PRG1 placement exceeded the actual co-op bank boundary despite the documented free-space estimate and was discarded. The vertical integrator, jump/gravity update, and ordinary landing response were then co-located in PRG5, using the existing single PRG5 mapping around the geometry sampler. The wrapper adds no extra bank switch.
 
 ## P2 jump/gravity source audit and bank-placement result (2027-01-02)
 
