@@ -211,6 +211,9 @@ assert all(token in p2_init for token in (
     "ldx #$26", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
 )), "P2 initialization must clear exactly the dedicated context without touching input bytes"
+assert p2_ram_symbols["CoopP2XLo"] + 0x26 == p2_ram_symbols["CoopP2CollBottomRightTile"] == 0x6028, (
+    "P2 initializer's indexed clear must reach the last allocated side-probe tile ID"
+)
 assert "adc #$10" in p2_init and "sta CoopP2X" in p2_init, (
     "P2 initialization must place P2 16 pixels to the right of P1"
 )
@@ -519,9 +522,6 @@ for player_x, expected_x, expected_x_hi in (
     result = run_p2_init(0x34, 0x04, player_x, 0x56, 0x78, 0x09)
     assert result[0x6000] == 0x5A and result[0x6001] == 0xC3, (
         "P2 initialization must preserve both physical controller snapshots"
-    )
-    assert result[0x6027] == 0 and result[0x6028] == 0, (
-        "P2 initialization must clear both newly allocated side-probe tile IDs"
     )
     # Verify the executed initializer's seeded values. The indexed clear loop
     # is independently guarded by the source-level range/instruction assertions above.
