@@ -1,0 +1,29 @@
+# USA co-op PRG expansion gate
+
+Status: audit only. The current co-op ROM is still a 128 KiB PRG image; no PRG expansion has been implemented.
+
+## Source facts
+
+- `tta.asm` emits the 16-byte header, includes `regs.asm` and `vars.asm`, then concatenates `prg0.asm` through `prg7.asm` in that exact order, followed by the CHR image.
+- The co-op header currently begins with `$4E,$45,$53,$1A,$08,$10,$40,$08`. NES 2.0 PRG size byte `$08` declares eight 16 KiB units: 128 KiB. It is not a 256 KiB declaration.
+- The source has seven switchable 16 KiB files (`prg0.asm`–`prg6.asm`) and one fixed 16 KiB file (`prg7.asm`). `prg7.asm` is based at `$C000` and contains the reset/IRQ/NMI vectors at the end of the fixed region.
+- The USA/EUR MMC3 bank loader writes registers 6 and 7 as an even/odd 8 KiB pair. Existing bank numbers and save/restore assumptions are designed around the current 14 switchable 8 KiB banks plus the fixed final 16 KiB.
+
+## Why a header-only change is invalid
+
+Changing the NES 2.0 PRG-size field from `$08` to `$10` without inserting 128 KiB of actual PRG data would make the header disagree with the file. Conversely, appending arbitrary bytes after `prg7.asm` would not create a usable switchable bank: the fixed vectors must remain in the final 16 KiB, and the MMC3 register values must select the intended physical 8 KiB banks.
+
+The earlier proposed 256 KiB layout is therefore only a possible architecture, not an implemented or validated layout. It would require a new 16 KiB helper slot, explicit filler/ordering for the remaining slots, relocation of the existing fixed `prg7.asm` to the final physical slot, and a matching NES 2.0 size declaration. The physical board or emulator must also decode the additional PRG address lines and provide the declared 8 KiB volatile PRG-RAM. Stock TLROM-03 hardware is not thereby made compatible.
+
+## Required proof before changing the image
+
+1. Build a minimal ASM6F fixture that proves how `.org`, `.base`, `.fillvalue`, and `.dsb` affect emitted file offsets and padding. Do not infer file layout from CPU addresses alone.
+2. Build the proposed image and inspect its raw length and every 16 KiB boundary. Verify the fixed `prg7.asm` bytes, especially vectors at file offsets corresponding to `$FFFA-$FFFF`, are at the end of the PRG image.
+3. Inspect the emitted NES 2.0 header and verify declared PRG size equals the actual PRG payload length (excluding the 16-byte header and CHR payload).
+4. Enumerate all MMC3 register-6/7 writes, including `PRGBankSub`, `LoadPRGBank`, `RestorePRGBank`, and sound-bank switching. Prove that every selected bank number resolves to the intended physical bank and that no legacy bank constant aliases the new slot.
+5. Verify the selected emulator/flash-cart/custom board supports the expanded PRG capacity and the PRG-RAM configuration. A successful assembly alone is not hardware compatibility evidence.
+6. Run all USA/EUR/JPN assembly jobs and perform emulator runtime checks on the USA co-op target before calling the expansion usable.
+
+## Current safe boundary
+
+Until those proofs exist, keep the current 128 KiB image and its `$08` PRG-size declaration unchanged. Do not insert a speculative bank, change only the header, or describe the 256 KiB proposal as working. The original USA/EUR legacy-header builds and JPN/VRC4 build must remain unaffected by any future USA co-op-only expansion.
