@@ -734,12 +734,11 @@ assert "bcs CoopP2ProbeVerticalGeometry_Underneath" in probe
 assert "bcs CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
-# The response-stage predicate is banked with the P2 geometry sampler in
-# PRG5. It rejects OOB/non-solid support and the known ground-spike tile IDs.
-# It remains classification-only: no position, grounded or velocity writes.
-flat_start = prg5.index("CoopP2HasFlatSolidSupport_PRG5:")
-flat_end = prg5.index("CoopP2HasFlatSolidSupport_No:", flat_start)
-flat = prg5[flat_start:flat_end]
+# Classification-only predicate rejects OOB/non-solid samples and the
+# known ground-spike IDs at all three bottom probes. It does not mutate P2.
+flat_start = prg1.index("CoopP2HasFlatSolidSupport_PRG1:")
+flat_end = prg1.index("CoopP2IntegrateY_PRG1:", flat_start)
+flat = prg1[flat_start:flat_end]
 for field in ("CoopP2CollBottom", "CoopP2CollBottomLeft", "CoopP2CollBottomRight"):
     assert f"lda {field}" in flat
 assert flat.count("bmi CoopP2HasFlatSolidSupport_No") == 3
@@ -750,7 +749,7 @@ for field in ("CoopP2CollBottomTile", "CoopP2CollBottomLeftTile", "CoopP2CollBot
 assert flat.count("cmp #$94") == 3 and flat.count("cmp #$96") == 3
 assert flat.count("beq CoopP2HasFlatSolidSupport_No") == 6
 assert "sec\n\trts" in flat and "clc\n\trts" in flat
-assert "jsr CoopP2HasFlatSolidSupport_PRG5" not in prg7
+assert "jsr CoopP2HasFlatSolidSupport_PRG1" not in prg7
 print("USA P2 hazard-aware flat-solid support classifier guards: OK")
 
 
