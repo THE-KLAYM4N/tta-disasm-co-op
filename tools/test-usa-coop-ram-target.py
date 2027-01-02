@@ -86,7 +86,7 @@ assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
     "P2 geometry adapter must remain in the isolated PRG5 helper bank"
 )
 # The fixed-bank wrapper may reference the PRG5 sampler only inside the
-# co-op frame hook, after mapping bank $3B and before restoring the caller bank.
+# co-op frame hook, mapping bank $3B at $A000 and restoring the caller bank.
 shared_hook_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_hook_end = prg7.index(".endif", shared_hook_start)
 shared_hook = prg7[shared_hook_start:shared_hook_end]
