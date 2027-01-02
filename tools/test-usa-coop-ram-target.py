@@ -734,23 +734,20 @@ assert "bcs CoopP2ProbeVerticalGeometry_Underneath" in probe
 assert "bcs CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
-# Classification-only predicate rejects OOB/non-solid samples and the
-# known ground-spike IDs at all three bottom probes. It does not mutate P2.
+# The first response-stage primitive is deliberately classification-only:
+# all three bottom samples must be in-bounds and at/above the audited flat
+# solid threshold. It must not move P2 or mutate grounded/velocity state.
 flat_start = prg1.index("CoopP2HasFlatSolidSupport_PRG1:")
-flat_end = prg1.index("CoopP2IntegrateY_PRG1:", flat_start)
+flat_end = prg1.index("CoopP2HasFlatSolidSupport_No:", flat_start)
 flat = prg1[flat_start:flat_end]
 for field in ("CoopP2CollBottom", "CoopP2CollBottomLeft", "CoopP2CollBottomRight"):
     assert f"lda {field}" in flat
 assert flat.count("bmi CoopP2HasFlatSolidSupport_No") == 3
 assert flat.count("cmp #$15") == 3
 assert flat.count("bcc CoopP2HasFlatSolidSupport_No") == 3
-for field in ("CoopP2CollBottomTile", "CoopP2CollBottomLeftTile", "CoopP2CollBottomRightTile"):
-    assert f"lda {field}" in flat
-assert flat.count("cmp #$94") == 3 and flat.count("cmp #$96") == 3
-assert flat.count("beq CoopP2HasFlatSolidSupport_No") == 6
-assert "sec\n\trts" in flat and "clc\n\trts" in flat
+assert "sec\n\trts" in flat and "clc\n\trts" not in flat
 assert "jsr CoopP2HasFlatSolidSupport_PRG1" not in prg7
-print("USA P2 hazard-aware flat-solid support classifier guards: OK")
+print("USA P2 flat-solid support classifier guards: OK")
 
 
 
