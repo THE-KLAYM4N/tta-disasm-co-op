@@ -8,7 +8,7 @@ if len(sys.argv) != 2:
     raise SystemExit("usage: test-usa-coop-bank-tail-budget.py LISTING")
 
 listing = Path(sys.argv[1]).read_text(encoding="utf-8")
-markers = re.findall(r"(?m)^([0-9A-F]{5})\\s+;UNUSED SPACE\\s*$", listing)
+markers = re.findall(r"(?m)^([0-9A-F]{5})\s+;UNUSED SPACE\s*$", listing)
 expected = [
     0x0BFE2,  # PRG0
     0x0BFFA,  # PRG1
