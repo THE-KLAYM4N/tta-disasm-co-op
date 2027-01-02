@@ -91,11 +91,11 @@ shared_hook = prg7[shared_hook_start:shared_hook_end]
 probe_call = shared_hook.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
 probe_bank = shared_hook.rfind("lda #$3B", 0, probe_call)
 probe_map = shared_hook.rfind("jsr PRGBankSub", 0, probe_call)
-probe_restore = shared_hook.find("pla\\n\\tjsr PRGBankSub", probe_call)
+probe_restore = shared_hook.find("pla\n\tjsr PRGBankSub", probe_call)
 assert probe_bank >= 0 and probe_map > probe_bank and probe_restore > probe_call, (
     "P2 geometry sampler must map PRG5 and restore the caller bank from the stack"
 )
-assert "ldy $8000\\n\\ttya\\n\\tpha" in shared_hook[:probe_call], (
+assert "ldy $8000\n\ttya\n\tpha" in shared_hook[:probe_call], (
     "outer bank must be saved independently of the single-level SaveBank byte"
 )
 assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
@@ -294,7 +294,7 @@ probe_gate = shared.rfind("lda CoopModeFlag", 0, probe_call)
 probe_active_gate = shared.rfind("lda CoopP2Mode", 0, probe_call)
 probe_map = shared.rfind("lda #$3B", 0, probe_call)
 probe_load = shared.rfind("jsr PRGBankSub", 0, probe_call)
-probe_restore = shared.find("pla\\n\\tjsr PRGBankSub", probe_call)
+probe_restore = shared.find("pla\n\tjsr PRGBankSub", probe_call)
 assert probe_gate >= 0 and "beq UpdatePlayerSharedFrame_USA_NoP2Probe" in shared[probe_gate:probe_call], (
     "geometry sampling must be skipped outside co-op mode"
 )
@@ -304,7 +304,7 @@ assert probe_active_gate > probe_gate and "beq UpdatePlayerSharedFrame_USA_NoP2P
 assert probe_map > probe_active_gate and probe_load > probe_map and probe_restore > probe_call, (
     "the second PRG5 mapping must surround the geometry sampler and restore the caller bank"
 )
-assert "ldy $8000\\n\\ttya\\n\\tpha" in shared[:probe_call], (
+assert "ldy $8000\n\ttya\n\tpha" in shared[:probe_call], (
     "nested level collision queries require a stack-preserved outer bank"
 )
 assert "jsr RestorePRGBank" not in shared[probe_call:probe_restore], (
