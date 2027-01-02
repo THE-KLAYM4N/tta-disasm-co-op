@@ -663,7 +663,7 @@ assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
 for index, field in (("$08", "CoopP2CollUnder"),):
     assert f"lda #{index}\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
     assert field in probe and field in vars
-assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Under" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
 
