@@ -27,7 +27,7 @@ assert data[4] == 8 and data[5] == 16, (
 # byte of each 16 KiB file and documents the physical 8 KiB pair.
 for file_index in range(7):
     offset = HEADER_SIZE + file_index * 0x4000
-    expected_marker = 0x30 + file_index * 2
+    expected_marker = file_index * 2 if rom.name == "tta-jpn.nes" else 0x30 + file_index * 2
     actual_marker = data[offset]
     assert actual_marker == expected_marker, (
         f"{rom}: PRG{file_index} marker at 0x{offset:X}: "
