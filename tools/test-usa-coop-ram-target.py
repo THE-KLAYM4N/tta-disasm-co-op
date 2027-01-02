@@ -853,4 +853,20 @@ assert "PlayerDeathFlag" not in p2_sampler
 assert "PlayerSpinAttackMode" not in p2_sampler
 print("USA P2 ground-spike policy source audit: OK")
 
+# P2's dedicated health and damage timers are inside the cleared state block.
+# Verify initialization does not accidentally inherit P1 health or timers.
+init_start = prg1.index("InitCoopPlayer2State_PRG1:")
+init_end = prg1.index("\n;Integrate P2", init_start)
+p2_init = prg1[init_start:init_end]
+assert "ldx #$26" in p2_init and "sta CoopP2XLo,x" in p2_init
+for field in ("CoopP2Health", "CoopP2InvinTimer", "CoopP2HurtTimer", "CoopP2DeathTimer"):
+    assert field in vars, f"missing dedicated P2 field: {field}"
+    address_line = next(line for line in vars.splitlines() if field in line)
+    address = int(address_line.split("$")[-1], 16)
+    assert 0x6002 <= address <= 0x6028,
+        f"{field} at address outside P2 init clear range"
+assert "CurHP" not in p2_init and "PlayerInvinTimer" not in p2_init
+assert "sta CoopP2Mode" in p2_init
+print("USA P2 health/damage-state initialization guards: OK")
+
 
