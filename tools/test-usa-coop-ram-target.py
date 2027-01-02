@@ -783,11 +783,8 @@ print("USA P2 vertical geometry probe guards: OK")
 # P2's ROM-resident ordinary landing candidate uses the same-size slot as
 # the former conservative three-point support predicate.
 p2_land_start = prg1.index("CoopP2CanLandOnTileSurface_PRG1:")
-p2_land_end = prg1.index("CoopP2ApplyTileLanding_PRG1:", p2_land_start)
+p2_land_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_land_start)
 p2_land = prg1[p2_land_start:p2_land_end]
-p2_response_start = prg1.index("CoopP2ApplyTileLanding_PRG1:")
-p2_response_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_response_start)
-p2_response = prg1[p2_response_start:p2_response_end]
 assert "lda CoopP2CollBottomLeft" in p2_land
 assert "lda CoopP2CollBottomRight" in p2_land
 assert "lda CoopP2CollBottom\\n" not in p2_land
@@ -800,41 +797,6 @@ assert "sta CoopP2" not in p2_land
 assert not any(x in p2_land for x in ("PlayerY", "PlayerInAirFlag", "PlayerDeathFlag", "NumLives", "PlatformXVel"))
 assert "CoopP2CanLandOnTileSurface_PRG1" not in prg7
 print("USA P2 ordinary tile-landing candidate guards: OK")
-
-# The separate response applies only the candidate's ordinary-tile result.
-# It must preserve P2's fractional position/velocity bytes and upper Y byte.
-for token in (
-    "jsr CoopP2CanLandOnTileSurface_PRG1",
-    "bcc CoopP2ApplyTileLanding_No",
-    "and #$0F",
-    "cmp #$01",
-    "dec CoopP2Y",
-    "sta CoopP2YVel",
-    "lda CoopP2Flags",
-    "ora #$01",
-    "sta CoopP2Flags",
-    "sec",
-    "clc",
-):
-    assert token in p2_response, f"P2 landing response missing {token}"
-for forbidden in (
-    "sta CoopP2YLo",
-    "sta CoopP2YHi",
-    "sta CoopP2YVelLo",
-    "PlayerY",
-    "PlayerInAirFlag",
-    "PlayerDeathFlag",
-    "NumLives",
-    "KillPlayer",
-):
-    assert forbidden not in p2_response, (
-        f"P2 landing response must not touch {forbidden}"
-    )
-assert "CoopP2ApplyTileLanding_PRG1" not in prg7, (
-    "P2 landing response must remain disconnected until frame integration is reviewed"
-)
-print("USA P2 ordinary tile-landing response guards: OK")
-
 
 # Guard the bank-window constraint and the isolated temporary bank swap.
 level_bank_start = prg7.index("LoadLevelPRGBank:")
@@ -991,7 +953,7 @@ assert p2_gravity_velocity_step(0x23) == 0x23
 print("USA P2 baseline gravity host model: OK")
 
 # Host model for the P1 ordinary lower-corner landing threshold.
-# The ROM now has a disconnected P2 response helper for this contract.
+# This defines the intended P2 response contract without allocating scarce ROM bytes.
 def p2_tile_land_candidate(left, right, y):
     """Bit 7 marks OOB; either in-bounds corner >= $14 is enough."""
     left_ok = not (left & 0x80) and left >= 0x14
