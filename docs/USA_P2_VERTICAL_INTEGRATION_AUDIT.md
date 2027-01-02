@@ -99,3 +99,10 @@ The P1 bottom-collision path in PRG0 confirms that a P2 response cannot be imple
 The current P2 sampler only records bottom-middle and top-middle results. It does not yet collect bottom-left/right, slope-underneath, ceiling-side, wall, water, or platform probes. Its tile ID is meaningful only when the corresponding OOB bit is clear. No floor snapping, slope movement, grounded-state transition, hazard response, or platform attachment should be inferred from the recorded pair alone.
 
 This audit is a direct porting constraint: implement a P2-owned collision response state machine and use the original shape/grade tables, but do not call P1's `SetPlayerGrounded`, slope handlers, `PlayerGetCollisionType`, or platform collision routine against P2 coordinates.
+
+
+## Expanded P2 vertical geometry sampling
+
+The PRG5 detection-only sampler now queries five existing collision-offset positions: bottom-middle ($00), bottom-left ($02), bottom-right ($03), underneath ($08), and top-middle ($01). It stores collision types at $6020, $6024, $6025, and $6026 for the three additional bottom/underneath probes; center bottom/top retain their tile IDs at $6022-$6023. Bit 7 marks out-of-bounds on each stored collision-type byte. Tile IDs for the new probes are not retained yet.
+
+The co-op PRG-RAM clear now covers $6000-$6026 (39 bytes), and the P2 state initializer clears $6002-$6026. This is still geometry sampling only: it does not resolve floor contact, slopes, ceiling contact, walls, spikes, or platforms, and is not connected to the game loop. The adapter must be called with PRG5 mapped.
