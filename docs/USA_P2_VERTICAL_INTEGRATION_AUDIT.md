@@ -117,14 +117,14 @@ A fresh source pass over the current PRG0 collision path confirms that a safe P2
 - The ceiling path uses top-middle and, in water, top-left/top-right. A solid ceiling adjusts the low world-Y coordinate to the tile boundary and changes vertical velocity to `$01`; ceiling spikes set the death flag outside spin attack.
 - Grounding clears a group of P1-only movement flags and timers. P2 needs its own equivalents before any of these transitions can be enabled.
 
-Current sampler limitation, confirmed against `CoopP2ProbeVerticalGeometry_PRG5`:
-- It records bottom-middle and top-middle type plus tile ID and encodes OOB in bit 7 for those two probes.
-- It records the underneath type only; it does not preserve OOB or tile ID for that probe.
-- It does not yet sample bottom-left or bottom-right, and it has no P2-owned landing, ceiling, slope, spike, quicksand, or platform response.
+Historical sampler limitation at the time of this audit (superseded by the lower-side probe and live-hook updates below):
+- Bottom-left and bottom-right were not yet sampled in the initial implementation. They are now sampled and each stores OOB in bit 7.
+- Bottom-middle and top-middle retain their tile IDs and OOB status. The underneath probe still does not preserve OOB or tile ID.
+- There is still no P2-owned landing, ceiling, slope, spike, quicksand, or platform response.
 - The adapter tail-jumps into `GetCollisionTypeAtPosition`, which clobbers shared collision scratch bytes. It is not re-entrant and must not overlap another collision operation.
 
 Implementation gate before enabling P2 gravity:
-1. Extend the sampler with bottom-left and bottom-right and preserve each probe's OOB result separately from its collision type.
+1. Decode and validate the five current probes, including OOB rejection; retain the underneath OOB limitation until bank space is reclaimed.
 2. Add a P2-only response routine. It must not call `SetPlayerGrounded`, `HandlePlayerSolidSlopeCollision`, `HandlePlayerSemisolidSlopeCollision`, `CheckPlayerSpikeCollision`, or `HandlePlatformCollision`, because each consumes or mutates P1 state.
 3. Port the slope-grade/shape lookup using P2 world-X local pixel offset; preserve the original solid/semisolid type ranges and under-slope re-probe semantics.
 4. Add P2-owned grounded/airborne, spike/death, quicksand and ceiling state before applying the corresponding transitions. Platform attachment remains a separate follow-on task because platform enemy state is shared.
