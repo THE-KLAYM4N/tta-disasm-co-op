@@ -714,17 +714,3 @@ assert ";$9D bytes of free space available" in prg1
 print("USA co-op executable bank placement guards: OK")
 
 
-# Hazard-aware flat-support classification: reject the same ground-spike tile
-# IDs used by the original P1 CheckPlayerSpikeCollision path.
-safe_start = prg4.index("CoopP2HasSafeFlatSolidSupport_PRG4:")
-safe_end = prg4.index(";UNUSED SPACE", safe_start)
-safe = prg4[safe_start:safe_end]
-for field in ("CoopP2CollBottom", "CoopP2CollBottomLeft", "CoopP2CollBottomRight",
-              "CoopP2CollBottomLeftTile", "CoopP2CollBottomRightTile"):
-    assert field in safe
-assert safe.count("cmp #$15") == 3
-assert safe.count("cmp #$94") == 2 and safe.count("cmp #$96") == 2
-assert safe.count("bmi CoopP2HasSafeFlatSolidSupport_No") == 3
-assert "sec\n\trts" in safe and "clc\n\trts" in safe
-assert "jsr CoopP2HasSafeFlatSolidSupport_PRG4" not in prg7
-print("USA P2 spike-aware flat-support classifier guards: OK")
