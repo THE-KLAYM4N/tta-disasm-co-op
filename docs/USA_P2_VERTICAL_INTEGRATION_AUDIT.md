@@ -169,3 +169,10 @@ For the four fields with OOB encoding, response code must mask bit 7 before inte
 The source collision flow confirms why a conservative first landing response needs more than a single comparison. Collision types $0A-$13 select solid-slope logic; $05-$09 select semisolid-slope logic only under the original airborne/downward conditions. Ordinary landing checks bottom-left and bottom-right, including spike tile IDs $94/$96, before platform handling. The normal floor path then adjusts Y to the tile boundary and performs the P1-only grounded reset sequence. None of those P1 routines is safe to call for P2.
 
 The next implementation should therefore be split into independently testable stages: (1) decode and validate the probe bytes including OOB; (2) implement flat-solid landing only for explicitly supported ordinary solid types, with no slope, hazard, quicksand, or platform side effects; (3) add P2-owned grounded/airborne flags and Y snap/velocity transition; (4) only then enable gravity. Until stage (2) is complete, the live sampler remains observational and must not move P2 vertically. Slope response, semisolid rules, spikes, ceiling, and platform attachment remain separate follow-ons.
+
+
+## Flat-solid support classifier (2027-01-02)
+
+Added an isolated PRG1 helper, `CoopP2HasFlatSolidSupport_PRG1`, as the first response-stage primitive. It returns carry set only when bottom-middle, bottom-left, and bottom-right samples are all in-bounds and each collision type is at least $15. The classifier rejects OOB samples and all lower collision types, including semisolid and slope ranges. It changes no coordinates, velocity, or grounded state and is not called from the frame loop.
+
+This is not yet a landing handler. In particular, side-probe tile IDs are not retained, so spike/hazard safety cannot be established from the current three type bytes alone. Do not snap Y, clear velocity, or enable gravity based on this classifier until side tile identity/hazard checks and P2-owned grounded transitions are implemented. The source guard verifies the three input fields, OOB rejection, flat-solid threshold, and absence of a gameplay call site.
