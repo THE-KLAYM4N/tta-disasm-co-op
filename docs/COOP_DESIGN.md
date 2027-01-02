@@ -383,6 +383,21 @@ A placement experiment added the compact response routine to the PRG2 USA co-op 
 
 The successful USA co-op listing artifact for CI run `53324885421` gives the concrete tail positions: PRG1's `CoopP2IntegrateY_PRG1` ends with `RTS` at `$BFF9`, leaving only `$BFFA-$BFFE` (5 bytes) before the `$BFFF` bank marker. PRG2's `UpdatePlayerSharedFrame_USA_PRG2` ends with `RTS` at `$BFFC`, leaving only `$BFFD-$BFFE` (2 bytes). These are the actual post-assembly gaps for this build, not the larger commented estimates. They independently explain why neither response-helper append could fit. Any future bank-budget claim should cite the matching variant's generated listing, because conditional assembly changes these tails. The same listing also shows PRG4's `InitCoopPRGRAM_PRG4` ending at `$BFFB`, leaving 3 bytes before its bank marker, while the fixed PRG7 title-menu data reaches `$FFEF`, immediately before the header at `$FFF0` (no usable tail gap). Thus PRG4 and PRG7 are not viable append-only destinations either, despite their source comments suggesting `$62` and `$55` bytes respectively.
 
+A full tail scan of the same assembled USA co-op listing (`53324885421`) gives the append-only budget for every physical PRG source bank, measured from the first `.org $BFFF` fill byte (or `$FFF0` fixed-header boundary):
+
+| Source bank | Last non-fill byte | Available bytes before marker/header |
+| --- | ---: | ---: |
+| PRG0 | `$BFE8` | 22 |
+| PRG1 | `$BFF9` | 5 |
+| PRG2 | `$BFFC` | 2 |
+| PRG3 | `$BFF5` | 9 |
+| PRG4 | `$BFFB` | 3 |
+| PRG5 | `$BFF4` | 10 |
+| PRG6 | `$BFFE` | 1 |
+| Fixed PRG7 | `$FFEF` | 0 |
+
+This identifies PRG0 as the largest remaining append-only tail, but 22 bytes is still too small for the landing response. PRG5's 10-byte tail is also smaller than its 31-byte spike classifier, which already occupies code space there. These are USA co-op listing measurements only; other variants have different conditional tails.
+
 ## P2 jump-edge and vertical-code capacity audit (2027-01-02)
 
 Correction to the initial input-path inspection: P2's physical input snapshot is already connected. In USA co-op mode, the existing PRG7 ReadInput routine copies the newly-pressed mask from JoypadDown+1 to $6000 and the held mask from JoypadCur+1 to $6001. P2's horizontal helper consumes the held mask; a future jump handler should consume the edge mask's JOY_A bit. The input polling path itself does not need another controller read.
