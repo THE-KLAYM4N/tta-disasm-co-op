@@ -740,7 +740,7 @@ for label, tile_field in (
 ):
     assert f"bcc CoopP2ProbeVerticalGeometry_{label}InBounds" in probe
     assert f"sty CoopP2Coll{tile_field}" in probe
-assert probe.count("ora #$80") == 4
+assert probe.count("ora #$80") == 5
 assert "bcs CoopP2ProbeVerticalGeometry_Underneath" in probe
 assert "bcs CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
