@@ -208,9 +208,9 @@ print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
-p2_init_start = prg4.index("InitCoopPlayer2State_PRG4:")
-p2_init_end = prg4.index(".endif", p2_init_start)
-p2_init = prg1[p2_init_start:p2_init_end]
+p2_init_start = prg7.index("InitCoopPlayer2State_PRG7:")
+p2_init_end = prg7.index("\n\trts", p2_init_start)
+p2_init = prg7[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
     "ldx #$24", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
@@ -224,7 +224,7 @@ assert all(f"sta {symbol}" in p2_init for symbol in ("CoopP2YLo", "CoopP2Y", "Co
 wrapper_start = prg7.index("InitPlayer_L:")
 wrapper_end = prg7.index("ControlPlayer_L:", wrapper_start)
 wrapper = prg7[wrapper_start:wrapper_end]
-assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG4"), (
+assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG7"), (
     "P2 must be seeded only after P1 initialization has established its spawn"
 )
 assert "lda #$39\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG4 helper bank"
@@ -300,10 +300,10 @@ def run_p2_x_helper(coop, active, buttons, x, x_hi):
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
-        if stripped == ".endif":
-            break
         if stripped and not stripped.startswith("."):
             body.append(stripped)
+            if stripped == "rts":
+                break
 
     labels = {}
     instructions = []
@@ -414,9 +414,9 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 
 # Execute the actual P2 initializer to verify its RAM footprint and spawn math.
 def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
-    source_lines = prg4.splitlines()
+    source_lines = prg7.splitlines()
     start = next(i for i, line in enumerate(source_lines)
-                 if line.strip() == "InitCoopPlayer2State_PRG4:")
+                 if line.strip() == "InitCoopPlayer2State_PRG7:")
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
