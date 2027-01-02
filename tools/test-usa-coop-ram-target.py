@@ -450,7 +450,7 @@ def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, playe
             instructions.append(line)
 
     addresses = {name: address for name, address in p2_ram_symbols.items()}
-    memory = {address: 0xA5 for address in range(0x6000, 0x6027)}
+    memory = {address: 0xA5 for address in range(0x6000, 0x6029)}
     memory[0x6000] = 0x5A  # Physical P2 input snapshots must survive init.
     memory[0x6001] = 0xC3
     memory.update({
@@ -519,6 +519,9 @@ for player_x, expected_x, expected_x_hi in (
     result = run_p2_init(0x34, 0x04, player_x, 0x56, 0x78, 0x09)
     assert result[0x6000] == 0x5A and result[0x6001] == 0xC3, (
         "P2 initialization must preserve both physical controller snapshots"
+    )
+    assert result[0x6027] == 0 and result[0x6028] == 0, (
+        "P2 initialization must clear both newly allocated side-probe tile IDs"
     )
     # Verify the executed initializer's seeded values. The indexed clear loop
     # is independently guarded by the source-level range/instruction assertions above.
