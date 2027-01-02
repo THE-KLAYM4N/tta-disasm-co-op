@@ -202,6 +202,17 @@ assert "CoopP2IntegrateY_PRG1" not in prg7, (
 )
 print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
+# The underneath sample must retain the collision routine carry/OOB result.
+# Otherwise P2 can mistake an out-of-level sample for ordinary empty geometry.
+sampler_start = prg5.index("CoopP2ProbeVerticalGeometry_PRG5:")
+sampler_end = prg5.index("\nCoopP2GetCollisionTypeAtPosition:", sampler_start)
+sampler = prg5[sampler_start:sampler_end]
+under_start = sampler.index("CoopP2ProbeVerticalGeometry_Underneath:")
+top_start = sampler.index("CoopP2ProbeVerticalGeometry_Top:", under_start)
+under_probe = sampler[under_start:top_start]
+assert "bcc CoopP2ProbeVerticalGeometry_UnderInBounds" in under_probe
+assert "ora #$80" in under_probe and "sta CoopP2CollUnder" in under_probe
+
 print("USA P2 vertical fixed-point layout audit: OK")
 
 p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
