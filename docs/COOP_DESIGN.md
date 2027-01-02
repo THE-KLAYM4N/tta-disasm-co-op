@@ -318,6 +318,18 @@ This confirms that simply routing P2 death into `KillPlayer` or the P1 death fad
 The co-op design deliberately leaves that policy unresolved rather than silently choosing one: (a) shared team life consumed on either player's death, with a defined survivor/respawn rule; (b) independent player lives, requiring a new counter and HUD/map/Game Over semantics; or (c) revive/respawn without consuming a life. Until a choice is made, P2 death timers remain reserved and disconnected, and no P2 collision may call `KillPlayer`, set `PlayerDeathFlag`, modify `NumLives`, or write P1 game-mode state.
 
 
+## P2 vertical movement first integration slice (2027-01-02)
+
+A minimal, USA co-op-only vertical pass is connected to the shared-frame wrapper:
+
+- P2 grounded state is bit 0 of `CoopP2Flags`; the cleared initial value means airborne until the first geometry/landing pass establishes support.
+- A newly pressed A from the dedicated `CoopP2JoypadDown` snapshot starts the P1 baseline jump impulse (`$C8`). The pass applies the baseline +5 gravity step on the jump frame, matching P1's ordering.
+- Airborne gravity adds `$05` and caps downward velocity at `$23`; the isolated signed 4.4 integrator applies the velocity.
+- Frame order is horizontal P2 step, vertical integration, fresh geometry sample, then ordinary flat-tile landing response. Landing uses the lower-corner candidate predicate, applies the P1 one/two-pixel integer-Y correction, clears only `CoopP2YVel`, and sets grounded bit 0 without disturbing other flags or subpixel fields.
+- The implementation is placed in the existing USA PRG1 code tail and is called through the fixed-bank wrapper. It does not call P1 movement, collision, death, HP, or life routines.
+
+This is a first physics slice, not full parity. P2 horizontal motion still has no meaningful speed/acceleration state, so the jump uses the zero-speed P1 offset (base `$C8`) rather than the speed-dependent jump offset table. Water, quicksand, slopes, moving platforms, wall-jump, variable-height/slow-fall behavior, Plucky/Furrball flight, animation, and damage/death remain unsupported. Do not infer these behaviors as implemented.
+
 ## P2 controller-action integration gate (2027-01-02)
 
 The co-op RAM map reserves separate P2 input snapshots at `$6000` (`CoopP2JoypadDown`, newly pressed buttons) and `$6001` (`CoopP2JoypadCur`, held buttons). The only live P2 action helper currently consumes `CoopP2JoypadCur` for LEFT/RIGHT movement. It does not read the P2 edge-triggered byte and has no A-button/jump path.
