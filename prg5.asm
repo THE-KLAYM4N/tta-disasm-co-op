@@ -11250,7 +11250,6 @@ CoopP2ProbeVerticalGeometry_PRG5:
 	sta CoopP2CollBottomLeftTile
 	sta CoopP2CollBottomRightTile
 	sta CoopP2CollTopTile
-	lda #$00
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottom
 	bcs CoopP2ProbeVerticalGeometry_BottomOOB
