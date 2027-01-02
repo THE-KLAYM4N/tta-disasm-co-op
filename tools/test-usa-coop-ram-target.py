@@ -91,11 +91,11 @@ shared_hook_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_hook_end = prg7.index(".endif", shared_hook_start)
 shared_hook = prg7[shared_hook_start:shared_hook_end]
 probe_call = shared_hook.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
-probe_bank = shared_hook.rfind("lda #$3B", 0, probe_call)
+probe_bank = shared_hook.rfind("lda #$3A", 0, probe_call)
 probe_load = shared_hook.rfind("jsr LoadPRGBank", 0, probe_call)
 probe_restore = shared_hook.find("jsr RestorePRGBank", probe_call)
 assert probe_bank >= 0 and probe_load > probe_bank and probe_restore > probe_call, (
-    "P2 geometry sampler must run with PRG5 bank $3B mapped and restore the caller bank"
+    "P2 geometry sampler must map $3B at $A000 via $3A/$3B and restore the caller bank"
 )
 assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
     "P2 geometry adapter must remain in the isolated PRG5 helper bank"
