@@ -249,3 +249,8 @@ The current source is authoritative where earlier historical notes in this docum
 ## Current implementation boundary (2027-01-02)
 
 The USA co-op branch has a 39-byte expanded PRG-RAM state window (`$6000-$6026`), a P2 spawn initializer in PRG1, independent one-pixel horizontal movement, an isolated fixed-point Y integrator, and a PRG5 geometry sampler covering bottom-middle, bottom-left, bottom-right, underneath, and top-middle. The geometry sampler does not yet resolve collisions; the Y integrator is not wired into the live frame path. Camera midpoint, P2 rendering/OAM, independent health/HUD, transformations, and the complete character state machine remain unimplemented. The stock retail TLROM-03 board does not provide PRG-RAM, so the expanded NES 2.0 co-op target requires compatible hardware/emulator configuration.
+
+
+### Probe data extension (2027-01-02)
+
+The USA co-op P2 geometry result window now extends through $6028 (41 bytes total). Bottom-left and bottom-right tile IDs are retained at $6027/$6028 only for in-bounds probes; OOB results clear the associated tile-ID byte and set bit 7 in the collision-type byte. This is observation data only; no hazard-aware landing response is enabled.
