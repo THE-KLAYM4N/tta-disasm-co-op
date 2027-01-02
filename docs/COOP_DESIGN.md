@@ -316,3 +316,10 @@ The original P1 death pipeline has two distinct layers. `KillPlayer` clears P1 H
 This confirms that simply routing P2 death into `KillPlayer` or the P1 death fade-out would be unsafe: those routines operate on P1 globals, clear `CurHP`, mutate `PlayerMode`, and consume the shared `NumLives` / game-mode transition. P2 must first have an independent death animation/state and a deliberate team policy at the point where a death would be committed.
 
 The co-op design deliberately leaves that policy unresolved rather than silently choosing one: (a) shared team life consumed on either player's death, with a defined survivor/respawn rule; (b) independent player lives, requiring a new counter and HUD/map/Game Over semantics; or (c) revive/respawn without consuming a life. Until a choice is made, P2 death timers remain reserved and disconnected, and no P2 collision may call `KillPlayer`, set `PlayerDeathFlag`, modify `NumLives`, or write P1 game-mode state.
+
+
+## P2 controller-action integration gate (2027-01-02)
+
+The co-op RAM map reserves separate P2 input snapshots at `$6000` (`CoopP2JoypadDown`, newly pressed buttons) and `$6001` (`CoopP2JoypadCur`, held buttons). The only live P2 action helper currently consumes `CoopP2JoypadCur` for LEFT/RIGHT movement. It does not read the P2 edge-triggered byte and has no A-button/jump path.
+
+P1's jump path is not a single constant assignment: it checks the newly pressed A bit, requires grounded state (with separate wall-jump and quicksand branches), derives the initial Y velocity from horizontal speed, and selects a character-specific jump table. P2's character-specific jump therefore cannot safely be implemented by merely copying one P1 velocity constant. It needs independent grounded/wall/quicksand state and a deliberate mapping for Buster/Dizzy and their star forms. Until the P2 collision response and those states exist, `CoopP2JoypadDown` remains reserved and no P2 jump is synthesized.
