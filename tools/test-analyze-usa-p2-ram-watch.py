@@ -49,6 +49,23 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("unexpected CSV header", result.stderr)
 
+    def test_rejects_invalid_bank_without_traceback(self):
+        result = self.run_analyzer(HEADER + "1,$8000,not-a-bank,$00,$05E3,$01\n")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("invalid prg_bank_8k", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_rejects_missing_field_without_traceback(self):
+        result = self.run_analyzer(HEADER + "1,$8000,,$00,$05E3\n")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("invalid value", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_rejects_out_of_range_bank(self):
+        result = self.run_analyzer(HEADER + "1,$8000,16,$00,$05E3,$01\n")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("PRG bank outside 0..15", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
