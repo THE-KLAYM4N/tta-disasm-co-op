@@ -234,7 +234,7 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr Resto
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
-p2_move_end = prg1.index("\n;Integrate P2's signed 4.4 Y velocity", p2_move_start)
+p2_move_end = prg1.index("\n;Initialize P2's dedicated state", p2_move_start)
 p2_move = prg1[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
@@ -664,7 +664,7 @@ assert probe.index("lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.i
 assert probe.index("\n\tsta CoopP2CollBottom\n") < probe.index("\n\tsty CoopP2CollBottomTile\n") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("\n\tsta CoopP2CollTop\n") < probe.index("\n\tsty CoopP2CollTopTile\n")
 assert "bcc CoopP2ProbeVerticalGeometry_BottomLeft" in probe
 assert "bcc CoopP2ProbeVerticalGeometry_BottomRight" in probe
-assert "bcc CoopP2ProbeVerticalGeometry_Under" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
 assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
@@ -677,7 +677,7 @@ assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
 for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomRight"), ("$08", "CoopP2CollUnder")):
     assert f"lda #{index}\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
     assert field in probe and field in vars
-assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Under" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
 
