@@ -11241,6 +11241,9 @@ Demo3Data:
 ;P2 vertical geometry query; caller maps this PRG5 helper bank.
 .ifdef VER_COOP
 CoopP2ProbeVerticalGeometry_PRG5:
+	;Preserve the caller bank across nested level-data collision queries.
+	lda SaveBank
+	sta CoopP2SavedCallerBank
 	;Capture type, tile ID and OOB status for center and underneath probes.
 	;The query is side-effect-free: no special-tile pickup or destruction.
 	;Clear all retained tile IDs once before the probes. OOB samples then
@@ -11292,6 +11295,8 @@ CoopP2ProbeVerticalGeometry_TopInBounds:
 	bcs CoopP2ProbeVerticalGeometry_Done
 	sty CoopP2CollTopTile
 CoopP2ProbeVerticalGeometry_Done:
+	lda CoopP2SavedCallerBank
+	sta SaveBank
 	rts
 
 CoopP2GetCollisionTypeAtPosition:
