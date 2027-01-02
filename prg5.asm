@@ -11316,7 +11316,7 @@ CoopP2GetCollisionTypeAtPosition:
 
 
 ;Independent P2 signed 4.4 Y integrator. Kept in PRG5 with the P2 frame pass.
-CoopP2IntegrateY_PRG1:
+CoopP2IntegrateY_PRG5:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
 	cmp #$38
