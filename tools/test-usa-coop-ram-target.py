@@ -306,7 +306,7 @@ assert "lda #$35" in shared and "jsr LoadPRGBank" in shared, (
 )
 assert "jsr UpdatePlayerSharedFrame_USA_PRG2" in shared
 assert "UpdatePlayerSharedFrame_USA_PRG2:" in prg2
-assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared
+assert "lda #$3A" in shared and "jsr LoadPRGBank" in shared
 assert "lda #$32" in shared and "jsr LoadPRGBank" in shared
 assert "jsr CoopP2UpdateX_PRG1" in shared
 assert shared.index("jsr RestorePRGBank") < shared.index("lda #$32"), (
