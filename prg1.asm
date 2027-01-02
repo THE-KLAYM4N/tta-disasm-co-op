@@ -2199,7 +2199,18 @@ CoopP2ResolveTileLanding_PRG1:
 	beq CoopP2ResolveTileLanding_Exit
 	lda CoopP2Flags
 	and #$01
-	bne CoopP2ResolveTileLanding_Exit
+	beq CoopP2ResolveTileLanding_Airborne
+	;A grounded P2 must still have support beneath at least one lower corner.
+	jsr CoopP2CanLandOnTileSurface_PRG1
+	bcs CoopP2ResolveTileLanding_Exit
+	lda CoopP2Flags
+	and #$FE
+	sta CoopP2Flags
+	jmp CoopP2ResolveTileLanding_Exit
+CoopP2ResolveTileLanding_Airborne:
+	;Do not snap to a floor while the P2 jump impulse is still rising.
+	lda CoopP2YVel
+	bmi CoopP2ResolveTileLanding_Exit
 	jsr CoopP2CanLandOnTileSurface_PRG1
 	bcc CoopP2ResolveTileLanding_Exit
 	lda CoopP2Y
