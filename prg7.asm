@@ -6812,7 +6812,7 @@ UpdatePlayerSharedFrame_USA:
 	;Sample P2 geometry before P1 enters its collision pass. The query
 	;uses shared collision scratch, which P1 will repopulate afterward.
 	lda CoopModeFlag
-	ora CoopP2Mode
+	and CoopP2Mode
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	;Preserve the caller bank on the CPU stack across nested level-bank queries.
 	lda $8000
