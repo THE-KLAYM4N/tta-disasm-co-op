@@ -54,7 +54,7 @@ jobs:
           sudo install /tmp/asm6f/asm6f /usr/local/bin/asm6f
 
       - name: Assemble ROM
-        run: asm6f ${{ matrix.define }} tta.asm tta-${{ matrix.variant }}.nes
+        run: asm6f -l ${{ matrix.define }} tta.asm tta-${{ matrix.variant }}.nes tta-${{ matrix.variant }}.lst
 
       - name: Verify ROM header and size
         env:
@@ -83,5 +83,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tiny-toon-coop-${{ matrix.variant }}
-          path: tta-${{ matrix.variant }}.nes
+          path: |
+            tta-${{ matrix.variant }}.nes
+            tta-${{ matrix.variant }}.lst
           if-no-files-found: error
