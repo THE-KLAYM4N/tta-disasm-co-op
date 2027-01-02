@@ -337,3 +337,15 @@ The former three-point support predicate was repurposed in-place as `CoopP2CanLa
 Defined and host-tested the intended ordinary tile-landing candidate predicate matching P1's `HandlePlayerCollision_Down` / `CheckPlayerLand`: either in-bounds lower corner with collision type `>= $14`, and P2 Y low nibble in `$00-$05`. Out-of-bounds samples are rejected via the sampler's bit-7 marker. The first attempt to add a separate routine exceeded PRG1's remaining bank capacity. The implementation now reuses the same-sized slot occupied by the unused three-point support predicate, so the candidate check is executable without increasing PRG1 code size.
 
 This is deliberately not a complete landing resolver. P1 handles slopes through the underneath probe and slope tables before the ordinary corner path. Moving platforms are a separate enemy-array collision path, use P1-only scratch/state such as `PlatformXVel`, and may activate platform enemies. P2's platform state bytes are reserved but have no independent platform scan/response yet. Do not connect P2 vertical integration to this predicate as if it handled slopes or platforms.
+
+
+## P2 landing response contract (2027-01-02)
+
+The ordinary tile candidate predicate remains classification-only in ROM. A host-side response model now specifies the intended P2-only response once the resolver is integrated:
+
+- CoopP2Flags bit 0 is reserved as the P2 grounded flag; no existing code currently consumes this byte.
+- On a valid ordinary landing, Y is corrected exactly like P1's CheckPlayerLand: low nibble $00 means no integer correction, $01 moves up one pixel, and $02-$05 moves up two pixels.
+- P2 subpixel Y (CoopP2YLo) and vertical velocity (CoopP2YVelLo, CoopP2YVel) are cleared on landing. P2's 24-bit Y high byte is preserved.
+- Invalid candidates leave the entire P2 motion state unchanged.
+
+This is a contract/model, not yet executable ROM response code. The current frame wrapper only updates P2 horizontal motion and samples geometry; it does not integrate P2 Y, apply gravity, or process P2 A-button jump edges. Therefore connecting the response before a P2 airborne/jump state machine exists would not produce meaningful gameplay. The next implementation slice must establish P2 in-air/grounded transitions and gravity/jump ownership before the response is called. No P1 state or shared life/death state may be modified.
