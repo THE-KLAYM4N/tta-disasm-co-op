@@ -349,3 +349,16 @@ The ordinary tile candidate predicate remains classification-only in ROM. A host
 - Invalid candidates leave the entire P2 motion state unchanged.
 
 This is a contract/model, not yet executable ROM response code. The current frame wrapper only updates P2 horizontal motion and samples geometry; it does not integrate P2 Y, apply gravity, or process P2 A-button jump edges. Therefore connecting the response before a P2 airborne/jump state machine exists would not produce meaningful gameplay. The next implementation slice must establish P2 in-air/grounded transitions and gravity/jump ownership before the response is called. No P1 state or shared life/death state may be modified.
+
+
+## P2 basic vertical movement integration (2027-01-02)
+
+The USA co-op frame hook now runs an independent P2 vertical pass before sampling collision geometry, then resolves ordinary tile support after the fresh probe:
+
+- P2 initializes as Dizzy (character ID 2), and its grounded bit mirrors P1's spawn-time in-air state.
+- While grounded, only the P2 newly-pressed A bit starts a basic jump. The initial signed 4.4 Y velocity is $C8; gravity adds $05 each airborne frame, then the existing P2 24-bit Y integrator advances its own coordinate.
+- The resolver samples the new position. It only accepts ordinary lower-corner tiles while descending; landing applies P1's one/two-pixel correction and clears P2 fractional Y and vertical velocity.
+- A grounded P2 that loses support clears its own grounded bit and begins falling on the following frame.
+- Both update and resolver are gated by co-op mode and P2 activation. No P1 position, velocity, input, hurt/death, or life variables are modified.
+
+This is deliberately a basic jump/ordinary-tile movement slice, not full P1 physics parity: wall jumps, quicksand, water, Plucky flight, slopes, semisolids, moving platforms, and fall/death handling remain unimplemented. The first jump impulse currently uses the game's common base jump value; character-specific wall-jump and flight behavior is not ported. CI verifies assembly and source/host-model invariants, not emulator runtime behavior.
