@@ -103,6 +103,6 @@ This audit is a direct porting constraint: implement a P2-owned collision respon
 
 ## Expanded P2 vertical geometry sampling
 
-The PRG5 detection-only sampler now queries three existing collision-offset positions: bottom-middle ($00), underneath ($08), and top-middle ($01). It stores collision types at $6020, $6021, and $6024; center bottom/top retain their tile IDs at $6022-$6023. Bit 7 marks out-of-bounds on each stored collision-type byte. The underneath probe's tile ID is not retained.
+The PRG5 detection-only sampler now queries three existing collision-offset positions: bottom-middle ($00), underneath ($08), and top-middle ($01). It stores collision types at $6020, $6021, and $6024; center bottom/top retain their tile IDs at $6022-$6023. Bit 7 marks out-of-bounds on the two centerline collision-type bytes. The underneath probe stores only its collision type; its carry/OOB status and tile ID are not retained.
 
 The co-op PRG-RAM clear now covers $6000-$6026 (37 bytes), and the P2 state initializer clears $6002-$6024. This is still geometry sampling only: it does not resolve floor contact, slopes, ceiling contact, walls, spikes, or platforms, and is not connected to the game loop. The adapter must be called with PRG5 mapped.
