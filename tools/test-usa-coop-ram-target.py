@@ -34,11 +34,11 @@ ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "ldx #$24" in ram_init and "sta $6000,x" in ram_init, (
+assert "ldx #$26" in ram_init and "sta $6000,x" in ram_init, (
     "PRG-RAM helper must clear the complete 39-byte co-op state window ($6000-$6026)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
-    "PRG-RAM state clear must cover offsets $00-$24"
+    "PRG-RAM state clear must cover offsets $00-$26"
 )
 assert reset.index("jsr InitMMC3") < reset.index("jsr InitCoopPRGRAM_PRG4"), (
     "PRG-RAM must only be enabled after MMC3 initialization"
@@ -229,7 +229,7 @@ assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State
 )
 assert "lda #$33\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG1 helper bank"
 assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr RestorePRGBank"), (
-    "the PRG5 bank must be restored after the P2 initializer returns"
+    "the PRG1 bank must be restored after the P2 initializer returns"
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
