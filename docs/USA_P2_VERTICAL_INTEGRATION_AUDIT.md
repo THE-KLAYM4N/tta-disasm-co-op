@@ -135,3 +135,8 @@ The PRG5 source tail currently documents `$A5` bytes of free USA/EUR space befor
 ## Underneath-probe limitation (2027-01-02)
 
 The underneath query at index `$08` stores its collision type in `CoopP2CollUnder` but does not retain the query carry/OOB result. An attempted OOB encoding exceeded the available PRG5 bank capacity, so it was reverted rather than leaving the USA co-op ROM unbuildable. Bottom-middle and top-middle continue to retain OOB in bit 7. A future implementation must reclaim or relocate bank space before adding the underneath OOB bit or more probes.
+
+
+## Lower-side geometry probes and initializer relocation (2027-01-02)
+
+The P2 vertical sampler now issues the audited bottom-left (`$02`) and bottom-right (`$03`) queries in addition to bottom-middle (`$00`), underneath (`$08`), and top-middle (`$01`). The two side results are stored independently at `$6025` and `$6026`; each stores collision type in the low seven bits and sets bit 7 when the geometry query reports out-of-bounds. The PRG-RAM clear and P2 state initializer now cover `$6000-$6026` while preserving the physical P2 input bytes `$6000-$6001`. To make room, `InitCoopPlayer2State` was moved from PRG5 to PRG1's co-op helper tail; the fixed-bank spawn wrapper maps bank `$33`, calls the relocated routine, and restores the previous bank. This is still a geometry sampling milestone, not collision response: no landing/slope/ceiling/hazard/platform state machine is enabled, and P2 gravity remains disconnected from the frame loop.
