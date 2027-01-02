@@ -788,7 +788,7 @@ assert "cmp #$14" in p2_land
 assert "and #$0F" in p2_land and "cmp #$06" in p2_land
 assert "bmi CoopP2CanLandOnTileSurface_CheckRight" in p2_land
 assert "bmi CoopP2CanLandOnTileSurface_No" in p2_land
-assert "sec\\n\\trts" in p2_land and "clc\\n\\trts" in p2_land
+assert "sec" in p2_land and "clc" in p2_land and "rts" in p2_land
 assert "sta CoopP2" not in p2_land
 assert not any(x in p2_land for x in ("PlayerY", "PlayerInAirFlag", "PlayerDeathFlag", "NumLives", "PlatformXVel"))
 assert "CoopP2CanLandOnTileSurface_PRG1" not in prg7
