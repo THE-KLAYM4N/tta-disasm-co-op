@@ -10759,10 +10759,6 @@ InitCoopPRGRAM_PRG4_Clear:
 
 
 CoopP2UpdateX_PRG4:
-	lda CoopModeFlag
-	beq CoopP2UpdateX_PRG4_Exit
-	lda CoopP2Mode
-	beq CoopP2UpdateX_PRG4_Exit
 	lda CoopP2JoypadCur
 	and #JOY_LEFT
 	beq CoopP2UpdateX_PRG4_CheckRight
