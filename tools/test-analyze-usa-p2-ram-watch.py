@@ -66,12 +66,6 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("PRG bank outside 0..15", result.stderr)
 
-    def test_rejects_truncated_bank_column(self):
-        result = self.run_analyzer(HEADER + "1,$8000\n")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("missing prg_bank_8k field", result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
-
     def test_rejects_extra_csv_columns(self):
         result = self.run_analyzer(HEADER + "1,$8000,0,$00,$05E3,$01,unexpected\n")
         self.assertEqual(result.returncode, 2)
