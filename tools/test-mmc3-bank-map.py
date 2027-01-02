@@ -121,7 +121,7 @@ def reachable_bank_loads(root, preferred_path, definitions):
         # Follow direct JSR calls and direct JMP tail calls. Indirect JMP
         # operands are deliberately outside this static source-label graph.
         edges = re.findall(
-            r"(?mi)^\s*(?:jsr|jmp)\s+([A-Za-z_][A-Za-z0-9_]*)\\b", body
+            r"(?mi)^\s*(?:jsr|jmp)\s+([A-Za-z_][A-Za-z0-9_]*)\b", body
         )
         for called in edges:
             if called == "LoadPRGBank":
