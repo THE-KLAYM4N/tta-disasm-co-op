@@ -374,6 +374,8 @@ The ordinary tile candidate predicate remains classification-only in ROM. A host
 
 This is a contract/model, not yet executable ROM response code. The current frame wrapper only updates P2 horizontal motion and samples geometry; it does not integrate P2 Y, apply gravity, or process P2 A-button jump edges. Therefore connecting the response before a P2 airborne/jump state machine exists would not produce meaningful gameplay. The next implementation slice must establish P2 in-air/grounded transitions and gravity/jump ownership before the response is called. No P1 state or shared life/death state may be modified.
 
+A trial ROM implementation of `CoopP2ApplyTileLanding_PRG1` was added after the candidate predicate, but the USA co-op assembler reported PRG1 bank overflow at the end of the executable tail. The helper was removed and the host-side response contract retained; the follow-up tooling test was restored to check the classification-only helper and host model. This confirms the existing listing measurement: PRG1 has no spare contiguous tail for a separate response routine. Do not retry by assuming the commented `$9D` free-space estimate is real. Any executable landing response now requires measured code relocation/compaction or a different bank placement, followed by all-variant CI builds.
+
 
 ## P2 jump-edge and vertical-code capacity audit (2027-01-02)
 
