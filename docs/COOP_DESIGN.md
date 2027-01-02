@@ -412,3 +412,22 @@ The successful USA co-op listing from CI run 53317617172 was inspected beyond th
 These measurements show that the immediately available tails in PRG1, PRG2, PRG4 and PRG5 are too small for a meaningful P2 vertical state machine. PRG7 is the fixed bank and is occupied through its interrupt vectors. Merely moving another short P2 helper between these bank tails will not create enough room; a viable next step must identify a substantial existing routine or data table with safe bank-independent call sites, or reclaim a genuinely unused region elsewhere. PRG6 is predominantly level/graphics data and is not assumed to be executable spare capacity.
 
 The listing also confirms that PRG4's co-op RAM initializer is at the very end of that bank and PRG5's ground-spike classifier is disconnected but already consumes its tail. Neither is silently treated as free space. No source relocation was made during this audit; the ROM code remains at the last known-good layout.
+
+
+## Full USA co-op PRG tail scan (2027-01-02)
+
+A second pass over the complete listing artifact from CI run 53318118873 checked all seven switchable 16 KiB PRG banks, not only the previously discussed PRG1/2/4/5/7 locations. The assembler location immediately before each bank's `.org $BFFF` marker is:
+
+| Source bank | Assembler location before marker | Bytes before marker |
+|---|---:|---:|
+| PRG0 ($31) | $BFE2 | 29 |
+| PRG1 ($32) | $BFFA | 5 |
+| PRG2 ($35) | $BFFD | 2 |
+| PRG3 ($36) | $BFF6 | 9 |
+| PRG4 ($37) | $BFFC | 3 |
+| PRG5 ($3B) | $BFF5 | 10 |
+| PRG6 ($3C) | $BFFE | 1 |
+
+The byte counts are the address distance to the reserved bank marker at $BFFF; they are not usable routine capacity unless that marker is preserved. PRG7 is fixed at $E000-$FFFF and its final bytes contain the build stamp and NMI/Reset/IRQ vectors. This confirms PRG0 has the largest switchable-bank tail, but 29 bytes is still insufficient for the planned P2 jump/air/landing state machine. PRG3's old comment about nine bytes is consistent with the listing; PRG6's old one-byte estimate is also consistent for the USA co-op variant.
+
+This scan is a placement audit only. No routine was moved and no gameplay wiring changed. The next relocation candidate must be selected by checking its full dependency set (callers, jump-table dispatch, data pointers, and mapper-bank assumptions), not just its byte length.
