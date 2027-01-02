@@ -11251,50 +11251,45 @@ CoopP2ProbeVerticalGeometry_PRG5:
 	sta CoopP2CollBottomRightTile
 	sta CoopP2CollTopTile
 	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollBottom
 	bcc CoopP2ProbeVerticalGeometry_BottomInBounds
 	ora #$80
+CoopP2ProbeVerticalGeometry_BottomInBounds:
 	sta CoopP2CollBottom
 	bcs CoopP2ProbeVerticalGeometry_BottomLeft
-CoopP2ProbeVerticalGeometry_BottomInBounds:
 	sty CoopP2CollBottomTile
 CoopP2ProbeVerticalGeometry_BottomLeft:
 	lda #$02
 	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollBottomLeft
 	bcc CoopP2ProbeVerticalGeometry_BottomLeftInBounds
 	ora #$80
+CoopP2ProbeVerticalGeometry_BottomLeftInBounds:
 	sta CoopP2CollBottomLeft
 	bcs CoopP2ProbeVerticalGeometry_BottomRight
-CoopP2ProbeVerticalGeometry_BottomLeftInBounds:
 	sty CoopP2CollBottomLeftTile
 CoopP2ProbeVerticalGeometry_BottomRight:
 	lda #$03
 	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollBottomRight
 	bcc CoopP2ProbeVerticalGeometry_BottomRightInBounds
 	ora #$80
+CoopP2ProbeVerticalGeometry_BottomRightInBounds:
 	sta CoopP2CollBottomRight
 	bcs CoopP2ProbeVerticalGeometry_Underneath
-CoopP2ProbeVerticalGeometry_BottomRightInBounds:
 	sty CoopP2CollBottomRightTile
 CoopP2ProbeVerticalGeometry_Underneath:
 	lda #$08
 	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollUnder
 	bcc CoopP2ProbeVerticalGeometry_UnderInBounds
 	ora #$80
-	sta CoopP2CollUnder
 CoopP2ProbeVerticalGeometry_UnderInBounds:
+	sta CoopP2CollUnder
 CoopP2ProbeVerticalGeometry_Top:
 	lda #$01
 	jsr CoopP2GetCollisionTypeAtPosition
-	sta CoopP2CollTop
 	bcc CoopP2ProbeVerticalGeometry_TopInBounds
 	ora #$80
+CoopP2ProbeVerticalGeometry_TopInBounds:
 	sta CoopP2CollTop
 	bcs CoopP2ProbeVerticalGeometry_Done
-CoopP2ProbeVerticalGeometry_TopInBounds:
 	sty CoopP2CollTopTile
 CoopP2ProbeVerticalGeometry_Done:
 	rts
