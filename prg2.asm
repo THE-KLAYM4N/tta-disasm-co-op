@@ -6490,6 +6490,33 @@ UpdatePlayerSharedFrame_USA_PRG2_Exit:
 	rts
 .endif
 
+;Return carry set when either P2 lower corner overlaps a ground spike
+;($94/$96) at Y's lower nibble >= $08. P2 attack semantics are not wired
+;yet, so this deliberately does not grant spin-attack immunity.
+.ifdef VER_COOP
+CoopP2HasGroundSpikeHazard_PRG2:
+	lda CoopP2CollBottomLeftTile
+	cmp #$94
+	beq CoopP2HasGroundSpikeHazard_CheckY
+	cmp #$96
+	beq CoopP2HasGroundSpikeHazard_CheckY
+	lda CoopP2CollBottomRightTile
+	cmp #$94
+	beq CoopP2HasGroundSpikeHazard_CheckY
+	cmp #$96
+	bne CoopP2HasGroundSpikeHazard_Safe
+CoopP2HasGroundSpikeHazard_CheckY:
+	lda CoopP2Y
+	and #$0F
+	cmp #$08
+	bcc CoopP2HasGroundSpikeHazard_Safe
+	sec
+	rts
+CoopP2HasGroundSpikeHazard_Safe:
+	clc
+	rts
+.endif
+
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$16 bytes of free space available
