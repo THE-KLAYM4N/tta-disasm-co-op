@@ -54,6 +54,11 @@ jobs:
           make -C /tmp/asm6f
           sudo install /tmp/asm6f/asm6f /usr/local/bin/asm6f
 
+      - name: Verify pinned ASM6F layout directives
+        run: |
+          asm6f tools/asm6f-layout-fixture.asm /tmp/asm6f-layout-fixture.bin
+          python3 tools/test-asm6f-layout-fixture.py /tmp/asm6f-layout-fixture.bin
+
       - name: Assemble ROM
         run: asm6f -l ${{ matrix.define }} tta.asm tta-${{ matrix.variant }}.nes tta-${{ matrix.variant }}.lst
 
