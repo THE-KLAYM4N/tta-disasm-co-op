@@ -787,3 +787,46 @@ assert ";$9D bytes of free space available" in prg1
 print("USA co-op executable bank placement guards: OK")
 
 
+
+
+# Audit the original P1 ground-spike contract before implementing P2 hazards.
+# Both lower corner samples are checked; tile IDs $94/$96 are hazardous only
+# outside spin attack and once the player's Y sub-tile offset reaches $08.
+spike_start = prg0.index("CheckPlayerSpikeCollision:")
+spike_end = prg0.index("\nCheckPlayerLand:", spike_start)
+spike = prg0[spike_start:spike_end]
+for token in (
+    "lda PlayerSpinAttackMode",
+    "cpy #$96",
+    "cpy #$94",
+    "lda PlayerY",
+    "and #$0F",
+    "cmp #$08",
+    "bcc CheckPlayerSpikeCollision_Exit",
+    "sta PlayerDeathFlag",
+):
+    assert token in spike, f"P1 ground-spike policy changed: {token}"
+down_start = prg0.index("HandlePlayerCollision_Down:")
+down_end = prg0.index("\nCheckPlayerSpikeCollision:", down_start)
+down = prg0[down_start:down_end]
+assert down.count("jsr CheckPlayerSpikeCollision") == 2, (
+    "P1 must check both lower-corner samples for ground spikes"
+)
+assert "lda #$02\n\tjsr PlayerGetCollisionType" in down
+assert "lda #$03\n\tjsr PlayerGetCollisionType" in down
+
+# P2 already retains both corner tile IDs. Keep this sampler observation-only:
+# a future P2 hazard classifier must use CoopP2Y's low nibble and a dedicated
+# P2 attack state, not P1's PlayerY/PlayerSpinAttackMode.
+p2_sampler_start = prg5.index("CoopP2ProbeVerticalGeometry_PRG5:")
+p2_sampler_end = prg5.index("\nCoopP2GetCollisionTypeAtPosition:", p2_sampler_start)
+p2_sampler = prg5[p2_sampler_start:p2_sampler_end]
+for token in (
+    "sta CoopP2CollBottomLeftTile",
+    "sta CoopP2CollBottomRightTile",
+):
+    assert token in p2_sampler, f"P2 lower-corner tile capture missing: {token}"
+assert "CheckPlayerSpikeCollision" not in p2_sampler
+assert "PlayerDeathFlag" not in p2_sampler
+assert "PlayerSpinAttackMode" not in p2_sampler
+print("USA P2 ground-spike policy source audit: OK")
