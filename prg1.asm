@@ -2187,7 +2187,7 @@ CoopP2ResolveTileLanding_PRG1:
 	lda CoopP2Flags
 	and #$FE
 	sta CoopP2Flags
-	jmp CoopP2ResolveTileLanding_Exit
+	rts
 CoopP2ResolveTileLanding_Airborne:
 	;Do not snap to a floor while the P2 jump impulse is still rising.
 	lda CoopP2YVel
