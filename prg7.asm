@@ -6799,10 +6799,10 @@ InitPlayer_L_NoCoop:
 .ifdef VER_USA
 UpdatePlayerSharedFrame_USA:
 .ifdef VER_COOP
-	;Run shared effects in PRG5, then restore before switching banks again.
-	lda #$3B
+	;Run shared effects in PRG4, then restore before switching banks again.
+	lda #$39
 	jsr LoadPRGBank
-	jsr UpdatePlayerSharedFrame_USA_PRG5
+	jsr UpdatePlayerSharedFrame_USA_PRG4
 	jsr RestorePRGBank
 	;Run isolated P2 horizontal helper from PRG1's code-only tail.
 	lda #$32
