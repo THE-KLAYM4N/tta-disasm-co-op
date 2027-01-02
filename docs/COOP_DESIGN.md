@@ -431,3 +431,22 @@ A second pass over the complete listing artifact from CI run 53318118873 checked
 The byte counts are the address distance to the reserved bank marker at $BFFF; they are not usable routine capacity unless that marker is preserved. PRG7 is fixed at $E000-$FFFF and its final bytes contain the build stamp and NMI/Reset/IRQ vectors. This confirms PRG0 has the largest switchable-bank tail, but 29 bytes is still insufficient for the planned P2 jump/air/landing state machine. PRG3's old comment about nine bytes is consistent with the listing; PRG6's old one-byte estimate is also consistent for the USA co-op variant.
 
 This scan is a placement audit only. No routine was moved and no gameplay wiring changed. The next relocation candidate must be selected by checking its full dependency set (callers, jump-table dispatch, data pointers, and mapper-bank assumptions), not just its byte length.
+
+
+## MMC3 PRG expansion feasibility audit (2027-01-02)
+
+The USA/EUR MMC3 path was inspected directly in `prg7.asm`:
+
+- `PRGBankSub` selects MMC3 PRG register 6 at $8000 and writes the requested 8 KiB bank number to $8001, then selects register 7 and writes the following bank number. The selected pair occupies $8000-$BFFF.
+- MMC3 PRG mode is left in mode 0 (register 6 at $8000-$9FFF, register 7 at $A000-$BFFF); the two final 8 KiB ROM banks are fixed at $C000-$DFFF and $E000-$FFFF. The existing `prg7.asm` source is the 16 KiB fixed region and contains the interrupt vectors at $FFFA-$FFFF.
+- The seven switchable source files `prg0.asm` through `prg6.asm` declare USA/EUR pairs $30/$31 through $3C/$3D. The current 128 KiB image therefore uses fourteen switchable 8 KiB banks and the final two 8 KiB banks for fixed PRG7. The Japan path is VRC4 and is not part of this USA co-op expansion proposal.
+
+A plausible *separate USA co-op only* expansion layout is a 256 KiB PRG image with sixteen 16 KiB slots:
+
+1. Keep the existing seven switchable 16 KiB source banks in slots 0-6 (8 KiB bank pairs 0-13).
+2. Insert one new 16 KiB switchable helper bank in slot 7 (8 KiB pair 14/15). It would be selected with MMC3 register-6 base bank $0E, which maps the pair $0E/$0F.
+3. Reserve seven 16 KiB filler slots (slots 8-14; 8 KiB banks 16-29) so the fixed bank remains at the end of a conventional 256 KiB PRG-ROM image.
+4. Keep the existing fixed `prg7.asm` image as the final 16 KiB slot (8 KiB banks 30/31), preserving the fixed code and vectors at $C000-$FFFF.
+5. Set the NES 2.0 PRG-ROM size to 16 units of 16 KiB (header byte 4 = $10; PRG size MSB nibble remains zero). CHR size and 8 KiB volatile PRG-RAM declaration remain unchanged.
+
+This is a layout proposal, not an implemented expansion. It still requires verification of ASM6F output ordering/padding syntax, all MMC3 register values and bank-save assumptions, the board's PRG address-line decoding, and emulator compatibility. A 256 KiB ROM plus PRG-RAM is not the stock TLROM-03 cartridge; it requires a compatible custom board or emulator configuration. Do not alter the legacy USA/EUR ROMs or the JPN/VRC4 build. Do not change the header alone: the PRG image must physically contain the expanded bank layout and keep PRG7 at the fixed end of the image.
