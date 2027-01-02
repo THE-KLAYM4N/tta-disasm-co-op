@@ -2191,7 +2191,8 @@ InitCoopPlayer2State_NoCarry:
 	sta CoopP2Y
 	lda PlayerYHi
 	sta CoopP2YHi
-	inc CoopP2Mode
+	lda #$01
+	sta CoopP2Mode
 	rts
 
 ;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
