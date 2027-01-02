@@ -911,3 +911,25 @@ assert "CoopP2JoypadCur" in p2_x
 assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
 print("USA P2 controller-action integration gate audit: OK")
+
+
+# P1's actual downward landing threshold is >= $14 at either lower corner;
+# P2's three-point >= $15 helper is intentionally only a conservative
+# support predicate and must not be mistaken for a full landing port.
+land_start = prg0.index("CheckPlayerLand:")
+land_end = prg0.index("CheckPlayerPlatformLand:", land_start)
+p1_land = prg0[land_start:land_end]
+assert "and #$0F" in p1_land and "cmp #$06" in p1_land
+assert "bcs SetPlayerGrounded_Exit" in p1_land
+collision_down_start = prg0.index("HandlePlayerCollision_Down:")
+collision_down_end = prg0.index("CheckPlayerSpikeCollision:", collision_down_start)
+p1_down = prg0[collision_down_start:collision_down_end]
+assert p1_down.count("cmp #$14") >= 2
+assert p1_down.count("bcs CheckPlayerLand") >= 2
+assert p1_down.index("lda #$02") < p1_down.index("lda #$03")
+p2_support_start = prg1.index("CoopP2HasFlatSolidSupport_PRG1:")
+p2_support_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_support_start)
+p2_support = prg1[p2_support_start:p2_support_end]
+assert p2_support.count("cmp #$15") == 3
+assert "CoopP2HasFlatSolidSupport_PRG1" not in prg7
+print("USA P2 landing-classification boundary audit: OK")
