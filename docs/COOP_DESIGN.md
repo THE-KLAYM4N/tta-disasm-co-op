@@ -393,7 +393,7 @@ A full tail scan of the same assembled USA co-op listing (`53324885421`) gives t
 | PRG3 | `$BFF5` | 9 |
 | PRG4 | `$BFFB` | 3 |
 | PRG5 | `$BFF4` | 10 |
-| PRG6 | `$BFFE` | 1 |
+| PRG6 | `$BFFD` | 1 |
 | Fixed PRG7 | `$FFEF` | 0 |
 
 This identifies PRG0 as the largest remaining append-only tail, but 22 bytes is still too small for the landing response. PRG5's 10-byte tail is also smaller than its 31-byte spike classifier, which already occupies code space there. These are USA co-op listing measurements only; other variants have different conditional tails.
