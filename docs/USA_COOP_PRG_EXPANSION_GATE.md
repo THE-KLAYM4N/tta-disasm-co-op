@@ -17,12 +17,11 @@ The earlier proposed 256 KiB layout is therefore only a possible architecture, n
 
 ## Required proof before changing the image
 
-1. Build a minimal ASM6F fixture that proves how `.org`, `.base`, `.fillvalue`, and `.dsb` affect emitted file offsets and padding. Do not infer file layout from CPU addresses alone.
-2. Build the proposed image and inspect its raw length and every 16 KiB boundary. Verify the fixed `prg7.asm` bytes, especially vectors at file offsets corresponding to `$FFFA-$FFFF`, are at the end of the PRG image.
-3. Inspect the emitted NES 2.0 header and verify declared PRG size equals the actual PRG payload length (excluding the 16-byte header and CHR payload).
-4. Enumerate all MMC3 register-6/7 writes, including `PRGBankSub`, `LoadPRGBank`, `RestorePRGBank`, and sound-bank switching. Prove that every selected bank number resolves to the intended physical bank and that no legacy bank constant aliases the new slot.
-5. Verify the selected emulator/flash-cart/custom board supports the expanded PRG capacity and the PRG-RAM configuration. A successful assembly alone is not hardware compatibility evidence.
-6. Run all USA/EUR/JPN assembly jobs and perform emulator runtime checks on the USA co-op target before calling the expansion usable.
+1. Build the proposed image and inspect its raw length and every 16 KiB boundary. Verify the fixed `prg7.asm` bytes, especially vectors at file offsets corresponding to `$FFFA-$FFFF`, are at the end of the PRG image.
+2. Inspect the emitted NES 2.0 header and verify declared PRG size equals the actual PRG payload length (excluding the 16-byte header and CHR payload).
+3. Enumerate all MMC3 register-6/7 writes, including `PRGBankSub`, `LoadPRGBank`, `RestorePRGBank`, and sound-bank switching. Prove that every selected bank number resolves to the intended physical bank and that no legacy bank constant aliases the new slot.
+4. Verify the selected emulator/flash-cart/custom board supports the expanded PRG capacity and the PRG-RAM configuration. A successful assembly alone is not hardware compatibility evidence.
+5. Perform emulator runtime checks on the USA co-op target before calling the expansion usable.
 
 ## Current safe boundary
 
@@ -38,17 +37,25 @@ The current `.github/workflows/build-roms.yml` assembles each variant with ASM6F
 
 For co-op it also checks the NES 2.0 identifier, mapper/mirroring flags, the volatile PRG-RAM declaration (`data[10] == $07`), and reserved header bytes. It explicitly requires `data[4] == $08`, so the current automated build contract rejects a 256 KiB PRG image. This is a useful guardrail, not proof of emulator or board compatibility.
 
-The workflow now checks out the immutable ASM6F revision `fd03633e7bf2612d7485280b291f9089197ae74b` before building the assembler. The pin was added in commit `d837a611`; its push-triggered workflow completed successfully (run 53321000345).
+The workflow checks out the immutable ASM6F revision `fd03633e7bf2612d7485280b291f9089197ae74b` before building the assembler. The pin was added in commit `d837a611`; its push-triggered workflow completed successfully (run 53321000345).
 
-## Pinned ASM6F directive semantics
+## Pinned ASM6F directive semantics and binary fixture
 
-Source inspection of `asm6f.c` at the pinned revision confirms the following implementation details:
+Source inspection of `asm6f.c` at the pinned revision confirms:
 
 - The first `.org` delegates to `.base` while the program counter is undefined. `.base` sets the assembler address counter; it does not itself emit padding.
 - A later `.org` delegates to `.pad`. `.pad` computes the difference between the requested address and the current address, then emits that many filler bytes.
 - `.dsb` evaluates its count and emits that many filler bytes.
 - `.fillvalue` changes the byte value used by the filler routine.
 
-This distinction matters for the proposed bank layout: `.base $C000` establishes a CPU address origin, while a later `.org $E000` pads forward in the output stream to the requested CPU address. It does not independently create an arbitrary file offset or a new physical bank. The source inspection establishes directive behavior, but it is not a substitute for the required assembled fixture and raw binary boundary checks.
+A minimal fixture now lives at `tools/asm6f-layout-fixture.asm`. CI assembles it using the pinned revision and checks the complete output with `tools/test-asm6f-layout-fixture.py`. The fixture starts at `$8000`, emits `$11`, advances to `$8004`, changes the fill value to `$A5`, emits two `.dsb` bytes, then changes the base to `$9000` and emits `$33`.
 
-The pinned revision's source also defines `.ORG`, `.BASE`, `.PAD`, `.DSB`, and `.FILLVALUE` as assembler directives. The fixture requirement remains open: no minimal assembled fixture or byte-for-byte output proof has yet been added.
+The observed and asserted eight-byte output is:
+
+```
+11 00 00 00 22 A5 A5 33
+```
+
+This proves that the `.org $8004` gap was emitted as three zero bytes, even though `.fillvalue $A5` is set later; the two `.dsb` bytes use the active `$A5` fill value. It also confirms that changing `.base` does not itself insert bytes. The first attempt expected `$FF` in the `.org` gap and failed; the corrected byte-for-byte test passed in CI.
+
+CI run 53322497661 for commit `771ba9c` completed all five jobs successfully: tooling validation and USA, EUR, JPN, and USA co-op builds. This proves the pinned assembler fixture and current ROM build checks pass together; it does not yet prove the expanded PRG layout or runtime compatibility.
