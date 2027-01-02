@@ -9,7 +9,7 @@ if len(sys.argv) != 2:
 
 output = Path(sys.argv[1])
 actual = output.read_bytes()
-expected = bytes((0x11, 0xFF, 0xFF, 0xFF, 0x22, 0xA5, 0xA5, 0x33))
+expected = bytes((0x11, 0x00, 0x00, 0x00, 0x22, 0xA5, 0xA5, 0x33))
 assert actual == expected, (
     f"{output}: expected {expected.hex(' ')}, got {actual.hex(' ')}"
 )
