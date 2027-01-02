@@ -2222,6 +2222,32 @@ CoopP2CanLandOnTileSurface_CheckY:
 CoopP2CanLandOnTileSurface_No:
 	clc
 	rts
+;Apply the ordinary flat-tile landing response after a positive candidate.
+;Preserve both fractional bytes and YHi, matching P1 CheckPlayerLand /
+;SetPlayerGrounded semantics. This helper remains disconnected from frame flow.
+CoopP2ApplyTileLanding_PRG1:
+	jsr CoopP2CanLandOnTileSurface_PRG1
+	bcc CoopP2ApplyTileLanding_No
+	lda CoopP2Y
+	and #$0F
+	beq CoopP2ApplyTileLanding_Grounded
+	cmp #$01
+	beq CoopP2ApplyTileLanding_AdjustOnce
+	dec CoopP2Y
+CoopP2ApplyTileLanding_AdjustOnce:
+	dec CoopP2Y
+CoopP2ApplyTileLanding_Grounded:
+	lda #$00
+	sta CoopP2YVel
+	lda CoopP2Flags
+	ora #$01
+	sta CoopP2Flags
+	sec
+	rts
+CoopP2ApplyTileLanding_No:
+	clc
+	rts
+
 CoopP2IntegrateY_PRG1:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
