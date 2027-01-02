@@ -786,7 +786,7 @@ p2_vertical_start = prg1.index("CoopP2UpdateVertical_PRG1:")
 p2_vertical_end = prg1.index("CoopP2ResolveTileLanding_PRG1:", p2_vertical_start)
 p2_vertical = prg1[p2_vertical_start:p2_vertical_end]
 for token in ("CoopP2Flags", "CoopP2JoypadDown", "and #JOY_A",
-              "lda #$C8", "sta CoopP2YVel", "sta CoopP2YVelLo",
+              "lda #$C8", "sta CoopP2YVel", "lda #$00\n\tsta CoopP2YVelLo",
               "adc #$05", "jsr CoopP2IntegrateY_PRG1"):
     assert token in p2_vertical, f"P2 vertical update missing {token}"
 assert not re.search(r"\b(PlayerY|PlayerYVel|PlayerInAirFlag|JoypadDown)\b", p2_vertical)
