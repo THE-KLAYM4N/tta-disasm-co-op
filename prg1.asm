@@ -2168,7 +2168,7 @@ CoopP2UpdateVerticalFrame_Sample:
 	pla
 	sta SaveBank
 	jsr CoopP2ResolveTileLanding_PRG1
-CoopP2UpdateVerticalFrame_Exit:
+CoopP2VertFrameExit:
 	rts
 
 CoopP2ResolveTileLanding_PRG1:
