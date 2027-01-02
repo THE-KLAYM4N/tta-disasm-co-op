@@ -674,6 +674,22 @@ for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomR
 assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
+# The first response-stage primitive is deliberately classification-only:
+# all three bottom samples must be in-bounds and at/above the audited flat
+# solid threshold. It must not move P2 or mutate grounded/velocity state.
+flat_start = prg1.index("CoopP2HasFlatSolidSupport_PRG1:")
+flat_end = prg1.index("CoopP2HasFlatSolidSupport_No:", flat_start)
+flat = prg1[flat_start:flat_end]
+for field in ("CoopP2CollBottom", "CoopP2CollBottomLeft", "CoopP2CollBottomRight"):
+    assert f"lda {field}" in flat
+assert flat.count("bmi CoopP2HasFlatSolidSupport_No") == 3
+assert flat.count("cmp #$15") == 3
+assert flat.count("bcc CoopP2HasFlatSolidSupport_No") == 3
+assert "sec\\n\\trts" in flat and "clc\\n\\trts" not in flat
+assert "jsr CoopP2HasFlatSolidSupport_PRG1" not in prg7
+print("USA P2 flat-solid support classifier guards: OK")
+
+
 
 # Guard the bank-window constraint and the isolated temporary bank swap.
 level_bank_start = prg7.index("LoadLevelPRGBank:")
