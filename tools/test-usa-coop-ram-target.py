@@ -140,6 +140,7 @@ p2_ram_symbols = {
     "CoopP2CollBottomRight": 0x6026,
     "CoopP2CollBottomLeftTile": 0x6027,
     "CoopP2CollBottomRightTile": 0x6028,
+    "CoopP2SavedCallerBank": 0x6029,
 }
 for symbol, address in p2_ram_symbols.items():
     line = next((line for line in vars.splitlines() if line.startswith(symbol + "\t")), "")
@@ -212,6 +213,12 @@ top_start = sampler.index("CoopP2ProbeVerticalGeometry_Top:", under_start)
 under_probe = sampler[under_start:top_start]
 assert "bcc CoopP2ProbeVerticalGeometry_UnderInBounds" in under_probe
 assert "ora #$80" in under_probe and "sta CoopP2CollUnder" in under_probe
+assert "lda SaveBank\n\tsta CoopP2SavedCallerBank" in sampler, (
+    "P2 sampler must preserve the caller bank before nested level collision queries"
+)
+assert "lda CoopP2SavedCallerBank\n\tsta SaveBank\n\trts" in sampler, (
+    "P2 sampler must restore the caller bank before returning to the fixed-bank wrapper"
+)
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
