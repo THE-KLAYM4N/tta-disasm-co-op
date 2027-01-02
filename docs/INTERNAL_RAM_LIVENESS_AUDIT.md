@@ -153,3 +153,13 @@ The repository includes `tools/usa-p2-ram-watch.lua`. It is an instrumentation s
 The script's host-side regression test (`tools/test-usa-p2-ram-watch.lua`) checks mirrored MMC3 register writes, both PRG modes, bank attribution, mode snapshots, periodic flushing, and cleanup. CI runs this regression test and checks both Lua files for syntax. CI does not run FCEUX itself and therefore does not produce a real gameplay trace.
 
 **Allocation gate remains closed** until a real FCEUX capture is reviewed and all runtime writes are either confirmed to be the one-time startup clear or explained as safe. Do not infer safety from a successful Lua unit test or from CI alone.
+
+### CSV trace triage
+
+After FCEUX finishes a capture, run the analyzer from the repository root:
+
+```sh
+python3 tools/analyze-usa-p2-ram-watch.py usa-p2-ram-watch.csv
+```
+
+The analyzer validates the CSV schema and watched address range, then summarizes writes by address, co-op mode, and writer PC / inferred PRG bank. Exit status is **1** when any write was captured (a conflict requiring investigation), **0** when no writes were captured, and **2** for malformed input or file errors. A zero-write result is explicitly not a proof for modes or paths that were not exercised. The regression test is `tools/test-analyze-usa-p2-ram-watch.py` and is run by CI; it tests CSV parsing and the conservative exit-status behavior, not emulator execution.
