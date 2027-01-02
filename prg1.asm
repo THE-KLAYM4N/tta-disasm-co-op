@@ -2213,6 +2213,22 @@ CoopP2HasFlatSolidSupport_PRG1:
 	bmi CoopP2HasFlatSolidSupport_No
 	cmp #$15
 	bcc CoopP2HasFlatSolidSupport_No
+	;Reject the two ground-spike tile IDs used by P1 before allowing support.
+	lda CoopP2CollBottomTile
+	cmp #$94
+	beq CoopP2HasFlatSolidSupport_No
+	cmp #$96
+	beq CoopP2HasFlatSolidSupport_No
+	lda CoopP2CollBottomLeftTile
+	cmp #$94
+	beq CoopP2HasFlatSolidSupport_No
+	cmp #$96
+	beq CoopP2HasFlatSolidSupport_No
+	lda CoopP2CollBottomRightTile
+	cmp #$94
+	beq CoopP2HasFlatSolidSupport_No
+	cmp #$96
+	beq CoopP2HasFlatSolidSupport_No
 	sec
 	rts
 CoopP2HasFlatSolidSupport_No:
