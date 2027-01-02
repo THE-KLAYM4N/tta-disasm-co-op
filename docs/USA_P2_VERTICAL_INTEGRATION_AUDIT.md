@@ -131,3 +131,8 @@ Implementation gate before enabling P2 gravity:
 5. Keep gravity disabled in the live frame path until all probe and response branches are in place and bank switching is wrapped with restoration of the previous PRG bank.
 
 The PRG5 source tail currently documents `$A5` bytes of free USA/EUR space before the bank marker. That is a source-layout estimate, not a substitute for an actual assembler result; any additions must be checked against the USA-co-op build and the fixed `$BFFF` bank marker.
+
+
+## Underneath-probe OOB preservation (2027-01-02)
+
+The compact P2 vertical sampler now preserves the geometry query's carry result for all three probes it currently performs. Bottom-middle and top-middle retain their collision type in the low seven bits and set bit 7 when the query reports out-of-bounds; the underneath probe at index `$08` now follows the same encoding in `CoopP2CollUnder` at `$6024`. This is a query-result improvement only: it does not add the missing bottom-left/bottom-right probes, landing or ceiling response, slope handling, hazards, or platform attachment. The P2 sampler remains disconnected from live vertical movement, so gravity is still gated off.
