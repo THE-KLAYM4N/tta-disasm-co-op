@@ -2261,6 +2261,40 @@ CoopP2IntegrateY_Positive:
 	adc CoopP2YHi
 	sta CoopP2YHi
 	rts
+
+;Advance P2's independent vertical state using the baseline P1 jump/gravity.
+;Bit 0 of CoopP2Flags means grounded. Special terrain/forms remain unsupported.
+CoopP2UpdateVertical_PRG1:
+	lda CoopModeFlag
+	beq CoopP2UpdateVertical_Exit
+	lda CoopP2Mode
+	beq CoopP2UpdateVertical_Exit
+	lda CoopP2Flags
+	and #$01
+	beq CoopP2UpdateVertical_Airborne
+	lda CoopP2JoypadDown
+	and #JOY_A
+	beq CoopP2UpdateVertical_Exit
+	lda #$C8
+	sta CoopP2YVel
+	lda CoopP2Flags
+	and #$FE
+	sta CoopP2Flags
+	jmp CoopP2UpdateVertical_Integrate
+CoopP2UpdateVertical_Airborne:
+	clc
+	lda CoopP2YVel
+	adc #$05
+	bmi CoopP2UpdateVertical_Store
+	cmp #$23
+	bcc CoopP2UpdateVertical_Store
+	lda #$23
+CoopP2UpdateVertical_Store:
+	sta CoopP2YVel
+CoopP2UpdateVertical_Integrate:
+	jsr CoopP2IntegrateY_PRG1
+CoopP2UpdateVertical_Exit:
+	rts
 .endif
 
 ;UNUSED SPACE
