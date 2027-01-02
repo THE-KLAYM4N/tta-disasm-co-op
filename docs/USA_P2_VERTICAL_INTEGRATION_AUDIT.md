@@ -2,15 +2,15 @@
 
 ## Confirmed data representation
 
-The P1 movement engine stores a world coordinate as three bytes and its signed 4.4 velocity as two bytes. In the Y-axis view, the relevant P1 addresses are:
+The P1 movement engine stores the world coordinate in three bytes and the signed 4.4 velocity in one byte. The adjacent `PlayerYVelLo` byte is not a second velocity fraction consumed by the movement integrator. In the Y-axis view, the relevant P1 addresses are:
 
 - `PlayerYLo = $68`: fractional coordinate byte.
 - `PlayerY = $69`: integer coordinate byte.
 - `PlayerYHi = $6A`: high world-coordinate byte.
-- `PlayerYVelLo = $6B`: fractional velocity byte.
-- `PlayerYVel = $6C`: signed 4.4 velocity byte.
+- `PlayerYVelLo = $6B`: adjacent state byte; P1 clears it in the wall-hit path, but the normal Y integrator does not read it.
+- `PlayerYVel = $6C`: signed 4.4 velocity byte used by the normal Y integrator.
 
-The co-op PRG-RAM layout mirrors that exact five-byte order for P2:
+The co-op PRG-RAM layout mirrors that five-byte address order for P2:
 
 - `CoopP2YLo = $6007`
 - `CoopP2Y = $6008`
@@ -18,7 +18,7 @@ The co-op PRG-RAM layout mirrors that exact five-byte order for P2:
 - `CoopP2YVelLo = $600A`
 - `CoopP2YVel = $600B`
 
-This makes the original `MovePlayerX_EntY` arithmetic reusable in principle: it expands the signed 4.4 velocity into a fractional addend, adds it to the low coordinate byte, then propagates carry/sign through the integer and high coordinate bytes. The existing P1 path selects Y by setting X to `$08`, relying on parallel indexed arrays. P2 must use its own explicit addresses rather than that indexed P1 alias.
+The original `MovePlayerX_EntY` arithmetic expands the single signed 4.4 velocity byte into a fractional addend, adds it to the low coordinate byte, then propagates carry/sign through the integer and high coordinate bytes. The P1 path selects Y by setting X to `$08`, relying on parallel indexed arrays. P2 must use its own explicit addresses rather than that indexed P1 alias.
 
 ## Physics constants and state ownership
 
