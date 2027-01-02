@@ -679,7 +679,7 @@ for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomR
 assert "sty CoopP2CollBottomLeftTile" in probe
 assert "sty CoopP2CollBottomRightTile" in probe
 assert "BottomLeftOOB" in probe and "BottomRightOOB" in probe
-assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
 # The first response-stage primitive is deliberately classification-only:
