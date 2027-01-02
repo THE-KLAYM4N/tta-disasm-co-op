@@ -877,4 +877,5 @@ CoopP2CollBottomLeft	.equ $6025
 CoopP2CollBottomRight	.equ $6026
 CoopP2CollBottomLeftTile	.equ $6027
 CoopP2CollBottomRightTile	.equ $6028
+CoopP2SavedCallerBank	.equ $6029
 .endif
