@@ -21,9 +21,9 @@ The fixed-bank `LoadPRGBank` wrapper saves the currently mapped bank from `$8000
 
 ## Temporary bank swaps make isolated helper code possible
 
-Before the P2 helper relocation, PRG1's USA/EUR source tail had `$D3` bytes of unused space. The 54-byte helper now consumes that tail, leaving `$9D` bytes. PRG1 is also the active level 1–3 data bank, so it must not remain mapped while a level 1–3 data lookup is required. However, fixed-bank PRG7 can temporarily map `$32/$33`, call an isolated helper at the end of PRG1, and restore the previously active bank before any level-data query. This is safe only when the helper uses no PRG1 level-data labels, does not call code/data that assumes the displaced level bank, and returns to a fixed-bank caller before restoration. The same principle can be used with PRG4's `$34/$35` pair, subject to the same isolation rules.
+Earlier source comments estimated PRG1's USA/EUR tail at `$D3` bytes before co-op additions and later labelled `$9D` bytes as remaining. Those comments are stale. The latest assembled USA co-op listing shows that PRG1's current tail ends at `$BFFA`, leaving only 5 bytes before its `$BFFF` bank marker. The current PRG1 tail contains the P2 horizontal helper, initializer, ordinary-tile candidate predicate, and fixed-point Y integrator. PRG4's `$62`-byte and PRG5's `$A5`-byte source comments are likewise historical estimates, not measured capacity. Fixed-bank PRG7 can temporarily map a switchable bank, call an isolated helper, and restore the prior bank before any level-data query, but the destination bank must have measured room and the helper must not access data displaced by that mapping.
 
-PRG4 is similarly occupied by the level 4–6 data bank, but its `$62`-byte USA tail may host small isolated helpers through the same temporary-swap pattern. PRG0 is the existing player engine and has only two declared USA tail bytes. PRG6 has one declared USA tail byte. PRG7 has only `$55` bytes of USA tail room. PRG5 has `$A5` bytes; it continues to host the P2 initializer and shared-frame effects.
+The latest listing also shows that PRG0 has 29 bytes, PRG2 has 2, PRG3 has 9, PRG4 has 3, PRG5 has 10, and PRG6 has 1 byte before their bank markers. The fixed PRG7 image reaches `$FFF0`, where the build-date header begins, so it has no free tail bytes in this build. These measured values supersede the source comments.
 
 ## Consequence for the next implementation step
 
@@ -39,7 +39,22 @@ A correct P2 vertical/collision implementation needs a bank-placement strategy, 
 - No emulator runtime validation performed.
 
 
-The P2 vertical geometry probe and its adapter now reside in the co-op-only PRG5 helper space rather than PRG1 or PRG4. This preserves PRG1's bank-size limit; the caller must map PRG4 around the query. The helper is not yet connected to the frame loop.
+The P2 vertical geometry probe and its adapter reside in the co-op-only PRG5 helper space rather than PRG1 or PRG4. The fixed-bank USA wrapper maps PRG5 (`$3B`) around the query and restores the previous bank afterwards. PRG4 is not involved in this geometry call. The probe remains observation-only and is not connected to a P2 vertical movement/landing frame.
 
 
-PRG4 proved too small once the probe was included. The probe and adapter now use PRG5's larger co-op helper tail; PRG4 only retains PRG-RAM initialization. The query caller must map PRG5 and restore the previous bank afterward.
+## Measured USA co-op tail capacity (workflow run 663)
+
+The ASM6F listing artifact from [workflow run 663](https://github.com/THE-KLAYM4N/tta-disasm-co-op/actions/runs/53312835952) for commit `c92fa3d57262f2cbc31409bb117a0dd1f27af43c` was inspected directly. The address shown is the assembler's current location immediately before `.org $BFFF`; free bytes are the gap up to (but excluding) the bank-marker byte.
+
+| Source | Bank marker | Last location before marker | Measured free bytes |
+|---|---:|---:|---:|
+| PRG0 | `$31` | `$BFE2` | 29 |
+| PRG1 | `$33` | `$BFFA` | 5 |
+| PRG2 | `$35` | `$BFFD` | 2 |
+| PRG3 | `$37` | `$BFF6` | 9 |
+| PRG4 | `$39` | `$BFFC` | 3 |
+| PRG5 | `$3B` | `$BFF5` | 10 |
+| PRG6 | `$3D` | `$BFFE` | 1 |
+| PRG7 (fixed) | — | `$FFF0` | 0 before the build-date/header block |
+
+This explains why the attempted vertical-frame implementation overflowed PRG1 and PRG4 despite apparently generous source comments. There is no tail-sized destination for the proposed resolver in the current layout. A future implementation needs a measured donor-routine relocation or code-size reduction; do not infer usable capacity from the commented `UNUSED SPACE` byte counts.
