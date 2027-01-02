@@ -885,3 +885,16 @@ assert "lda #$F4" in hud_hp, "zero HP must hide the original P1 HP sprites"
 assert "CoopP2Health" not in hud_hp, "P2 HP must not be drawn through the P1 HP slot"
 assert "sta CoopP2Health" not in p2_init, "P2 HP must remain zero from the dedicated clear, not a guessed assignment"
 print("USA P2 initial-health parity audit: OK")
+
+
+# P1 death consumes the shared retry counter only after the death sequence.
+# P2 must not be routed into this path until its team-life policy is explicit.
+player_death_start = prg0.index("PlayerDeathSub3_4_NoSecretBoss:")
+player_death_end = prg0.index("KillPlayer:", player_death_start)
+p1_death_commit = prg0[player_death_start:player_death_end]
+assert "lda NumLives" in p1_death_commit
+assert "beq PlayerDeathSub3_4_GameOver" in p1_death_commit
+assert "dec NumLives" in p1_death_commit
+assert "lda #$0F\\n\\tsta MainGameMode" in p1_death_commit
+assert "CoopP2" not in p1_death_commit, "P1 death commit must remain separate from P2 state"
+print("USA P2 death/shared-life integration gate audit: OK")
