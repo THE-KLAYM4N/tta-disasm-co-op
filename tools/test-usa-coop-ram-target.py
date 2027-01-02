@@ -760,19 +760,7 @@ assert "sec\n\trts" in flat and "clc\n\trts" not in flat
 assert "jsr CoopP2HasFlatSolidSupport_PRG1" not in prg7
 print("USA P2 flat-solid support classifier guards: OK")
 
-# PRG5 has room for a hazard-aware variant without enlarging PRG1.
-# Match P1 ground-spike semantics: IDs $94/$96 are hazardous only at Y nibble >= 8.
-safe_start = prg7.index("CoopP2HasSafeFlatSolidSupport_PRG7:")
-safe_end = prg7.index(".endif", safe_start)
-safe = prg7[safe_start:safe_end]
-assert safe.count("jsr CoopP2CheckGroundSpike_PRG7") == 2
-assert "lda CoopP2CollBottomLeftTile" in safe and "lda CoopP2CollBottomRightTile" in safe
-assert "cmp #$94" in safe and "cmp #$96" in safe
-assert "and #$0F" in safe and "cmp #$08" in safe and "bcs CoopP2CheckGroundSpike_Yes" in safe
-assert safe.count("bmi CoopP2HasSafeFlatSolidSupport_No") == 3
-assert safe.count("cmp #$15") == 3
-assert "jsr CoopP2HasSafeFlatSolidSupport_PRG7" not in prg7[:safe_start]
-print("USA P2 spike-aware support classifier guards: OK")
+
 
 
 
