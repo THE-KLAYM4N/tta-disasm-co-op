@@ -132,7 +132,6 @@ Implementation gate before enabling P2 gravity:
 
 The PRG5 source tail currently documents `$A5` bytes of free USA/EUR space before the bank marker. That is a source-layout estimate, not a substitute for an actual assembler result; any additions must be checked against the USA-co-op build and the fixed `$BFFF` bank marker.
 
+## Underneath-probe limitation (2027-01-02)
 
-## Underneath-probe OOB preservation (2027-01-02)
-
-The compact P2 vertical sampler now preserves the geometry query's carry result for all three probes it currently performs. Bottom-middle and top-middle retain their collision type in the low seven bits and set bit 7 when the query reports out-of-bounds; the underneath probe at index `$08` now follows the same encoding in `CoopP2CollUnder` at `$6024`. This is a query-result improvement only: it does not add the missing bottom-left/bottom-right probes, landing or ceiling response, slope handling, hazards, or platform attachment. The P2 sampler remains disconnected from live vertical movement, so gravity is still gated off.
+The underneath query at index `$08` stores its collision type in `CoopP2CollUnder` but does not retain the query carry/OOB result. An attempted OOB encoding exceeded the available PRG5 bank capacity, so it was reverted rather than leaving the USA co-op ROM unbuildable. Bottom-middle and top-middle continue to retain OOB in bit 7. A future implementation must reclaim or relocate bank space before adding the underneath OOB bit or more probes.
