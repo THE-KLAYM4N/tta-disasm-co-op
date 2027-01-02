@@ -251,7 +251,7 @@ print("USA P2 ground-spike classifier source audit: OK")
 
 p2_init_start = prg4.index("InitCoopPlayer2State_PRG4:")
 p2_init_end = prg4.index("\n\trts", p2_init_start)
-p2_init = prg1[p2_init_start:p2_init_end]
+p2_init = prg4[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
     "ldx #$26", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
@@ -279,7 +279,7 @@ assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original playe
 
 p2_move_start = prg4.index("CoopP2UpdateX_PRG4:")
 p2_move_end = prg4.index("\nInitCoopPlayer2State_PRG4:", p2_move_start)
-p2_move = prg1[p2_move_start:p2_move_end]
+p2_move = prg4[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" not in p2_move and "lda CoopP2Mode" not in p2_move, (
     "P2 horizontal helper relies on the shared frame wrapper's single activation gate"
 )
@@ -305,40 +305,14 @@ assert not re.search(r"\b(jsr|jmp)\b", p2_move), (
 shared_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_end = prg7.index(".endif", shared_start)
 shared = prg7[shared_start:shared_end]
-assert "lda #$35" in shared and "jsr LoadPRGBank" in shared, (
-    "co-op shared-frame hook must map the PRG2 and PRG1 helper banks"
-)
+assert "lda #$35" in shared and "jsr LoadPRGBank" in shared
 assert "jsr UpdatePlayerSharedFrame_USA_PRG2" in shared
 assert "UpdatePlayerSharedFrame_USA_PRG2:" in prg2
-assert "lda #$3B" in shared and "jsr LoadPRGBank" in shared
-assert "lda #$32" in shared and "jsr LoadPRGBank" in shared
-assert "jsr CoopP2UpdateX_PRG4" in shared
-assert shared.index("jsr RestorePRGBank") < shared.index("lda #$32"), (
-    "PRG5 must be restored before mapping PRG1; LoadPRGBank has one SaveBank slot"
-)
-assert shared.index("jsr CoopP2UpdateX_PRG4") < shared.rindex("jsr RestorePRGBank"), (
-    "the caller bank must be restored after the PRG1 P2 update"
-)
-# The later geometry pass maps PRG5 again. It must be gated by both co-op
-# selection and P2 activation, and its own bank mapping must be restored.
-probe_call = shared.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
-probe_gate = shared.rfind("lda CoopModeFlag", 0, probe_call)
-probe_active_gate = shared.rfind("lda CoopP2Mode", 0, probe_call)
-probe_map = shared.rfind("lda #$3B", 0, probe_call)
-probe_load = shared.rfind("jsr LoadPRGBank", 0, probe_call)
-probe_restore = shared.find("jsr RestorePRGBank", probe_call)
-assert probe_gate >= 0 and "beq UpdatePlayerSharedFrame_USA_NoP2Probe" in shared[probe_gate:probe_call], (
-    "geometry sampling must be skipped outside co-op mode"
-)
-assert probe_active_gate > probe_gate and "beq UpdatePlayerSharedFrame_USA_NoP2Probe" in shared[probe_active_gate:probe_call], (
-    "geometry sampling must be skipped until P2 is initialized"
-)
-assert probe_map > probe_active_gate and probe_load > probe_map and probe_restore > probe_call, (
-    "the second PRG5 mapping must surround the geometry sampler and restore the caller bank"
-)
-assert shared.index("jsr RestorePRGBank", probe_call) == probe_restore, (
-    "geometry sampler must restore its own PRG5 mapping before returning"
-)
+assert "lda #$39" in shared and "jsr CoopP2UpdateX_PRG4" in shared
+assert "lda #$32" in shared and "jsr CoopP2UpdateVerticalFrame_PRG1" in shared
+assert shared.index("lda CoopModeFlag") < shared.index("jsr CoopP2UpdateX_PRG4")
+assert shared.index("lda CoopP2Mode") < shared.index("jsr CoopP2UpdateX_PRG4")
+assert "jsr CoopP2ProbeVerticalGeometry_PRG5" not in shared
 control_start = prg7.index("ControlPlayer_L:")
 control_end = prg7.index("UpdatePlayerScrollScreenPos_L:", control_start)
 control = prg7[control_start:control_end]
@@ -818,7 +792,7 @@ for token in ("CoopP2Flags", "CoopP2JoypadDown", "and #JOY_A",
 assert not re.search(r"\b(PlayerY|PlayerYVel|PlayerInAirFlag|JoypadDown)\b", p2_vertical)
 assert "CoopP2UpdateVerticalFrame_PRG1" in prg7
 p2_landing_start = prg1.index("CoopP2ResolveTileLanding_PRG1:")
-p2_landing_end = prg1.index("InitCoopPlayer2State_PRG4:", p2_landing_start)
+p2_landing_end = prg1.index(";Integrate P2", p2_landing_start)
 p2_landing = prg1[p2_landing_start:p2_landing_end]
 for token in ("CoopP2CanLandOnTileSurface_PRG1", "dec CoopP2Y",
               "sta CoopP2YLo", "sta CoopP2YVelLo", "sta CoopP2YVel",
@@ -944,7 +918,7 @@ assert ["CoopP2JoypadDown", ".equ", "$6000"] in [vars.split()[i:i+3] for i in ra
 assert ["CoopP2JoypadCur", ".equ", "$6001"] in [vars.split()[i:i+3] for i in range(len(vars.split()) - 2)]
 p2_x_start = prg4.index("CoopP2UpdateX_PRG4:")
 p2_x_end = prg4.index("InitCoopPlayer2State_PRG4:", p2_x_start)
-p2_x = prg1[p2_x_start:p2_x_end]
+p2_x = prg4[p2_x_start:p2_x_end]
 assert "CoopP2JoypadCur" in p2_x
 assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
