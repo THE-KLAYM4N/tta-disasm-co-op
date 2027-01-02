@@ -34,6 +34,8 @@ def analyze(path):
             value = number(row["value"], "value", line)
             mode = number(row["coop_mode"], "coop_mode", line)
             bank_text = row["prg_bank_8k"]
+            if bank_text is None:
+                raise ValueError(f"line {line}: missing prg_bank_8k field")
             bank = number(bank_text, "prg_bank_8k", line) if bank_text else None
             if frame < 0:
                 raise ValueError(f"line {line}: frame must be non-negative")
