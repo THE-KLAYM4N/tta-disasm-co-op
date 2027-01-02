@@ -2136,80 +2136,64 @@ MainGameCHRBankTable:
 .ifdef VER_COOP
 ; Isolated P2 horizontal helper in PRG1's executable tail.
 ; PRG7 maps $32/$33 only for this call and restores the active level bank.
-
-;P2's first independent vertical pass: A-edge jump while grounded, gravity,
-;and signed 4.4 integration. Ground/collision response runs after the probe.
-CoopP2UpdateVerticalFrame_PRG1:
-	lda CoopP2Flags
-	and #$01
-	beq CoopP2UpdateVertical_Airborne
-	lda CoopP2JoypadDown
-	and #JOY_A
-	beq CoopP2UpdateVerticalFrame_Sample
-	lda #$00
-	sta CoopP2Flags
-	lda #$C8
-	sta CoopP2YVel
-	sta CoopP2YVelLo
-CoopP2UpdateVertical_Airborne:
-	lda CoopP2YVel
+CoopP2UpdateX_PRG1:
+	lda CoopModeFlag
+	beq CoopP2UpdateX_PRG1_Exit
+	lda CoopP2Mode
+	beq CoopP2UpdateX_PRG1_Exit
+	lda CoopP2JoypadCur
+	and #JOY_LEFT
+	beq CoopP2UpdateX_PRG1_CheckRight
+	sec
+	lda CoopP2X
+	sbc #$01
+	sta CoopP2X
+	bcs CoopP2UpdateX_PRG1_Exit
+	dec CoopP2XHi
+	rts
+CoopP2UpdateX_PRG1_CheckRight:
+	lda CoopP2JoypadCur
+	and #JOY_RIGHT
+	beq CoopP2UpdateX_PRG1_Exit
 	clc
-	adc #$05
-	sta CoopP2YVel
-	jsr CoopP2IntegrateY_PRG1
-CoopP2UpdateVerticalFrame_Sample:
-	;Sample the post-integration P2 position in PRG5.
-	lda SaveBank
-	pha
-	lda #$3B
-	jsr LoadPRGBank
-	jsr CoopP2ProbeVerticalGeometry_PRG5
-	jsr RestorePRGBank
-	pla
-	sta SaveBank
-	jsr CoopP2ResolveTileLanding_PRG1
-CoopP2VertFrameExit:
-	rts
-
-CoopP2ResolveTileLanding_PRG1:
-	lda CoopP2Flags
-	and #$01
-	beq CoopP2ResolveTileLanding_Airborne
-	;A grounded P2 must still have support beneath at least one lower corner.
-	jsr CoopP2CanLandOnTileSurface_PRG1
-	bcs CoopP2ResolveTileLanding_Exit
-	lda CoopP2Flags
-	and #$FE
-	sta CoopP2Flags
-	rts
-CoopP2ResolveTileLanding_Airborne:
-	;Do not snap to a floor while the P2 jump impulse is still rising.
-	lda CoopP2YVel
-	bmi CoopP2ResolveTileLanding_Exit
-	jsr CoopP2CanLandOnTileSurface_PRG1
-	bcc CoopP2ResolveTileLanding_Exit
-	lda CoopP2Y
-	and #$0F
-	beq CoopP2ResolveTileLanding_ClearMotion
-	cmp #$01
-	beq CoopP2ResolveTileLanding_CorrectOne
-	dec CoopP2Y
-CoopP2ResolveTileLanding_CorrectOne:
-	dec CoopP2Y
-CoopP2ResolveTileLanding_ClearMotion:
-	lda #$00
-	sta CoopP2YLo
-	sta CoopP2YVelLo
-	sta CoopP2YVel
-	lda CoopP2Flags
-	ora #$01
-	sta CoopP2Flags
-CoopP2ResolveTileLanding_Exit:
+	lda CoopP2X
+	adc #$01
+	sta CoopP2X
+	bcc CoopP2UpdateX_PRG1_Exit
+	inc CoopP2XHi
+CoopP2UpdateX_PRG1_Exit:
 	rts
 
 
 ;Initialize P2's dedicated state after P1's level spawn is complete.
 ;Preserve physical P2 input bytes at $6000-$6001.
+InitCoopPlayer2State_PRG1:
+	ldx #$26
+	lda #$00
+InitCoopPlayer2State_Clear:
+	sta CoopP2XLo,x
+	dex
+	bpl InitCoopPlayer2State_Clear
+	lda PlayerXLo
+	sta CoopP2XLo
+	lda PlayerXHi
+	sta CoopP2XHi
+	clc
+	lda PlayerX
+	adc #$10
+	sta CoopP2X
+	bcc InitCoopPlayer2State_NoCarry
+	inc CoopP2XHi
+InitCoopPlayer2State_NoCarry:
+	lda PlayerYLo
+	sta CoopP2YLo
+	lda PlayerY
+	sta CoopP2Y
+	lda PlayerYHi
+	sta CoopP2YHi
+	lda #$01
+	sta CoopP2Mode
+	rts
 
 ;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
 ;This remains disconnected from the live frame path until collision response is complete.
