@@ -349,3 +349,12 @@ The ordinary tile candidate predicate remains classification-only in ROM. A host
 - Invalid candidates leave the entire P2 motion state unchanged.
 
 This is a contract/model, not yet executable ROM response code. The current frame wrapper only updates P2 horizontal motion and samples geometry; it does not integrate P2 Y, apply gravity, or process P2 A-button jump edges. Therefore connecting the response before a P2 airborne/jump state machine exists would not produce meaningful gameplay. The next implementation slice must establish P2 in-air/grounded transitions and gravity/jump ownership before the response is called. No P1 state or shared life/death state may be modified.
+
+
+## P2 jump-edge and vertical-code capacity audit (2027-01-02)
+
+Correction to the initial input-path inspection: P2's physical input snapshot is already connected. In USA co-op mode, the existing PRG7 ReadInput routine copies the newly-pressed mask from JoypadDown+1 to $6000 and the held mask from JoypadCur+1 to $6001. P2's horizontal helper consumes the held mask; a future jump handler should consume the edge mask's JOY_A bit. The input polling path itself does not need another controller read.
+
+A host-side model now verifies the intended basic jump contract: a newly pressed A starts a jump only when P2 is grounded, sets signed 4.4 Y velocity to $C8, and then applies the ordinary $05 gravity increment. Pressing A while airborne does not create a second jump.
+
+An attempted live 6502 implementation added independent jump/gravity, post-integration geometry sampling, support-loss handling, and tile landing response. Assembly exposed simultaneous bank-capacity overflows in PRG1 and PRG4. Those ROM edits were reverted to the last known-good build rather than leaving a broken co-op target. Consequently, the live ROM still has only P2 horizontal movement and geometry sampling; the jump-edge model is not connected to gameplay. A future implementation needs a measured relocation or code-size reduction before adding vertical code.
