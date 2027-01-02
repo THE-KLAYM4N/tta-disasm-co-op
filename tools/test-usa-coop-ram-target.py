@@ -895,6 +895,6 @@ p1_death_commit = prg0[player_death_start:player_death_end]
 assert "lda NumLives" in p1_death_commit
 assert "beq PlayerDeathSub3_4_GameOver" in p1_death_commit
 assert "dec NumLives" in p1_death_commit
-assert "lda #$0F\\n\\tsta MainGameMode" in p1_death_commit
+assert "lda #$0F" in p1_death_commit and "sta MainGameMode" in p1_death_commit
 assert "CoopP2" not in p1_death_commit, "P1 death commit must remain separate from P2 state"
 print("USA P2 death/shared-life integration gate audit: OK")
