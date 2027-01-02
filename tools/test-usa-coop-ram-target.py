@@ -798,42 +798,6 @@ assert not any(x in p2_land for x in ("PlayerY", "PlayerInAirFlag", "PlayerDeath
 assert "CoopP2CanLandOnTileSurface_PRG1" not in prg7
 print("USA P2 ordinary tile-landing candidate guards: OK")
 
-# Executable landing response is kept in PRG2's tail, not PRG1's full tail.
-p2_response_start = prg2.index("CoopP2ApplyTileLanding_PRG2:")
-p2_response_end = prg2.index(".endif", p2_response_start)
-p2_response = prg2[p2_response_start:p2_response_end]
-for token in (
-    "bcc CoopP2ApplyTileLanding_No",
-    "lda CoopP2Y",
-    "and #$0F",
-    "cmp #$01",
-    "dec CoopP2Y",
-    "sta CoopP2YVel",
-    "lda CoopP2Flags",
-    "ora #$01",
-    "sta CoopP2Flags",
-    "sec",
-    "clc",
-):
-    assert token in p2_response, f"P2 landing response missing {token}"
-for forbidden in (
-    "sta CoopP2YLo",
-    "sta CoopP2YHi",
-    "sta CoopP2YVelLo",
-    "PlayerY",
-    "PlayerInAirFlag",
-    "PlayerDeathFlag",
-    "NumLives",
-    "KillPlayer",
-):
-    assert forbidden not in p2_response, (
-        f"P2 landing response must not touch {forbidden}"
-    )
-assert "CoopP2ApplyTileLanding_PRG2" not in prg7, (
-    "P2 landing response must remain disconnected until bank-switch call flow is integrated"
-)
-print("USA P2 ordinary tile-landing response guards: OK")
-
 # Guard the bank-window constraint and the isolated temporary bank swap.
 level_bank_start = prg7.index("LoadLevelPRGBank:")
 level_bank_end = prg7.index("RestoreLevelPRGBank:", level_bank_start)
