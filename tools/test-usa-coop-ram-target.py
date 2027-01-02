@@ -935,21 +935,12 @@ assert "CoopP2HasFlatSolidSupport_PRG1" not in prg7
 print("USA P2 landing-classification boundary audit: OK")
 
 
-# P2 ordinary tile-landing candidate mirrors P1's lower-corner threshold,
-# but is intentionally not a complete slope/platform landing resolver.
-p2_land_start = prg1.index("CoopP2CanLandOnTileSurface_PRG1:")
-p2_land_end = prg1.index("CoopP2IntegrateY_PRG1:", p2_land_start)
-p2_land = prg1[p2_land_start:p2_land_end]
-assert p2_land.count("cmp #$14") == 2
-assert "bmi CoopP2CanLandOnTileSurface_CheckRight" in p2_land
-assert "bmi CoopP2CanLandOnTileSurface_No" in p2_land
-assert "and #$0F" in p2_land and "cmp #$06" in p2_land
-assert "sta CoopP2" not in p2_land
-assert not any(x in p2_land for x in ("PlayerY", "PlayerInAirFlag", "PlayerDeathFlag", "NumLives", "PlatformXVel"))
-assert "CoopP2CanLandOnTileSurface_PRG1" not in prg7
 
+
+# Host model for the P1 ordinary lower-corner landing threshold.
+# This defines the intended P2 predicate without allocating scarce ROM bytes.
 def p2_tile_land_candidate(left, right, y):
-    """Host model: bit 7 marks OOB; either corner >= $14 is enough."""
+    """Bit 7 marks OOB; either in-bounds corner >= $14 is enough."""
     left_ok = not (left & 0x80) and left >= 0x14
     right_ok = not (right & 0x80) and right >= 0x14
     return (left_ok or right_ok) and (y & 0x0F) < 0x06
@@ -960,4 +951,4 @@ assert not p2_tile_land_candidate(0x13, 0x13, 0x20)
 assert not p2_tile_land_candidate(0x94, 0x00, 0x20)
 assert not p2_tile_land_candidate(0x14, 0x00, 0x26)
 assert not p2_tile_land_candidate(0x00, 0x95, 0x21)
-print("USA P2 ordinary tile-landing candidate audit: OK")
+print("USA P2 ordinary tile-landing candidate model: OK")
