@@ -48,14 +48,14 @@ Source inspection of `asm6f.c` at the pinned revision confirms:
 - `.dsb` evaluates its count and emits that many filler bytes.
 - `.fillvalue` changes the byte value used by the filler routine.
 
-A minimal fixture now lives at `tools/asm6f-layout-fixture.asm`. CI assembles it using the pinned revision and checks the complete output with `tools/test-asm6f-layout-fixture.py`. The fixture starts at `$8000`, emits `$11`, advances to `$8004`, changes the fill value to `$A5`, emits two `.dsb` bytes, then changes the base to `$9000` and emits `$33`.
+A minimal fixture now lives at `tools/asm6f-layout-fixture.asm`. CI assembles it using the pinned revision and checks the complete output with `tools/test-asm6f-layout-fixture.py`. The fixture starts at `$8000`, emits `$11`, sets the fill value to `$A5`, advances to `$8004`, emits `$22` and two `.dsb` bytes, then changes the base to `$9000` and emits `$33`.
 
 The observed and asserted eight-byte output is:
 
 ```
-11 00 00 00 22 A5 A5 33
+11 A5 A5 A5 22 A5 A5 33
 ```
 
-This proves that the `.org $8004` gap was emitted as three zero bytes, even though `.fillvalue $A5` is set later; the two `.dsb` bytes use the active `$A5` fill value. It also confirms that changing `.base` does not itself insert bytes. The first attempt expected `$FF` in the `.org` gap and failed; the corrected byte-for-byte test passed in CI.
+This proves that `.org $8004` emits three filler bytes using the currently active `$A5` fill value, just like `.dsb 2`. Changing `.base` to `$9000` does not itself insert bytes. The initial fixture placed `.fillvalue` after `.org`, which only demonstrated default zero fill; moving it before `.org` exposed the active-fill behavior. The first run with this stronger fixture failed because the test still expected zeroes. The corrected byte-for-byte expectation is now `$A5` for all five filler bytes.
 
-CI run 53322497661 for commit `771ba9c` completed all five jobs successfully: tooling validation and USA, EUR, JPN, and USA co-op builds. This proves the pinned assembler fixture and current ROM build checks pass together; it does not yet prove the expanded PRG layout or runtime compatibility.
+CI run 53322497661 for commit `771ba9c` passed all five jobs with the earlier fixture. The strengthened active-fill fixture then exposed the incorrect expectation in run 53322641117; its test correction is in commit `b08e078`. CI for that correction is pending. This binary fixture verifies directive padding semantics only; it does not prove the expanded PRG layout or runtime compatibility.
