@@ -11318,30 +11318,6 @@ CoopP2GetCollisionTypeAtPosition:
 
 ;UNUSED SPACE
 
-.ifdef VER_COOP
-;USA shared per-frame effects moved here to free fixed-bank space.
-UpdatePlayerSharedFrame_USA_PRG5:
-	lda #$00
-	sta CameraShakeY
-	lda CameraShakeTimer
-	beq UpdatePlayerSharedFrame_USA_PRG5_NoShake
-	dec CameraShakeTimer
-	lda CameraShakeTimer
-	and #$02
-	sta CameraShakeY
-UpdatePlayerSharedFrame_USA_PRG5_NoShake:
-	lda #$01
-	sta BubbleSpawnTimer
-	lda PlayerMode
-	cmp #$01
-	bne UpdatePlayerSharedFrame_USA_PRG5_Exit
-	dec BubbleSpawnTimer
-	inc BubbleAnimTimer
-UpdatePlayerSharedFrame_USA_PRG5_Exit:
-	rts
-
-
-.endif
 
 
 ;.ifdef VER_JPN
