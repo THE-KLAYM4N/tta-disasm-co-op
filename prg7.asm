@@ -6804,6 +6804,11 @@ UpdatePlayerSharedFrame_USA:
 	jsr LoadPRGBank
 	jsr UpdatePlayerSharedFrame_USA_PRG2
 	jsr RestorePRGBank
+	;Both P2 passes share one activation gate.
+	lda CoopModeFlag
+	beq UpdatePlayerSharedFrame_USA_NoP2Probe
+	lda CoopP2Mode
+	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	;Run P2 horizontal movement from PRG4.
 	lda #$39
 	jsr LoadPRGBank
