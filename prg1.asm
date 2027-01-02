@@ -2205,39 +2205,19 @@ CoopP2HasFlatSolidSupport_PRG1:
 	bmi CoopP2HasFlatSolidSupport_No
 	cmp #$15
 	bcc CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomTile
-	jsr CoopP2IsGroundSpikeTile_PRG1
-	bcs CoopP2HasFlatSolidSupport_No
 	lda CoopP2CollBottomLeft
 	bmi CoopP2HasFlatSolidSupport_No
 	cmp #$15
 	bcc CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomLeftTile
-	jsr CoopP2IsGroundSpikeTile_PRG1
-	bcs CoopP2HasFlatSolidSupport_No
 	lda CoopP2CollBottomRight
 	bmi CoopP2HasFlatSolidSupport_No
 	cmp #$15
 	bcc CoopP2HasFlatSolidSupport_No
-	lda CoopP2CollBottomRightTile
-	jsr CoopP2IsGroundSpikeTile_PRG1
-	bcs CoopP2HasFlatSolidSupport_No
-	sec
-	rts
-CoopP2IsGroundSpikeTile_PRG1:
-	cmp #$94
-	beq CoopP2IsGroundSpikeTile_Yes
-	cmp #$96
-	beq CoopP2IsGroundSpikeTile_Yes
-	clc
-	rts
-CoopP2IsGroundSpikeTile_Yes:
 	sec
 	rts
 CoopP2HasFlatSolidSupport_No:
 	clc
 	rts
-
 CoopP2IntegrateY_PRG1:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
