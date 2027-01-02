@@ -10757,27 +10757,6 @@ InitCoopPRGRAM_PRG4_Clear:
 	bpl InitCoopPRGRAM_PRG4_Clear
 	rts
 
-;Run shared USA frame effects from this bank to free PRG5 sampler space.
-UpdatePlayerSharedFrame_USA_PRG4:
-	lda #$00
-	sta CameraShakeY
-	lda CameraShakeTimer
-	beq UpdatePlayerSharedFrame_USA_PRG4_NoShake
-	dec CameraShakeTimer
-	lda CameraShakeTimer
-	and #$02
-	sta CameraShakeY
-UpdatePlayerSharedFrame_USA_PRG4_NoShake:
-	lda #$01
-	sta BubbleSpawnTimer
-	lda PlayerMode
-	cmp #$01
-	bne UpdatePlayerSharedFrame_USA_PRG4_Exit
-	dec BubbleSpawnTimer
-	inc BubbleAnimTimer
-UpdatePlayerSharedFrame_USA_PRG4_Exit:
-	rts
-
 .endif
 
 
