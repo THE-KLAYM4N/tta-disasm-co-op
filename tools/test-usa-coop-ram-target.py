@@ -35,7 +35,7 @@ assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
 assert "ldx #$24" in ram_init and "sta $6000,x" in ram_init, (
-    "PRG-RAM helper must clear the complete 37-byte co-op state window ($6000-$6024)"
+    "PRG-RAM helper must clear the complete 39-byte co-op state window ($6000-$6026)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
     "PRG-RAM state clear must cover offsets $00-$24"
@@ -208,11 +208,11 @@ print("USA P2 isolated fixed-point Y integrator source audit: OK")
 
 print("USA P2 vertical fixed-point layout audit: OK")
 
-p2_init_start = prg5.index("InitCoopPlayer2State_PRG5:")
-p2_init_end = prg5.index(".endif", p2_init_start)
-p2_init = prg5[p2_init_start:p2_init_end]
+p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
+p2_init_end = prg1.index(".endif", p2_init_start)
+p2_init = prg1[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
-    "ldx #$22", "sta CoopP2XLo,x", "dex",
+    "ldx #$24", "sta CoopP2XLo,x", "dex",
     "bpl InitCoopPlayer2State_Clear",
 )), "P2 initialization must clear exactly the dedicated context without touching input bytes"
 assert "adc #$10" in p2_init and "sta CoopP2X" in p2_init, (
@@ -224,11 +224,11 @@ assert all(f"sta {symbol}" in p2_init for symbol in ("CoopP2YLo", "CoopP2Y", "Co
 wrapper_start = prg7.index("InitPlayer_L:")
 wrapper_end = prg7.index("ControlPlayer_L:", wrapper_start)
 wrapper = prg7[wrapper_start:wrapper_end]
-assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG5"), (
+assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG1"), (
     "P2 must be seeded only after P1 initialization has established its spawn"
 )
-assert "lda #$3B\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG5 helper bank"
-assert wrapper.index("jsr InitCoopPlayer2State_PRG5") < wrapper.index("jsr RestorePRGBank"), (
+assert "lda #$33\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG1 helper bank"
+assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr RestorePRGBank"), (
     "the PRG5 bank must be restored after the P2 initializer returns"
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
