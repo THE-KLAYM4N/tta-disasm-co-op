@@ -110,4 +110,4 @@ The co-op reset helper clears offsets `$00-$26` (39 bytes) at CPU `$6000-$6026`.
 
 ## Vertical geometry sampler update (2027-01-02)
 
-The co-op PRG5 geometry sampler now queries bottom-middle (`$00`), bottom-left (`$02`), bottom-right (`$03`), underneath (`$08`), and top-middle (`$01`) through the P2-coordinate adapter. All five probes preserve OOB in bit 7; only bottom-middle and top-middle retain tile IDs. This is query data only: there is still no P2-owned landing, ceiling, slope, spike, quicksand, or platform response, and gravity remains disconnected.
+The co-op PRG5 geometry sampler now queries bottom-middle (`$00`), bottom-left (`$02`), bottom-right (`$03`), underneath (`$08`), and top-middle (`$01`) through the P2-coordinate adapter. All five probes preserve OOB in bit 7, including the underneath sample; only bottom-middle and top-middle retain tile IDs. This is query data only: there is still no P2-owned landing, ceiling, slope, spike, quicksand, or platform response, and gravity remains disconnected.
