@@ -957,9 +957,9 @@ print("USA P2 ordinary tile-landing candidate model: OK")
 
 # Host model for the P2 landing response. P2 uses a dedicated flags byte:
 # bit 0 means grounded; landing snaps subpixel Y and vertical velocity to 0.
-def p2_apply_tile_landing(left, right, y_lo, y, y_hi, y_vel_lo, y_vel):
+def p2_apply_tile_landing(left, right, y_lo, y, y_hi, y_vel_lo, y_vel, flags=0):
     if not p2_tile_land_candidate(left, right, y):
-        return False, (y_lo, y, y_hi, y_vel_lo, y_vel, 0)
+        return False, (y_lo, y, y_hi, y_vel_lo, y_vel, flags)
     fraction = y & 0x0F
     if fraction == 0:
         pass
@@ -968,16 +968,18 @@ def p2_apply_tile_landing(left, right, y_lo, y, y_hi, y_vel_lo, y_vel):
     elif fraction < 6:
         y = (y - 2) & 0xFF
     else:
-        return False, (y_lo, y, y_hi, y_vel_lo, y_vel, 0)
-    return True, (0, y, y_hi, 0, 0, 1)
+        return False, (y_lo, y, y_hi, y_vel_lo, y_vel, flags)
+    # P1 CheckPlayerLand adjusts integer Y; SetPlayerGrounded clears
+    # only the signed Y velocity byte, not YLo or YVelLo.
+    return True, (y_lo, y, y_hi, y_vel_lo, 0, flags | 0x01)
 
 landed, state = p2_apply_tile_landing(0x14, 0x00, 0x80, 0x21, 0x00, 0x40, 0x10)
-assert landed and state == (0, 0x20, 0x00, 0, 0, 1)
+assert landed and state == (0x80, 0x20, 0x00, 0x40, 0, 1)
 landed, state = p2_apply_tile_landing(0x00, 0x15, 0x80, 0x25, 0x00, 0x40, 0x10)
-assert landed and state == (0, 0x23, 0x00, 0, 0, 1)
-landed, state = p2_apply_tile_landing(0x14, 0x00, 0x80, 0x20, 0x00, 0x40, 0x10)
-assert landed and state == (0, 0x20, 0x00, 0, 0, 1)
-landed, state = p2_apply_tile_landing(0x13, 0x00, 0x80, 0x21, 0x00, 0x40, 0x10)
-assert not landed and state[0] == 0x80 and state[3] == 0x40
+assert landed and state == (0x80, 0x23, 0x00, 0x40, 0, 1)
+landed, state = p2_apply_tile_landing(0x14, 0x00, 0x80, 0x20, 0x00, 0x40, 0x10, 0x80)
+assert landed and state == (0x80, 0x20, 0x00, 0x40, 0, 0x81)
+landed, state = p2_apply_tile_landing(0x13, 0x00, 0x80, 0x21, 0x00, 0x40, 0x10, 0x40)
+assert not landed and state == (0x80, 0x21, 0x00, 0x40, 0x10, 0x40)
 print("USA P2 landing response host model: OK")
 
