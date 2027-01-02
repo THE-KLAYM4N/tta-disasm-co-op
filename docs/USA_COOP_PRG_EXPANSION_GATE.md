@@ -94,3 +94,6 @@ In particular, physical bank \`$3A\` begins with marker \`$3A\`, while physical 
 The fixed-bank USA wrapper now loads base \`$3A\`, mapping physical \`$3A\` at \`$8000\` and sampler code in physical \`$3B\` at \`$A000\`. Nested level-bank loads then snapshot the stable \`$3A\` marker and restore the \`$3A/$3B\` pair, leaving the sampler executable at \`$A000\`. The sampler's existing stack preservation of the outer \`SaveBank\` remains necessary so the wrapper can finally restore its own caller.
 
 Static tooling now asserts this \`$3A/$3B\` window selection in both the MMC3 bank audit and the co-op RAM-target test. The assembled ROM boundary/vector check prints all 16 physical bank-start bytes. This fixes the identified source-level bank-window hazard; it is not an emulator runtime validation.
+
+
+CI run 53323567927 for commit `5a9be7a` passed all five jobs after the P2 sampler bank-window correction and the corresponding test updates. The USA co-op ROM reports physical bank-start bytes `30 C9 32 1C 34 A0 36 93 38 9D 3A BE 3C B3 54 00`; the co-op build and tooling validation both passed. No FCEUX runtime validation is claimed.
