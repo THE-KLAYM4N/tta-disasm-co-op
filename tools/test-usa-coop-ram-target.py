@@ -703,9 +703,9 @@ for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomR
     assert field in probe and field in vars
 assert "sty CoopP2CollBottomLeftTile" in probe
 assert "sty CoopP2CollBottomRightTile" in probe
-assert "CoopP2ProbeVerticalGeometry_BottomOOB:" in probe
+assert "CoopP2ProbeVerticalGeometry_BottomInBounds:" in probe
+assert "CoopP2ProbeVerticalGeometry_TopInBounds:" in probe
 assert "sta CoopP2CollBottomTile" in probe
-assert "CoopP2ProbeVerticalGeometry_TopOOB:" in probe
 assert "sta CoopP2CollTopTile" in probe
 clear_start = probe.index("sta CoopP2CollBottomTile")
 first_query = probe.index("jsr CoopP2GetCollisionTypeAtPosition")
@@ -718,10 +718,12 @@ assert probe.index("sta CoopP2CollTopTile", clear_start) < first_query
 assert probe[probe.index("sta CoopP2CollTopTile", clear_start):first_query].count("lda #$00") == 0, (
     "the initial zero accumulator should be reused as the first probe offset"
 )
-assert probe.index("bcs CoopP2ProbeVerticalGeometry_BottomOOB") < probe.index("sty CoopP2CollBottomTile")
-assert probe.index("bcs CoopP2ProbeVerticalGeometry_TopOOB") < probe.index("sty CoopP2CollTopTile")
-assert "BottomLeftOOB" in probe and "BottomRightOOB" in probe
-assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+for label in ("Bottom", "BottomLeft", "BottomRight", "Top"):
+    assert f"bcc CoopP2ProbeVerticalGeometry_{label}InBounds" in probe
+    assert f"sty CoopP2Coll{label if label == 'Top' else label + 'Tile'}" in probe
+assert probe.count("ora #$80") == 4
+assert "bcs CoopP2ProbeVerticalGeometry_Underneath" in probe
+assert "bcs CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
 # The first response-stage primitive is deliberately classification-only:
