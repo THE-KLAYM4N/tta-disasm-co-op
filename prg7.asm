@@ -6808,6 +6808,7 @@ UpdatePlayerSharedFrame_USA:
 	lda #$32
 	jsr LoadPRGBank
 	jsr CoopP2UpdateX_PRG1
+	jsr CoopP2UpdateVertical_PRG1
 	jsr RestorePRGBank
 	;Sample P2 geometry before P1 enters its collision pass. The query
 	;uses shared collision scratch, which P1 will repopulate afterward.
@@ -6818,6 +6819,7 @@ UpdatePlayerSharedFrame_USA:
 	lda #$3B
 	jsr LoadPRGBank
 	jsr CoopP2ProbeVerticalGeometry_PRG5
+	jsr CoopP2ResolveTileLanding_PRG5
 	jsr RestorePRGBank
 UpdatePlayerSharedFrame_USA_NoP2Probe:
 	rts
