@@ -397,6 +397,10 @@ def run_p2_x_helper(coop, active, buttons, x, x_hi):
                 a = mem[arg]
             a &= 0xFF
             zero = a == 0
+        elif op == "lsr":
+            carry = a & 0x01
+            a >>= 1
+            zero = a == 0
         elif op == "and":
             if arg.startswith("#$"):
                 value = int(arg[2:], 16)
