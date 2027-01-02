@@ -6786,9 +6786,9 @@ InitPlayer_L:
 	;Initialize P2 after P1's spawn coordinates have been established.
 	lda CoopModeFlag
 	beq InitPlayer_L_NoCoop
-	lda #$39
+	lda #$33
 	jsr LoadPRGBank
-	jsr InitCoopPlayer2State_PRG4
+	jsr InitCoopPlayer2State_PRG1
 	jsr RestorePRGBank
 InitPlayer_L_NoCoop:
 .endif
@@ -6804,20 +6804,20 @@ UpdatePlayerSharedFrame_USA:
 	jsr LoadPRGBank
 	jsr UpdatePlayerSharedFrame_USA_PRG2
 	jsr RestorePRGBank
-	;Both P2 passes share one activation gate.
+	;Run isolated P2 horizontal helper from PRG1's code-only tail.
+	lda #$32
+	jsr LoadPRGBank
+	jsr CoopP2UpdateX_PRG1
+	jsr RestorePRGBank
+	;Sample P2 geometry before P1 enters its collision pass. The query
+	;uses shared collision scratch, which P1 will repopulate afterward.
 	lda CoopModeFlag
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	lda CoopP2Mode
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
-	;Run P2 horizontal movement from PRG4.
-	lda #$39
+	lda #$3B
 	jsr LoadPRGBank
-	jsr CoopP2UpdateX_PRG4
-	jsr RestorePRGBank
-	;PRG1 owns the complete vertical frame and performs its nested PRG5 probe.
-	lda #$32
-	jsr LoadPRGBank
-	jsr CoopP2UpdateVerticalFrame_PRG1
+	jsr CoopP2ProbeVerticalGeometry_PRG5
 	jsr RestorePRGBank
 UpdatePlayerSharedFrame_USA_NoP2Probe:
 	rts
