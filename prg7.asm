@@ -6815,10 +6815,14 @@ UpdatePlayerSharedFrame_USA:
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
 	lda CoopP2Mode
 	beq UpdatePlayerSharedFrame_USA_NoP2Probe
+	;Keep the caller bank outside the shared one-deep SaveBank slot.
+	ldy $8000
+	sty $05D1
 	lda #$3B
-	jsr LoadPRGBank
+	jsr PRGBankSub
 	jsr CoopP2ProbeVerticalGeometry_PRG5
-	jsr RestorePRGBank
+	lda $05D1
+	jmp PRGBankSub
 UpdatePlayerSharedFrame_USA_NoP2Probe:
 	rts
 .else
