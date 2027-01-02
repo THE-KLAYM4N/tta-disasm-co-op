@@ -2168,7 +2168,7 @@ CoopP2UpdateX_PRG1_Exit:
 ;Initialize P2's dedicated state after P1's level spawn is complete.
 ;Preserve physical P2 input bytes at $6000-$6001.
 InitCoopPlayer2State_PRG1:
-	ldx #$24
+	ldx #$26
 	lda #$00
 InitCoopPlayer2State_Clear:
 	sta CoopP2XLo,x
