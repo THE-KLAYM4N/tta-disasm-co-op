@@ -11313,6 +11313,28 @@ CoopP2GetCollisionTypeAtPosition:
 	pla
 	jmp GetCollisionTypeAtPosition
 
+;Return carry set if either P2 lower corner is over a ground spike
+;($94/$96) and P2 Y's low nibble is >= $08. P2 attack immunity is
+;intentionally not inferred until the attack state has defined semantics.
+CoopP2HasGroundSpikeHazard_PRG5:
+	lda CoopP2CollBottomLeftTile
+	and #$FD
+	cmp #$94
+	beq CoopP2HasGroundSpikeHazard_CheckY
+	lda CoopP2CollBottomRightTile
+	and #$FD
+	cmp #$94
+	bne CoopP2HasGroundSpikeHazard_Safe
+CoopP2HasGroundSpikeHazard_CheckY:
+	lda CoopP2Y
+	and #$0F
+	cmp #$08
+	bcc CoopP2HasGroundSpikeHazard_Safe
+	sec
+	rts
+CoopP2HasGroundSpikeHazard_Safe:
+	clc
+	rts
 
 .endif
 
