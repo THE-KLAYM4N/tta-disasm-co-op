@@ -41,6 +41,33 @@ assert not invalid, (
 )
 pairs = sorted({(value, value + 1) for value in requests})
 assert all((first & 0x0F) < 16 and (second & 0x0F) < 16 for first, second in pairs)
+
+# Odd request bases place the upper half of a 16 KiB source bank at $8000.
+# LoadPRGBank snapshots the byte at $8000, so these call targets must not
+# perform nested LoadPRGBank calls unless they explicitly preserve SaveBank.
+def routine_body(path, label):
+    text = Path(path).read_text(encoding="utf-8")
+    start = text.index(label + ":")
+    match = re.search(r"(?m)^[A-Za-z_][A-Za-z0-9_]*:", text[start + len(label) + 1:])
+    end = start + len(label) + 1 + match.start() if match else len(text)
+    return text[start:end]
+
+odd_call_targets = {
+    0x33: ("prg1.asm", "InitCoopPlayer2State_PRG1"),
+    0x35: ("prg2.asm", "UpdatePlayerSharedFrame_USA_PRG2"),
+    0x39: ("prg4.asm", "InitCoopPRGRAM_PRG4"),
+}
+for bank, (path, label) in odd_call_targets.items():
+    if bank not in requests:
+        continue
+    body = routine_body(path, label)
+    assert "jsr LoadPRGBank" not in body and "jmp LoadPRGBank" not in body, (
+        f"odd-bank target {label} in {path} performs a nested LoadPRGBank; "
+        "it must preserve SaveBank or be remapped to an even base"
+    )
+assert {value for value in requests if value & 1} <= set(odd_call_targets), (
+    "an unreviewed odd MMC3 bank request was found"
+)
 print(
     "MMC3 PRG bank-pair audit OK; literal pairs: "
     + ", ".join(f"${first:02X}/${second:02X}" for first, second in pairs)
