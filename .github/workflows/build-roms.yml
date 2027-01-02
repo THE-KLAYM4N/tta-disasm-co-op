@@ -93,6 +93,9 @@ jobs:
           print(f"{path}: OK ({len(data)} bytes)")
           PY
 
+      - name: Verify PRG/CHR boundaries and fixed-bank vectors
+        run: python3 tools/test-rom-layout.py tta-${{ matrix.variant }}.nes
+
       - name: Upload ROM artifact
         uses: actions/upload-artifact@v4
         with:
