@@ -10759,7 +10759,7 @@ InitCoopPRGRAM_PRG4_Clear:
 
 ;Carry set only when all three bottom probes are ordinary flat solids.
 ;Reject the same ground-spike tile IDs and Y threshold used by P1.
-CoopP2HasSafeFlatSolidSupport_PRG5:
+CoopP2HasSafeFlatSolidSupport_PRG4:
 	lda CoopP2CollBottom
 	bmi CoopP2HasSafeFlatSolidSupport_No
 	cmp #$15
@@ -10769,18 +10769,18 @@ CoopP2HasSafeFlatSolidSupport_PRG5:
 	cmp #$15
 	bcc CoopP2HasSafeFlatSolidSupport_No
 	lda CoopP2CollBottomLeftTile
-	jsr CoopP2CheckGroundSpike_PRG5
+	jsr CoopP2CheckGroundSpike_PRG4
 	bcs CoopP2HasSafeFlatSolidSupport_No
 	lda CoopP2CollBottomRight
 	bmi CoopP2HasSafeFlatSolidSupport_No
 	cmp #$15
 	bcc CoopP2HasSafeFlatSolidSupport_No
 	lda CoopP2CollBottomRightTile
-	jsr CoopP2CheckGroundSpike_PRG5
+	jsr CoopP2CheckGroundSpike_PRG4
 	bcs CoopP2HasSafeFlatSolidSupport_No
 	sec
 	rts
-CoopP2CheckGroundSpike_PRG5:
+CoopP2CheckGroundSpike_PRG4:
 	cmp #$94
 	beq CoopP2CheckGroundSpike_Y
 	cmp #$96
