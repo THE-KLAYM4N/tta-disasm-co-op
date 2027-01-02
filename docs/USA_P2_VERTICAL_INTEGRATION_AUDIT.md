@@ -183,3 +183,10 @@ This is not yet a landing handler. In particular, side-probe tile IDs are not re
 The live geometry sampler now also stores the tile IDs returned by the bottom-left ($02) and bottom-right ($03) probes at $6027 and $6028. Each side tile ID is stored only when the corresponding collision query reports an in-bounds result (carry clear); for an out-of-bounds result it explicitly clears that tile-ID byte and retains the OOB marker in the collision-type byte's bit 7. Consumers must test the OOB bit before interpreting either tile ID.
 
 The USA co-op PRG-RAM window is now 41 bytes, $6000-$6028. Both reset-time PRG-RAM clearing and P2 state initialization cover the expanded range. The flat-solid classifier remains disconnected from gameplay and still does not perform landing, hazard response, or gravity. The side tile IDs provide the missing input needed for a later explicit spike/hazard gate, but that gate has not yet been implemented.
+
+
+## Spike-aware flat-support classification (2027-01-02)
+
+Added CoopP2HasSafeFlatSolidSupport_PRG1 as a second classification-only helper. It first requires the existing three-point, in-bounds flat-solid test, then rejects either side tile when its ID is $94 or $96. Those are the ground-spike tile IDs explicitly checked by the original CheckPlayerSpikeCollision routine. P2 currently has no separate spin-attack immunity state, so the classifier conservatively rejects these IDs unconditionally rather than trying to reproduce P1's conditional vertical-position exception.
+
+The helper returns carry set only for a candidate flat support with neither known ground-spike tile under the side probes. It does not resolve collision, snap Y, modify velocity/grounded state, or run in the frame loop. Ceiling-spike checks, boxing-glove hazards, other special hazards, slope/semisolid response, and platform attachment are not covered. The helper is therefore not a general proof of hazard-free movement and must not be used to enable gravity or landing until those remaining collision cases are handled.
