@@ -902,8 +902,8 @@ print("USA P2 death/shared-life integration gate audit: OK")
 
 # P2's edge-triggered input byte is reserved; the current live helper is
 # horizontal-only and must not accidentally borrow P1 jump input/state.
-assert "CoopP2JoypadDown\\t.equ $6000" in vars
-assert "CoopP2JoypadCur\\t\\t.equ $6001" in vars
+assert re.search(r"CoopP2JoypadDown\\s+\\.equ\\s+\\$6000", vars)
+assert re.search(r"CoopP2JoypadCur\\s+\\.equ\\s+\\$6001", vars)
 p2_x_start = prg1.index("CoopP2UpdateX_PRG1:")
 p2_x_end = prg1.index("InitCoopPlayer2State_PRG1:", p2_x_start)
 p2_x = prg1[p2_x_start:p2_x_end]
