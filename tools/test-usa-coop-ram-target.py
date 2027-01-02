@@ -712,3 +712,18 @@ assert "temporary bank swap" in bank_audit
 assert "CoopP2UpdateX_PRG1" in bank_audit
 assert ";$9D bytes of free space available" in prg1
 print("USA co-op executable bank placement guards: OK")
+
+
+# Hazard-aware flat-support classification: reject the same ground-spike tile
+# IDs used by the original P1 CheckPlayerSpikeCollision path.
+safe_start = prg1.index("CoopP2HasSafeFlatSolidSupport_PRG1:")
+safe_end = prg1.index("CoopP2HasSafeFlatSolidSupport_No:", safe_start)
+safe = prg1[safe_start:safe_end]
+assert "jsr CoopP2HasFlatSolidSupport_PRG1" in safe
+assert safe.count("cmp #$94") == 1 and safe.count("cmp #$96") == 1
+assert safe.count("CoopP2CollBottomLeftTile") == 1
+assert safe.count("CoopP2CollBottomRightTile") == 1
+assert safe.index("CoopP2CollBottomLeftTile") < safe.index("CoopP2CollBottomRightTile")
+assert "sec\n\trts" in safe and "clc\n\trts" not in safe
+assert "jsr CoopP2HasSafeFlatSolidSupport_PRG1" not in prg7
+print("USA P2 spike-aware flat-support classifier guards: OK")
