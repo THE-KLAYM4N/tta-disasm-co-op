@@ -646,7 +646,7 @@ assert probe.index("lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.i
 assert probe.index("\n\tsta CoopP2CollBottom\n") < probe.index("\n\tsty CoopP2CollBottomTile\n") < probe.index("lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition") < probe.index("\n\tsta CoopP2CollTop\n") < probe.index("\n\tsty CoopP2CollTopTile\n")
 assert "bcc CoopP2ProbeVerticalGeometry_BottomLeft" in probe
 assert "bcc CoopP2ProbeVerticalGeometry_BottomRight" in probe
-assert "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 assert "PlayerGetCollisionType" not in probe and "CheckSpecialTile" not in probe
 assert "CoopP2CollBottom" in vars and "$6020" in vars
 assert "CoopP2CollTop" in vars and "$6021" in vars
@@ -659,7 +659,7 @@ assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
 for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomRight"), ("$08", "CoopP2CollUnder")):
     assert f"lda #{index}\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
     assert field in probe and field in vars
-assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
+assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
 
