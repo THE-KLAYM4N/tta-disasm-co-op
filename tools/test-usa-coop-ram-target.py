@@ -34,8 +34,8 @@ ram_init = prg4[ram_init_start:ram_init_end]
 assert "lda #$80\n\tsta $A001" in ram_init, (
     "MMC3 PRG-RAM must be enabled with writes unprotected"
 )
-assert "ldx #$26" in ram_init and "sta $6000,x" in ram_init, (
-    "PRG-RAM helper must clear the complete 39-byte co-op state window ($6000-$6026)"
+assert "ldx #$28" in ram_init and "sta $6000,x" in ram_init, (
+    "PRG-RAM helper must clear the complete 41-byte co-op state window ($6000-$6028)"
 )
 assert "dex" in ram_init and "bpl InitCoopPRGRAM_PRG4_Clear" in ram_init, (
     "PRG-RAM state clear must cover offsets $00-$26"
@@ -138,6 +138,8 @@ p2_ram_symbols = {
     "CoopP2CollBottomTile": 0x6022, "CoopP2CollTopTile": 0x6023,
     "CoopP2CollUnder": 0x6024, "CoopP2CollBottomLeft": 0x6025,
     "CoopP2CollBottomRight": 0x6026,
+    "CoopP2CollBottomLeftTile": 0x6027,
+    "CoopP2CollBottomRightTile": 0x6028,
 }
 for symbol, address in p2_ram_symbols.items():
     line = next((line for line in vars.splitlines() if line.startswith(symbol + "\t")), "")
@@ -667,10 +669,15 @@ assert "CoopP2CollTopTile" in vars and "$6023" in vars
 assert "CoopP2CollUnder" in vars and "$6024" in vars
 assert "CoopP2CollBottomLeft" in vars and "$6025" in vars
 assert "CoopP2CollBottomRight" in vars and "$6026" in vars
+assert "CoopP2CollBottomLeftTile" in vars and "$6027" in vars
+assert "CoopP2CollBottomRightTile" in vars and "$6028" in vars
 assert "sty CoopP2CollBottomTile" in probe and "sty CoopP2CollTopTile" in probe
 for index, field in (("$02", "CoopP2CollBottomLeft"), ("$03", "CoopP2CollBottomRight"), ("$08", "CoopP2CollUnder")):
     assert f"lda #{index}\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
     assert field in probe and field in vars
+assert "sty CoopP2CollBottomLeftTile" in probe
+assert "sty CoopP2CollBottomRightTile" in probe
+assert "BottomLeftOOB" in probe and "BottomRightOOB" in probe
 assert "ora #$80" in probe and "bcc CoopP2ProbeVerticalGeometry_Underneath" in probe and "bcc CoopP2ProbeVerticalGeometry_Top" in probe and "bcc CoopP2ProbeVerticalGeometry_Done" in probe
 print("USA P2 vertical geometry probe guards: OK")
 
