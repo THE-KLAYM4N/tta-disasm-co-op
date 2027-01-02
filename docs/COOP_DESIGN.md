@@ -334,6 +334,6 @@ Therefore `CoopP2HasFlatSolidSupport_PRG1` remains a conservative three-point su
 
 ## P2 ordinary tile-landing candidate audit (2027-01-02)
 
-Added `CoopP2CanLandOnTileSurface_PRG1`, a disconnected, read-only candidate predicate matching the ordinary lower-corner threshold in P1's `HandlePlayerCollision_Down` / `CheckPlayerLand`: either in-bounds lower corner with collision type `>= $14`, and P2 Y low nibble in `$00-$05`. Out-of-bounds samples are rejected via the sampler's bit-7 marker. The helper does not adjust P2 Y, set grounded state, or resolve slope geometry.
+Defined and host-tested the intended ordinary tile-landing candidate predicate matching P1's `HandlePlayerCollision_Down` / `CheckPlayerLand`: either in-bounds lower corner with collision type `>= $14`, and P2 Y low nibble in `$00-$05`. Out-of-bounds samples are rejected via the sampler's bit-7 marker. An attempted ROM-resident helper exceeded PRG1's remaining bank capacity and was removed; the behavior currently exists only as a host-side model, not executable 6502 code.
 
 This is deliberately not a complete landing resolver. P1 handles slopes through the underneath probe and slope tables before the ordinary corner path. Moving platforms are a separate enemy-array collision path, use P1-only scratch/state such as `PlatformXVel`, and may activate platform enemies. P2's platform state bytes are reserved but have no independent platform scan/response yet. Do not connect P2 vertical integration to this predicate as if it handled slopes or platforms.
