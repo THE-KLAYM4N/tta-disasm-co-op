@@ -27,3 +27,17 @@ The earlier proposed 256 KiB layout is therefore only a possible architecture, n
 ## Current safe boundary
 
 Until those proofs exist, keep the current 128 KiB image and its `$08` PRG-size declaration unchanged. Do not insert a speculative bank, change only the header, or describe the 256 KiB proposal as working. The original USA/EUR legacy-header builds and JPN/VRC4 build must remain unaffected by any future USA co-op-only expansion.
+
+## Existing CI size check
+
+The current `.github/workflows/build-roms.yml` assembles each variant with ASM6F and then checks a total ROM length of 262,160 bytes. That total is exactly:
+
+- 16-byte header
+- 8 × 16 KiB PRG = 131,072 bytes
+- 16 × 8 KiB CHR = 131,072 bytes
+
+For co-op it also checks the NES 2.0 identifier, mapper/mirroring flags, the volatile PRG-RAM declaration (`data[10] == $07`), and reserved header bytes. It explicitly requires `data[4] == $08`, so the current automated build contract rejects a 256 KiB PRG image. This is a useful guardrail, not proof of emulator or board compatibility.
+
+The workflow clones the current `freem/asm6f` default branch at build time rather than pinning an immutable commit. Any future layout fixture should therefore record the assembler revision used, and the workflow should eventually pin that revision for reproducible builds.
+
+No combined status checks were returned for the preceding documentation commit, so its CI state remains unverified. The earlier successful five-job run applies to commit `44d4727`, not to later documentation commits.
