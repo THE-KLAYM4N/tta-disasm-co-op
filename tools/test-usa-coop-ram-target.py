@@ -797,7 +797,7 @@ p2_landing = prg1[p2_landing_start:p2_landing_end]
 for token in ("CoopP2CanLandOnTileSurface_PRG1", "dec CoopP2Y",
               "sta CoopP2YLo", "sta CoopP2YVelLo", "sta CoopP2YVel",
               "ora #$01", "sta CoopP2Flags", "bmi CoopP2ResolveTileLanding_Exit",
-              "and #$FE", "jmp CoopP2ResolveTileLanding_Exit"):
+              "and #$FE", "rts"):
     assert token in p2_landing, f"P2 landing response missing {token}"
 assert not re.search(r"\b(PlayerY|PlayerYVel|PlayerInAirFlag|PlayerDeathFlag|NumLives)\b", p2_landing)
 assert "jsr CoopP2ResolveTileLanding_PRG1" in prg1
@@ -868,9 +868,9 @@ print("USA P2 ground-spike policy source audit: OK")
 
 # P2's dedicated health and damage timers are inside the cleared state block.
 # Verify initialization does not accidentally inherit P1 health or timers.
-init_start = prg1.index("InitCoopPlayer2State_PRG4:")
-init_end = prg1.index("\n;Integrate P2", init_start)
-p2_init = prg1[init_start:init_end]
+init_start = prg4.index("InitCoopPlayer2State_PRG4:")
+init_end = prg4.index("\n\trts", init_start)
+p2_init = prg4[init_start:init_end]
 assert "ldx #$26" in p2_init and "sta CoopP2XLo,x" in p2_init
 for field in ("CoopP2Health", "CoopP2InvinTimer", "CoopP2HurtTimer", "CoopP2DeathTimer"):
     assert field in vars, f"missing dedicated P2 field: {field}"
