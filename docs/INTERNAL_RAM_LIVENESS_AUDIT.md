@@ -139,3 +139,17 @@ The two closest long-lived subsystems were traced at their concrete writers/read
 - **Map Bunny movement (PRG2, `InitMapBunny`, `MoveMapBunnyXY`, `MoveMapBunnyXSub`, `MoveMapBunnyYSub`, `SetMapBunnyPosition`)** accesses the declared scalar fields beginning at `MapBunnyX=$05F0`, `MapBunnyY=$05F1`, distances at $05F2-$05F3, and the two-byte error accumulator at $05F4-$05F5. The movement code updates X/Y with explicit `INC/DEC MapBunnyX/Y` and the error with explicit `MapBunnyError` / `MapBunnyError+1` operations. It does not use an indexed base or a multi-byte copy that reaches backward into $05E3-$05EF. The map sprite itself is stored in the shared enemy arrays, including logical slot $0F, which is already occupied by the map/player representation in that mode.
 
 This completes the static neighbor-lifetime trace for the demo and Map Bunny owners. It strengthens the candidate range assessment but still cannot substitute for an emulator watchpoint: generic code elsewhere could compute a pointer to the range at runtime. No candidate RAM symbols or gameplay writes are added by this audit.
+
+## FCEUX runtime write-watch procedure for the $05E3-$05EF candidate
+
+The repository includes `tools/usa-p2-ram-watch.lua`. It is an instrumentation script, not a gameplay feature, and it does not allocate or modify the candidate bytes.
+
+1. Assemble the USA co-op ROM with `asm6f -dVER_COOP tta.asm tta-usa-coop.nes`.
+2. Start the ROM in FCEUX and let reset/startup initialization finish. The normal startup clear intentionally writes the entire `$0400-$05FF` range, including the candidate bytes; do not treat those reset-time writes as runtime conflicts.
+3. Start `tools/usa-p2-ram-watch.lua` from FCEUX's Lua menu after startup. The script runs for at most 36,000 frames (about ten minutes at 60 Hz) and writes `usa-p2-ram-watch.csv` in FCEUX's working directory.
+4. During the capture, exercise the relevant mode transitions: title/menu, ordinary gameplay, map, demo playback if reachable, pause/resume, death/continue, and level transitions. If all modes cannot be covered in one capture, restart the script for additional focused captures.
+5. Inspect every CSV row. Each row records frame, CPU PC, inferred active 8 KiB MMC3 PRG bank, current `CoopModeFlag`, target address, and written value. Any write after startup initialization is a conflict that must be traced before allocating the candidate range. A zero-row capture is useful evidence only for the modes and paths actually exercised; it is not proof for unvisited paths.
+
+The script's host-side regression test (`tools/test-usa-p2-ram-watch.lua`) checks mirrored MMC3 register writes, both PRG modes, bank attribution, mode snapshots, periodic flushing, and cleanup. CI runs this regression test and checks both Lua files for syntax. CI does not run FCEUX itself and therefore does not produce a real gameplay trace.
+
+**Allocation gate remains closed** until a real FCEUX capture is reviewed and all runtime writes are either confirmed to be the one-time startup clear or explained as safe. Do not infer safety from a successful Lua unit test or from CI alone.
