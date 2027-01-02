@@ -912,6 +912,28 @@ assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
 print("USA P2 controller-action integration gate audit: OK")
 
+# The physical P2 edge snapshot is already captured by ReadInput in co-op mode.
+read_input_start = prg7.index("ReadInput:")
+read_input_end = prg7.index("ReadInput_Set:", read_input_start)
+read_input = prg7[read_input_start:read_input_end]
+assert "lda JoypadDown+1\n\tsta $6000" in read_input
+assert "lda JoypadCur+1\n\tsta $6001" in read_input
+
+# Host model only: the P2 jump impulse consumes a newly-pressed A edge.
+def p2_jump_edge_model(grounded, pressed_a, y_velocity):
+    if grounded:
+        if not pressed_a:
+            return grounded, y_velocity, False
+        grounded = False
+        y_velocity = 0xC8
+    return grounded, (y_velocity + 0x05) & 0xFF, True
+
+assert p2_jump_edge_model(True, False, 0) == (True, 0, False)
+assert p2_jump_edge_model(True, True, 0) == (False, 0xCD, True)
+assert p2_jump_edge_model(False, True, 0xF0) == (False, 0xF5, True)
+print("USA P2 jump-edge host model: OK")
+
+
 
 # Host model for the P1 ordinary lower-corner landing threshold.
 # This defines the intended P2 predicate without allocating scarce ROM bytes.
