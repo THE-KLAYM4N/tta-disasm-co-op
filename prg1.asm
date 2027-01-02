@@ -2197,6 +2197,28 @@ InitCoopPlayer2State_NoCarry:
 
 ;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
 ;This remains disconnected from the live frame path until collision response is complete.
+;Classify only fully in-bounds, ordinary flat-solid support at all three
+;bottom probes. Carry set means candidate support; no position/state is changed.
+;Slope types ($0A-$13), semisolids, and OOB are rejected.
+CoopP2HasFlatSolidSupport_PRG1:
+	lda CoopP2CollBottom
+	bmi CoopP2HasFlatSolidSupport_No
+	cmp #$15
+	bcc CoopP2HasFlatSolidSupport_No
+	lda CoopP2CollBottomLeft
+	bmi CoopP2HasFlatSolidSupport_No
+	cmp #$15
+	bcc CoopP2HasFlatSolidSupport_No
+	lda CoopP2CollBottomRight
+	bmi CoopP2HasFlatSolidSupport_No
+	cmp #$15
+	bcc CoopP2HasFlatSolidSupport_No
+	sec
+	rts
+CoopP2HasFlatSolidSupport_No:
+	clc
+	rts
+
 CoopP2IntegrateY_PRG1:
 	lda CoopP2YVel
 	bmi CoopP2IntegrateY_NoClamp
