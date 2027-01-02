@@ -387,7 +387,7 @@ A full tail scan of the same assembled USA co-op listing (`53324885421`) gives t
 
 | Source bank | Last non-fill byte | Available bytes before marker/header |
 | --- | ---: | ---: |
-| PRG0 | `$BFE8` | 22 |
+| PRG0 | `$BFE1` | 29 |
 | PRG1 | `$BFF9` | 5 |
 | PRG2 | `$BFFC` | 2 |
 | PRG3 | `$BFF5` | 9 |
@@ -396,7 +396,7 @@ A full tail scan of the same assembled USA co-op listing (`53324885421`) gives t
 | PRG6 | `$BFFD` | 1 |
 | Fixed PRG7 | `$FFEF` | 0 |
 
-This identifies PRG0 as the largest remaining append-only tail, but 22 bytes is still too small for the landing response. PRG5's 10-byte tail is also smaller than its 31-byte spike classifier, which already occupies code space there. These are USA co-op listing measurements only; other variants have different conditional tails.
+Correction: the PRG0 listing's final instruction is the RTS at `$BFE1`, not `$BFE8`. Its actual append-only tail is therefore 29 bytes. This still does not fit the landing response. PRG5's 10-byte tail is also smaller than its 31-byte spike classifier, which already occupies code space there. These are USA co-op listing measurements only; other variants have different conditional tails.
 
 ## P2 jump-edge and vertical-code capacity audit (2027-01-02)
 
