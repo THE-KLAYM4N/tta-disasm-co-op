@@ -256,7 +256,7 @@ The USA co-op branch has a 41-byte expanded PRG-RAM state window (`$6000-$6028`)
 The USA co-op P2 geometry result window now extends through $6028 (41 bytes total). Bottom-left and bottom-right tile IDs are retained at $6027/$6028 only for in-bounds probes; OOB results clear the associated tile-ID byte and set bit 7 in the collision-type byte. This is observation data only; no hazard-aware landing response is enabled.
 
 
-The P2 vertical probe path retains side tile IDs so a future spike gate can inspect the $94/$96 ground-spike IDs used by P1. The PRG5 flat-support predicate rejects OOB, non-solid, and slope collision types at all three bottom samples, and rejects the known ground-spike tile IDs ($94/$96) at each sample. Moving the predicate from PRG1 to the co-op PRG5 helper tail avoids PRG1's tight bank budget. It remains classification-only and disconnected from gameplay; it does not enable P2 landing, gravity, or a full hazard/death response. Ceiling spikes ($94/$95) and the level-6 middle-body spike case ($96) still require separate top/body probes and state policy.
+The P2 vertical probe path retains side tile IDs so a future spike gate can inspect the $94/$96 ground-spike IDs used by P1. The PRG1 flat-support predicate rejects OOB, non-solid, and slope collision types at all three bottom samples, and rejects the known ground-spike tile IDs ($94/$96) at each sample. The helper is deliberately compact and remains classification-only and disconnected from gameplay; it does not enable P2 landing, gravity, or a full hazard/death response. Ceiling spikes ($94/$95) and the level-6 middle-body spike case ($96) still require separate top/body probes and state policy.
 
 ## Bank-placement audit after the P2 support classifier experiments
 
