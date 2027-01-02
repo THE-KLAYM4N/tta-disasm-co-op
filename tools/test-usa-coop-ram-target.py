@@ -414,7 +414,7 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 
 # Execute the actual P2 initializer to verify its RAM footprint and spawn math.
 def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
-    source_lines = prg1.splitlines()
+    source_lines = prg4.splitlines()
     start = next(i for i, line in enumerate(source_lines)
                  if line.strip() == "InitCoopPlayer2State_PRG4:")
     body = []
