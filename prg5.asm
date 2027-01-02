@@ -11336,6 +11336,45 @@ CoopP2HasGroundSpikeHazard_Safe:
 	clc
 	rts
 
+
+;Apply the ordinary flat-tile landing response after the fresh geometry sample.
+;This stays in PRG5 so the wrapper needs no extra bank switch after probing.
+CoopP2ResolveTileLanding_PRG5:
+	lda CoopModeFlag
+	beq CoopP2ResolveTileLanding_Exit
+	lda CoopP2Mode
+	beq CoopP2ResolveTileLanding_Exit
+	lda CoopP2Flags
+	and #$01
+	bne CoopP2ResolveTileLanding_Exit
+	lda CoopP2CollBottomLeft
+	bmi CoopP2ResolveTileLanding_CheckRight
+	cmp #$14
+	bcs CoopP2ResolveTileLanding_CheckY
+CoopP2ResolveTileLanding_CheckRight:
+	lda CoopP2CollBottomRight
+	bmi CoopP2ResolveTileLanding_Exit
+	cmp #$14
+	bcc CoopP2ResolveTileLanding_Exit
+CoopP2ResolveTileLanding_CheckY:
+	lda CoopP2Y
+	and #$0F
+	cmp #$06
+	bcs CoopP2ResolveTileLanding_Exit
+	beq CoopP2ResolveTileLanding_Grounded
+	cmp #$01
+	beq CoopP2ResolveTileLanding_DecOne
+	dec CoopP2Y
+CoopP2ResolveTileLanding_DecOne:
+	dec CoopP2Y
+CoopP2ResolveTileLanding_Grounded:
+	lda #$00
+	sta CoopP2YVel
+	lda CoopP2Flags
+	ora #$01
+	sta CoopP2Flags
+CoopP2ResolveTileLanding_Exit:
+	rts
 .endif
 
 ;UNUSED SPACE
