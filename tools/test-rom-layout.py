@@ -22,6 +22,18 @@ assert data[4] == 8 and data[5] == 16, (
     f"{rom}: expected 8 PRG and 16 CHR 16/8 KiB units"
 )
 
+# Each of prg0.asm through prg6.asm begins with its logical 16 KiB
+# bank marker: $30/$31, $32/$33, ... $3C/$3D. The marker is the first
+# byte of each 16 KiB file and documents the physical 8 KiB pair.
+for file_index in range(7):
+    offset = HEADER_SIZE + file_index * 0x4000
+    expected_marker = 0x30 + file_index * 2
+    actual_marker = data[offset]
+    assert actual_marker == expected_marker, (
+        f"{rom}: PRG{file_index} marker at 0x{offset:X}: "
+        f"expected 0x{expected_marker:02X}, got 0x{actual_marker:02X}"
+    )
+
 prg_start = HEADER_SIZE
 prg_end = prg_start + PRG_SIZE
 chr_start = prg_end
