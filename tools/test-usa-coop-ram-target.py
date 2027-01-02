@@ -274,7 +274,7 @@ assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr Resto
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
 p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
-p2_move_end = prg1.index("\n;Initialize P2's dedicated state", p2_move_start)
+p2_move_end = prg1.index("\n;P2's first independent vertical pass", p2_move_start)
 p2_move = prg1[p2_move_start:p2_move_end]
 assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
     "P2 movement must be gated by co-op selection and P2 activation"
@@ -474,7 +474,7 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 
 
 # Execute the actual P2 initializer to verify its RAM footprint and spawn math.
-def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi):
+def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi, player_in_air_flag=0):
     source_lines = prg1.splitlines()
     start = next(i for i, line in enumerate(source_lines)
                  if line.strip() == "InitCoopPlayer2State_PRG1:")
@@ -502,6 +502,7 @@ def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, playe
         "PlayerXLo": player_x_lo, "PlayerXHi": player_x_hi,
         "PlayerX": player_x, "PlayerYLo": player_y_lo,
         "PlayerY": player_y, "PlayerYHi": player_y_hi,
+        "PlayerInAirFlag": player_in_air_flag,
     })
     a = 0
     x = 0
@@ -534,6 +535,9 @@ def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, playe
             zero, negative = x == 0, bool(x & 0x80)
         elif op == "bpl":
             if not negative:
+                pc = labels[arg]
+        elif op == "bne":
+            if not zero:
                 pc = labels[arg]
         elif op == "clc":
             carry = 0
@@ -575,6 +579,10 @@ for player_x, expected_x, expected_x_hi in (
         "P2 spawn must copy the complete P1 world-Y coordinate"
     )
     assert result[0x600C] == 1, "P2 initialization must activate the second player"
+    assert result[0x600D] == 2, "P2 must initialize as Dizzy"
+    assert result[0x600F] == 1, "P2 must inherit grounded state when P1 spawns grounded"
+air_result = run_p2_init(0x34, 0x04, 0x20, 0x56, 0x78, 0x09, player_in_air_flag=1)
+assert air_result[0x600F] == 0, "P2 must initialize airborne when P1 spawns airborne"
 print("USA P2 initializer behavior: OK")
 
 # Guard the P1-only indexed vertical mover so a future P2 pass cannot
@@ -793,6 +801,30 @@ assert "sta CoopP2" not in p2_land
 assert not any(x in p2_land for x in ("PlayerY", "PlayerInAirFlag", "PlayerDeathFlag", "NumLives", "PlatformXVel"))
 assert "CoopP2CanLandOnTileSurface_PRG1" not in prg7
 print("USA P2 ordinary tile-landing candidate guards: OK")
+
+# The independent vertical pass consumes the P2 edge-triggered A snapshot.
+p2_vertical_start = prg1.index("CoopP2UpdateVertical_PRG1:")
+p2_vertical_end = prg1.index("CoopP2ResolveTileLanding_PRG1:", p2_vertical_start)
+p2_vertical = prg1[p2_vertical_start:p2_vertical_end]
+for token in ("CoopModeFlag", "CoopP2Mode", "CoopP2Flags", "CoopP2JoypadDown",
+              "and #JOY_A", "lda #$C8", "sta CoopP2YVel",
+              "sta CoopP2YVelLo", "adc #$05", "jsr CoopP2IntegrateY_PRG1"):
+    assert token in p2_vertical, f"P2 vertical update missing {token}"
+assert not re.search(r"\\b(PlayerY|PlayerYVel|PlayerInAirFlag|JoypadDown)\\b", p2_vertical)
+assert "CoopP2UpdateVertical_PRG1" in prg7
+p2_landing_start = prg1.index("CoopP2ResolveTileLanding_PRG1:")
+p2_landing_end = prg1.index("InitCoopPlayer2State_PRG1:", p2_landing_start)
+p2_landing = prg1[p2_landing_start:p2_landing_end]
+for token in ("CoopP2CanLandOnTileSurface_PRG1", "dec CoopP2Y",
+              "sta CoopP2YLo", "sta CoopP2YVelLo", "sta CoopP2YVel",
+              "ora #$01", "sta CoopP2Flags"):
+    assert token in p2_landing, f"P2 landing response missing {token}"
+assert not re.search(r"\\b(PlayerY|PlayerYVel|PlayerInAirFlag|PlayerDeathFlag|NumLives)\\b", p2_landing)
+assert "jsr CoopP2ResolveTileLanding_PRG1" in prg7
+assert prg7.index("jsr CoopP2UpdateVertical_PRG1") < prg7.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
+assert prg7.index("jsr CoopP2ProbeVerticalGeometry_PRG5") < prg7.index("jsr CoopP2ResolveTileLanding_PRG1")
+print("USA P2 independent jump/gravity/landing source guards: OK")
+
 
 
 # Guard the bank-window constraint and the isolated temporary bank swap.
