@@ -19,6 +19,8 @@ jobs:
         run: python3 tools/test-usa-platform-lifecycle.py
       - name: Validate USA co-op PRG-RAM target invariants
         run: python3 tools/test-usa-coop-ram-target.py
+      - name: Validate USA/EUR MMC3 PRG bank-pair mapping
+        run: python3 tools/test-mmc3-bank-map.py
       - name: Validate FCEUX RAM-watch CSV analyzer
         run: python3 tools/test-analyze-usa-p2-ram-watch.py
 
