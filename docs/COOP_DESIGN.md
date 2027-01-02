@@ -257,3 +257,16 @@ The USA co-op P2 geometry result window now extends through $6028 (41 bytes tota
 
 
 The P2 vertical probe path retains side tile IDs so a future spike gate can check $94/$96 (the ground-spike IDs used by P1). A separate executable classifier is deferred because the current PRG1, PRG5, and PRG4 bank layouts do not have enough safe space without a bank-placement refactor. The flat-support classifier remains disconnected from gameplay; it does not enable P2 landing or gravity.
+
+## Bank-placement audit after the P2 support classifier experiments
+
+A follow-up source inspection distinguishes the annotated end-of-bank padding from usable co-op capacity:
+
+- PRG1's co-op tail currently contains the P2 horizontal step, spawn initializer, flat-support predicate, and fixed-point Y integrator. Its source padding is conditional by region (the tail annotation reports 71 bytes in JPN and 157 bytes in USA/EUR after the current additions). This is not a shared-bank relocation target for a helper that must be present in all variants unless the JPN budget is respected.
+- PRG4's co-op PRG-RAM initializer is placed in the existing end-of-bank unused region after `TitlePasswordCheck_PRG4`. The legacy padding annotation is 177 bytes for JPN and 98 bytes for USA/EUR before accounting for conditional co-op additions; the initializer consumes part of that budget. A previous attempt to place the support/hazard classifier here failed assembly, so the annotation must not be treated as proof of remaining executable capacity.
+- PRG7's title strip data is in its fixed-bank end region. EUR has zero annotated free bytes and the title strip data already occupies additional space; it is not a safe common destination for gameplay helpers.
+- PRG5's collision sampler occupies a co-op-only tail. Its capacity is sensitive to the collision routine's regional conditionals; the previous attempt to add the extra underneath OOB bookkeeping overflowed this bank. Do not add code there based solely on the older free-space annotation.
+
+The next safe refactor is therefore not a blind move of the classifier. Before relocating code, obtain assembled symbol addresses and final bank-end offsets for each of USA, EUR and JPN, then identify a donor routine that can be moved together with every call-site bank-switch contract. The source comments labelled `UNUSED SPACE` are historical estimates, not link-map output. No bank-placement change is accepted until all three regional assemblies and the co-op USA assembly pass.
+
+The existing flat-support predicate remains in PRG1 and disconnected from gameplay. It is intentionally not promoted to a landing decision: tile IDs and hazard policy are still incomplete, and P2 has no independent grounded/platform state transition.
