@@ -282,10 +282,10 @@ def run_p2_x_helper(coop, active, buttons, x, x_hi):
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
+        if stripped == ".endif":
+            break
         if stripped and not stripped.startswith("."):
             body.append(stripped)
-            if stripped == "rts":
-                break
 
     labels = {}
     instructions = []
