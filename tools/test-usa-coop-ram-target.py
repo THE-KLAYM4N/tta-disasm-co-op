@@ -672,7 +672,7 @@ print("USA P2 Y integrator behavior: OK")
 probe_start = prg5.index("CoopP2ProbeVerticalGeometry_PRG5:")
 probe_end = prg5.index("CoopP2GetCollisionTypeAtPosition:", probe_start)
 probe = prg5[probe_start:probe_end]
-assert "lda #$00\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
+assert "sta CoopP2CollTopTile\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert "lda #$01\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert "lda #$02\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
 assert "lda #$03\n\tjsr CoopP2GetCollisionTypeAtPosition" in probe
