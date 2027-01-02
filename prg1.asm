@@ -2164,6 +2164,36 @@ CoopP2UpdateX_PRG1_CheckRight:
 CoopP2UpdateX_PRG1_Exit:
 	rts
 
+;Initialize P2's dedicated state after P1's level spawn is complete.
+;Preserve physical P2 input bytes at $6000-$6001.
+InitCoopPlayer2State_PRG1:
+	ldx #$24
+	lda #$00
+InitCoopPlayer2State_Clear:
+	sta CoopP2XLo,x
+	dex
+	bpl InitCoopPlayer2State_Clear
+	lda PlayerXLo
+	sta CoopP2XLo
+	lda PlayerXHi
+	sta CoopP2XHi
+	clc
+	lda PlayerX
+	adc #$10
+	sta CoopP2X
+	bcc InitCoopPlayer2State_NoCarry
+	inc CoopP2XHi
+InitCoopPlayer2State_NoCarry:
+	lda PlayerYLo
+	sta CoopP2YLo
+	lda PlayerY
+	sta CoopP2Y
+	lda PlayerYHi
+	sta CoopP2YHi
+	lda #$01
+	sta CoopP2Mode
+	rts
+
 ;Integrate P2's signed 4.4 Y velocity into its independent 24-bit Y position.
 ;This is deliberately not called by the frame loop until collision response exists.
 CoopP2IntegrateY_PRG1:
