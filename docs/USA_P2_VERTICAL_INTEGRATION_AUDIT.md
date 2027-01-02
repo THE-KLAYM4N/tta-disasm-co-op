@@ -106,3 +106,28 @@ This audit is a direct porting constraint: implement a P2-owned collision respon
 The PRG5 detection-only sampler now queries three existing collision-offset positions: bottom-middle ($00), underneath ($08), and top-middle ($01). It stores collision types at $6020, $6021, and $6024; center bottom/top retain their tile IDs at $6022-$6023. Bit 7 marks out-of-bounds on the two centerline collision-type bytes. The underneath probe stores only its collision type; its carry/OOB status and tile ID are not retained.
 
 The co-op PRG-RAM clear covers $6000-$6024 (37 bytes), and the P2 state initializer clears $6002-$6024 (35 bytes), preserving the two physical-input snapshot bytes at $6000-$6001. This is still geometry sampling only: it does not resolve floor contact, slopes, ceiling contact, walls, spikes, or platforms, and is not connected to the game loop. The adapter must be called with PRG5 mapped.
+
+
+## Follow-up: vertical response state machine requirements (2027-01-02)
+
+A fresh source pass over the current PRG0 collision path confirms that a safe P2 landing implementation cannot be reduced to checking the bottom-center type alone:
+
+- The bottom-center probe first dispatches slope types `$05-$13`; types `$0A-$13` use `SolidSlopeGradeTable` and `SolidSlopeShapeTable`, while `$05-$09` use semisolid-slope handling only in the relevant airborne/downward state.
+- The ordinary landing path separately checks bottom-left and bottom-right, runs spike-tile checks on each, and only then considers platform collision. If neither side is solid, it deliberately returns P1 to the airborne state rather than grounding.
+- The ceiling path uses top-middle and, in water, top-left/top-right. A solid ceiling adjusts the low world-Y coordinate to the tile boundary and changes vertical velocity to `$01`; ceiling spikes set the death flag outside spin attack.
+- Grounding clears a group of P1-only movement flags and timers. P2 needs its own equivalents before any of these transitions can be enabled.
+
+Current sampler limitation, confirmed against `CoopP2ProbeVerticalGeometry_PRG5`:
+- It records bottom-middle and top-middle type plus tile ID and encodes OOB in bit 7 for those two probes.
+- It records the underneath type only; it does not preserve OOB or tile ID for that probe.
+- It does not yet sample bottom-left or bottom-right, and it has no P2-owned landing, ceiling, slope, spike, quicksand, or platform response.
+- The adapter tail-jumps into `GetCollisionTypeAtPosition`, which clobbers shared collision scratch bytes. It is not re-entrant and must not overlap another collision operation.
+
+Implementation gate before enabling P2 gravity:
+1. Extend the sampler with bottom-left and bottom-right and preserve each probe's OOB result separately from its collision type.
+2. Add a P2-only response routine. It must not call `SetPlayerGrounded`, `HandlePlayerSolidSlopeCollision`, `HandlePlayerSemisolidSlopeCollision`, `CheckPlayerSpikeCollision`, or `HandlePlatformCollision`, because each consumes or mutates P1 state.
+3. Port the slope-grade/shape lookup using P2 world-X local pixel offset; preserve the original solid/semisolid type ranges and under-slope re-probe semantics.
+4. Add P2-owned grounded/airborne, spike/death, quicksand and ceiling state before applying the corresponding transitions. Platform attachment remains a separate follow-on task because platform enemy state is shared.
+5. Keep gravity disabled in the live frame path until all probe and response branches are in place and bank switching is wrapped with restoration of the previous PRG bank.
+
+The PRG5 source tail currently documents `$A5` bytes of free USA/EUR space before the bank marker. That is a source-layout estimate, not a substitute for an actual assembler result; any additions must be checked against the USA-co-op build and the fixed `$BFFF` bank marker.
