@@ -73,7 +73,7 @@ No floor snap, ceiling response, grounded-state transition, or platform/slope re
 
 Extended the vertical sampler to retain the geometry query's complete useful result for both centerline probes: collision type (`$6020-$6021`), tile ID returned in Y (`$6022-$6023`), and out-of-bounds status in bit 7 of the corresponding collision-type byte (`$6020` or `$6021`). Valid collision types occupy the low bits; an out-of-bounds query sets bit 7. This preserves tile identity and boundary information without allocating two more bytes.
 
-The reset clear now covers 39 bytes (`$6000-$6026`). The sampler remains detection-only and is still not connected to gameplay.
+The reset clear now covers 37 bytes (`$6000-$6024`). The sampler remains detection-only and is still not connected to gameplay.
 
 
 ## Geometry query bank placement
@@ -103,6 +103,6 @@ This audit is a direct porting constraint: implement a P2-owned collision respon
 
 ## Expanded P2 vertical geometry sampling
 
-The PRG5 detection-only sampler now queries five existing collision-offset positions: bottom-middle ($00), bottom-left ($02), bottom-right ($03), underneath ($08), and top-middle ($01). It stores collision types at $6020, $6024, $6025, and $6026 for the three additional bottom/underneath probes; center bottom/top retain their tile IDs at $6022-$6023. Bit 7 marks out-of-bounds on each stored collision-type byte. Tile IDs for the new probes are not retained yet.
+The PRG5 detection-only sampler now queries three existing collision-offset positions: bottom-middle ($00), underneath ($08), and top-middle ($01). It stores collision types at $6020, $6021, and $6024; center bottom/top retain their tile IDs at $6022-$6023. Bit 7 marks out-of-bounds on each stored collision-type byte. The underneath probe's tile ID is not retained.
 
-The co-op PRG-RAM clear now covers $6000-$6026 (39 bytes), and the P2 state initializer clears $6002-$6026. This is still geometry sampling only: it does not resolve floor contact, slopes, ceiling contact, walls, spikes, or platforms, and is not connected to the game loop. The adapter must be called with PRG5 mapped.
+The co-op PRG-RAM clear now covers $6000-$6026 (37 bytes), and the P2 state initializer clears $6002-$6024. This is still geometry sampling only: it does not resolve floor contact, slopes, ceiling contact, walls, spikes, or platforms, and is not connected to the game loop. The adapter must be called with PRG5 mapped.
