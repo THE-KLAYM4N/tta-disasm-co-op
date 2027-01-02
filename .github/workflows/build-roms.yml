@@ -49,7 +49,8 @@ jobs:
 
       - name: Build ASM6F
         run: |
-          git clone --depth 1 https://github.com/freem/asm6f.git /tmp/asm6f
+          git clone https://github.com/freem/asm6f.git /tmp/asm6f
+          git -C /tmp/asm6f checkout --detach fd03633e7bf2612d7485280b291f9089197ae74b
           make -C /tmp/asm6f
           sudo install /tmp/asm6f/asm6f /usr/local/bin/asm6f
 
