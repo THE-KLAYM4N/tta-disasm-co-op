@@ -86,17 +86,21 @@ assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
     "P2 geometry adapter must remain in the isolated PRG5 helper bank"
 )
 # The fixed-bank wrapper may reference the PRG5 sampler only inside the
-# co-op frame hook, after mapping bank $3B and before restoring the caller bank.
+# The fixed wrapper maps PRG1 once; the PRG1 frame helper owns its nested PRG5 probe.
 shared_hook_start = prg7.index("UpdatePlayerSharedFrame_USA:")
 shared_hook_end = prg7.index(".endif", shared_hook_start)
 shared_hook = prg7[shared_hook_start:shared_hook_end]
-probe_call = shared_hook.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
-probe_bank = shared_hook.rfind("lda #$3B", 0, probe_call)
-probe_load = shared_hook.rfind("jsr LoadPRGBank", 0, probe_call)
-probe_restore = shared_hook.find("jsr RestorePRGBank", probe_call)
-assert probe_bank >= 0 and probe_load > probe_bank and probe_restore > probe_call, (
-    "P2 geometry sampler must run with PRG5 bank $3B mapped and restore the caller bank"
-)
+assert "lda #$39" in shared_hook and "jsr CoopP2UpdateX_PRG4" in shared_hook
+assert "lda #$32" in shared_hook and "jsr CoopP2UpdateVerticalFrame_PRG1" in shared_hook
+assert shared_hook.index("lda CoopModeFlag") < shared_hook.index("jsr CoopP2UpdateX_PRG4")
+assert shared_hook.index("lda CoopP2Mode") < shared_hook.index("jsr CoopP2UpdateX_PRG4")
+frame_start = prg1.index("CoopP2UpdateVerticalFrame_PRG1:")
+frame_end = prg1.index("CoopP2ResolveTileLanding_PRG1:", frame_start)
+frame = prg1[frame_start:frame_end]
+assert "lda SaveBank\n\tpha" in frame and "pla\n\tsta SaveBank" in frame
+assert "lda #$3B\n\tjsr LoadPRGBank" in frame
+assert "jsr CoopP2ProbeVerticalGeometry_PRG5" in frame
+assert "jsr RestorePRGBank" in frame
 assert "CoopP2GetCollisionTypeAtPosition" not in prg7, (
     "P2 geometry adapter must remain in the isolated PRG5 helper bank"
 )
@@ -245,8 +249,8 @@ assert "jsr CoopP2HasGroundSpikeHazard_PRG5" not in sampler, (
 print("USA P2 ground-spike classifier source audit: OK")
 
 
-p2_init_start = prg1.index("InitCoopPlayer2State_PRG1:")
-p2_init_end = prg1.index("\n\trts", p2_init_start)
+p2_init_start = prg4.index("InitCoopPlayer2State_PRG4:")
+p2_init_end = prg4.index("\n\trts", p2_init_start)
 p2_init = prg1[p2_init_start:p2_init_end]
 assert all(token in p2_init for token in (
     "ldx #$26", "sta CoopP2XLo,x", "dex",
@@ -264,20 +268,20 @@ assert all(f"sta {symbol}" in p2_init for symbol in ("CoopP2YLo", "CoopP2Y", "Co
 wrapper_start = prg7.index("InitPlayer_L:")
 wrapper_end = prg7.index("ControlPlayer_L:", wrapper_start)
 wrapper = prg7[wrapper_start:wrapper_end]
-assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG1"), (
+assert wrapper.index("jsr InitPlayer") < wrapper.index("jsr InitCoopPlayer2State_PRG4"), (
     "P2 must be seeded only after P1 initialization has established its spawn"
 )
-assert "lda #$33\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG1 helper bank"
-assert wrapper.index("jsr InitCoopPlayer2State_PRG1") < wrapper.index("jsr RestorePRGBank"), (
+assert "lda #$39\n\tjsr LoadPRGBank" in wrapper, "P2 initializer must load the USA PRG1 helper bank"
+assert wrapper.index("jsr InitCoopPlayer2State_PRG4") < wrapper.index("jsr RestorePRGBank"), (
     "PRG1 bank must be restored after P2 initialization"
 )
 assert "\n\trts\n" in wrapper, "InitPlayer_L must return with the original player bank mapped"
 
-p2_move_start = prg1.index("CoopP2UpdateX_PRG1:")
-p2_move_end = prg1.index("\n;P2's first independent vertical pass", p2_move_start)
+p2_move_start = prg4.index("CoopP2UpdateX_PRG4:")
+p2_move_end = prg4.index("\nInitCoopPlayer2State_PRG4:", p2_move_start)
 p2_move = prg1[p2_move_start:p2_move_end]
-assert "lda CoopModeFlag" in p2_move and "lda CoopP2Mode" in p2_move, (
-    "P2 movement must be gated by co-op selection and P2 activation"
+assert "lda CoopModeFlag" not in p2_move and "lda CoopP2Mode" not in p2_move, (
+    "P2 horizontal helper relies on the shared frame wrapper's single activation gate"
 )
 assert "lda CoopP2JoypadCur" in p2_move, "P2 movement must consume the independent P2 held-button snapshot"
 assert "sta CoopP2X" in p2_move, (
@@ -288,7 +292,7 @@ assert "sbc #$01" in p2_move and "adc #$01" in p2_move, (
 )
 left_borrow = p2_move.index("dec CoopP2XHi")
 left_return = p2_move.index("rts", left_borrow)
-right_path = p2_move.index("CoopP2UpdateX_PRG1_CheckRight:")
+right_path = p2_move.index("CoopP2UpdateX_PRG4_CheckRight:")
 assert left_borrow < left_return < right_path, (
     "leftward borrow must return before the rightward input path"
 )
@@ -355,7 +359,7 @@ assert "P2 vertical physics, jump, collision" in design
 # Execute the actual P2 horizontal helper in a tiny 6502 subset interpreter.
 # This catches carry/borrow regressions that simple source-string checks miss.
 def run_p2_x_helper(coop, active, buttons, x, x_hi):
-    source_lines = prg1.splitlines()
+    source_lines = prg4.splitlines()
     start = next(i for i, line in enumerate(source_lines)
                  if line.strip() == "CoopP2UpdateX_PRG1:")
     body = []
@@ -477,7 +481,7 @@ for expected in ("98 bytes", "165 bytes", "1 byte", "85 bytes", "effectively ful
 def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, player_y_hi, player_in_air_flag=0):
     source_lines = prg1.splitlines()
     start = next(i for i, line in enumerate(source_lines)
-                 if line.strip() == "InitCoopPlayer2State_PRG1:")
+                 if line.strip() == "InitCoopPlayer2State_PRG4:")
     body = []
     for line in source_lines[start + 1:]:
         stripped = line.split(";", 1)[0].strip()
@@ -841,7 +845,7 @@ assert all(token in level_bank for token in (
 )), "USA level bank selection must preserve the $32/$34 data-bank mapping"
 bank_audit = (root / "docs/USA_COOP_EXECUTABLE_BANK_PLACEMENT_AUDIT.md").read_text()
 assert "temporary bank swap" in bank_audit
-assert "CoopP2UpdateX_PRG1" in bank_audit
+assert "CoopP2UpdateX_PRG4" in bank_audit
 assert ";$9D bytes of free space available" in prg1
 print("USA co-op executable bank placement guards: OK")
 
