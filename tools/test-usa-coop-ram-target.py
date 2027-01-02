@@ -702,6 +702,13 @@ assert "CoopP2ProbeVerticalGeometry_BottomOOB:" in probe
 assert "sta CoopP2CollBottomTile" in probe
 assert "CoopP2ProbeVerticalGeometry_TopOOB:" in probe
 assert "sta CoopP2CollTopTile" in probe
+clear_start = probe.index("sta CoopP2CollBottomTile")
+first_query = probe.index("jsr CoopP2GetCollisionTypeAtPosition")
+for field in ("CoopP2CollBottomTile", "CoopP2CollBottomLeftTile", "CoopP2CollBottomRightTile", "CoopP2CollTopTile"):
+    assert probe.index(f"sta {field}") < first_query, (
+        f"{field} must be cleared before any geometry query"
+    )
+assert probe.index("lda #$00", clear_start - 32) < clear_start
 assert probe.index("bcs CoopP2ProbeVerticalGeometry_BottomOOB") < probe.index("sty CoopP2CollBottomTile")
 assert probe.index("bcs CoopP2ProbeVerticalGeometry_TopOOB") < probe.index("sty CoopP2CollTopTile")
 assert "BottomLeftOOB" in probe and "BottomRightOOB" in probe
