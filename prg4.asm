@@ -10757,65 +10757,6 @@ InitCoopPRGRAM_PRG4_Clear:
 	bpl InitCoopPRGRAM_PRG4_Clear
 	rts
 
-
-CoopP2UpdateX_PRG4:
-	lda CoopP2JoypadCur
-	lsr
-	and #$01
-	bne CoopP2UpdateX_PRG4_Left
-	bcc CoopP2UpdateX_PRG4_Exit
-	clc
-	lda CoopP2X
-	adc #$01
-	sta CoopP2X
-	bcc CoopP2UpdateX_PRG4_Exit
-	inc CoopP2XHi
-	rts
-CoopP2UpdateX_PRG4_Left:
-	sec
-	lda CoopP2X
-	sbc #$01
-	sta CoopP2X
-	bcs CoopP2UpdateX_PRG4_Exit
-	dec CoopP2XHi
-CoopP2UpdateX_PRG4_Exit:
-	rts
-
-
-InitCoopPlayer2State_PRG4:
-	ldx #$26
-	lda #$00
-InitCoopPlayer2State_Clear:
-	sta CoopP2XLo,x
-	dex
-	bpl InitCoopPlayer2State_Clear
-	lda PlayerXLo
-	sta CoopP2XLo
-	lda PlayerXHi
-	sta CoopP2XHi
-	clc
-	lda PlayerX
-	adc #$10
-	sta CoopP2X
-	bcc InitCoopPlayer2State_NoCarry
-	inc CoopP2XHi
-InitCoopPlayer2State_NoCarry:
-	lda PlayerYLo
-	sta CoopP2YLo
-	lda PlayerY
-	sta CoopP2Y
-	lda PlayerYHi
-	sta CoopP2YHi
-	;Mirror P1's initial grounded state without sharing its runtime flag.
-	lda PlayerInAirFlag
-	bne InitCoopPlayer2State_SetMode
-	inc CoopP2Flags
-InitCoopPlayer2State_SetMode:
-	lda #$02
-	sta CoopP2Character
-	inc CoopP2Mode
-	rts
-
 .endif
 
 
