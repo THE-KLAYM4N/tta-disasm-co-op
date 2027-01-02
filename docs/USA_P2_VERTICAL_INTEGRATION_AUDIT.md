@@ -140,3 +140,11 @@ The underneath query at index `$08` stores its collision type in `CoopP2CollUnde
 ## Lower-side geometry probes and initializer relocation (2027-01-02)
 
 The P2 vertical sampler now issues the audited bottom-left (`$02`) and bottom-right (`$03`) queries in addition to bottom-middle (`$00`), underneath (`$08`), and top-middle (`$01`). The two side results are stored independently at `$6025` and `$6026`; each stores collision type in the low seven bits and sets bit 7 when the geometry query reports out-of-bounds. The PRG-RAM clear and P2 state initializer now cover `$6000-$6026` while preserving the physical P2 input bytes `$6000-$6001`. To make room, `InitCoopPlayer2State` was moved from PRG5 to PRG1's co-op helper tail; the fixed-bank spawn wrapper maps bank `$33`, calls the relocated routine, and restores the previous bank. This is still a geometry sampling milestone, not collision response: no landing/slope/ceiling/hazard/platform state machine is enabled, and P2 gravity remains disconnected from the frame loop.
+
+## Live geometry sampling hook (2027-01-02)
+
+The USA co-op frame wrapper now calls `CoopP2ProbeVerticalGeometry_PRG5` once per active co-op player-control frame, after the P2 horizontal helper and before entering P1's `ControlPlayer` pass. The wrapper checks both `CoopModeFlag` and `CoopP2Mode`, maps PRG5 bank `$3B`, invokes the sampler, and restores the previously mapped switchable bank.
+
+This placement is deliberate: the geometry adapter uses the shared collision scratch bytes, so it must not run inside or overlap another collision operation. Running it before P1's pass lets P1 repopulate its own collision scratch afterward. The sampler only updates P2's result bytes at `$6020-$6026`; it does not change P2 coordinates, velocity, grounded state, or P1 state.
+
+This is the first live-frame use of the P2 geometry data, not a playable vertical-movement implementation. P2 Y is still not integrated, no gravity/jump policy is active, and no collision response is applied. The USA-co-op CI build must validate the new bank-call path; runtime behavior still requires emulator testing.
