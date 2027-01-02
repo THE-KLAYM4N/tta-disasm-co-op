@@ -6467,6 +6467,29 @@ SecretBossEnemyXVel:
 	.db $40,$00
 	.db $C0,$FF
 
+.ifdef VER_COOP
+;USA shared per-frame effects moved here to free PRG5 sampler space.
+UpdatePlayerSharedFrame_USA_PRG2:
+	lda #$00
+	sta CameraShakeY
+	lda CameraShakeTimer
+	beq UpdatePlayerSharedFrame_USA_PRG2_NoShake
+	dec CameraShakeTimer
+	lda CameraShakeTimer
+	and #$02
+	sta CameraShakeY
+UpdatePlayerSharedFrame_USA_PRG2_NoShake:
+	lda #$01
+	sta BubbleSpawnTimer
+	lda PlayerMode
+	cmp #$01
+	bne UpdatePlayerSharedFrame_USA_PRG2_Exit
+	dec BubbleSpawnTimer
+	inc BubbleAnimTimer
+UpdatePlayerSharedFrame_USA_PRG2_Exit:
+	rts
+.endif
+
 ;UNUSED SPACE
 ;.ifdef VER_JPN
 	;$16 bytes of free space available
