@@ -915,7 +915,7 @@ assert "CoopP2JoypadCur" in p2_x
 assert "CoopP2JoypadDown" not in p2_x
 assert "PlayerYVel" not in p2_x and "CoopP2YVel" not in p2_x
 p2_vertical_start = prg1.index("CoopP2UpdateVertical_PRG1:")
-p2_vertical_end = prg1.index("\\n;UNUSED SPACE", p2_vertical_start)
+p2_vertical_end = prg1.index("\n;UNUSED SPACE", p2_vertical_start)
 p2_vertical = prg1[p2_vertical_start:p2_vertical_end]
 for token in (
     "CoopP2JoypadDown", "and #JOY_A", "lda #$C8", "adc #$05",
