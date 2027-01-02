@@ -11252,35 +11252,32 @@ CoopP2ProbeVerticalGeometry_PRG5:
 	sta CoopP2CollTopTile
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottom
-	bcs CoopP2ProbeVerticalGeometry_BottomOOB
-	sty CoopP2CollBottomTile
-	bcc CoopP2ProbeVerticalGeometry_BottomLeft
-CoopP2ProbeVerticalGeometry_BottomOOB:
-	lda CoopP2CollBottom
+	bcc CoopP2ProbeVerticalGeometry_BottomInBounds
 	ora #$80
 	sta CoopP2CollBottom
+	bcs CoopP2ProbeVerticalGeometry_BottomLeft
+CoopP2ProbeVerticalGeometry_BottomInBounds:
+	sty CoopP2CollBottomTile
 CoopP2ProbeVerticalGeometry_BottomLeft:
 	lda #$02
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottomLeft
-	bcs CoopP2ProbeVerticalGeometry_BottomLeftOOB
-	sty CoopP2CollBottomLeftTile
-	bcc CoopP2ProbeVerticalGeometry_BottomRight
-CoopP2ProbeVerticalGeometry_BottomLeftOOB:
-	lda CoopP2CollBottomLeft
+	bcc CoopP2ProbeVerticalGeometry_BottomLeftInBounds
 	ora #$80
 	sta CoopP2CollBottomLeft
+	bcs CoopP2ProbeVerticalGeometry_BottomRight
+CoopP2ProbeVerticalGeometry_BottomLeftInBounds:
+	sty CoopP2CollBottomLeftTile
 CoopP2ProbeVerticalGeometry_BottomRight:
 	lda #$03
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollBottomRight
-	bcs CoopP2ProbeVerticalGeometry_BottomRightOOB
-	sty CoopP2CollBottomRightTile
-	bcc CoopP2ProbeVerticalGeometry_Underneath
-CoopP2ProbeVerticalGeometry_BottomRightOOB:
-	lda CoopP2CollBottomRight
+	bcc CoopP2ProbeVerticalGeometry_BottomRightInBounds
 	ora #$80
 	sta CoopP2CollBottomRight
+	bcs CoopP2ProbeVerticalGeometry_Underneath
+CoopP2ProbeVerticalGeometry_BottomRightInBounds:
+	sty CoopP2CollBottomRightTile
 CoopP2ProbeVerticalGeometry_Underneath:
 	lda #$08
 	jsr CoopP2GetCollisionTypeAtPosition
@@ -11289,13 +11286,12 @@ CoopP2ProbeVerticalGeometry_Top:
 	lda #$01
 	jsr CoopP2GetCollisionTypeAtPosition
 	sta CoopP2CollTop
-	bcs CoopP2ProbeVerticalGeometry_TopOOB
-	sty CoopP2CollTopTile
-	bcc CoopP2ProbeVerticalGeometry_Done
-CoopP2ProbeVerticalGeometry_TopOOB:
-	lda CoopP2CollTop
+	bcc CoopP2ProbeVerticalGeometry_TopInBounds
 	ora #$80
 	sta CoopP2CollTop
+	bcs CoopP2ProbeVerticalGeometry_Done
+CoopP2ProbeVerticalGeometry_TopInBounds:
+	sty CoopP2CollTopTile
 CoopP2ProbeVerticalGeometry_Done:
 	rts
 
