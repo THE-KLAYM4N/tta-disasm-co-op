@@ -11238,9 +11238,6 @@ Demo3Data:
 
 
 
-.ifdef VER_COOP
-
-
 ;P2 vertical geometry query; caller maps this PRG5 helper bank.
 .ifdef VER_COOP
 CoopP2ProbeVerticalGeometry_PRG5:
