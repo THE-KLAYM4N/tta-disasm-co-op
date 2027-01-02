@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Check the emitted 128 KiB PRG / 128 KiB CHR image and fixed-bank vectors."""
+
+from pathlib import Path
+import sys
+
+if len(sys.argv) != 2:
+    raise SystemExit("usage: test-rom-layout.py ROM.nes")
+
+rom = Path(sys.argv[1])
+data = rom.read_bytes()
+HEADER_SIZE = 16
+PRG_SIZE = 8 * 0x4000
+CHR_SIZE = 16 * 0x2000
+EXPECTED_SIZE = HEADER_SIZE + PRG_SIZE + CHR_SIZE
+
+assert len(data) == EXPECTED_SIZE, (
+    f"{rom}: expected {EXPECTED_SIZE} bytes, got {len(data)}"
+)
+assert data[:4] == b"NES\x1a", f"{rom}: invalid iNES signature"
+assert data[4] == 8 and data[5] == 16, (
+    f"{rom}: expected 8 PRG and 16 CHR 16/8 KiB units"
+)
+
+prg_start = HEADER_SIZE
+prg_end = prg_start + PRG_SIZE
+chr_start = prg_end
+assert len(data[prg_start:prg_end]) == PRG_SIZE
+assert len(data[chr_start:]) == CHR_SIZE
+
+# prg7.asm is the final 16 KiB CPU window ($C000-$FFFF). Its final
+# six bytes at CPU $FFFA-$FFFF are NMI, Reset, and IRQ vectors.
+vector_offset = prg_start + PRG_SIZE - 6
+vectors = tuple(
+    data[vector_offset + i] | (data[vector_offset + i + 1] << 8)
+    for i in (0, 2, 4)
+)
+for name, address in zip(("NMI", "Reset", "IRQ"), vectors):
+    assert 0xC000 <= address <= 0xFFF0, (
+        f"{rom}: {name} vector ${address:04X} is outside fixed PRG7 window"
+    )
+
+print(
+    f"{rom}: layout OK; PRG [${prg_start:06X}, ${prg_end:06X}), "
+    f"CHR [${chr_start:06X}, ${len(data):06X}), "
+    f"vectors NMI/Reset/IRQ=${vectors[0]:04X}/${vectors[1]:04X}/${vectors[2]:04X}"
+)
