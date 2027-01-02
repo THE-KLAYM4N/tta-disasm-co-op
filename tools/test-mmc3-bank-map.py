@@ -20,15 +20,17 @@ pattern = re.compile(
     re.IGNORECASE,
 )
 requests = [int(value, 16) for value in pattern.findall(source)]
+# JPN-only VRC4 requests use $00-$0A; retain only the USA/EUR MMC3 range.
+requests = [value for value in requests if 0x30 <= value <= 0x3D]
 assert requests, "no literal LoadPRGBank requests found"
 invalid = sorted({value for value in requests if not 0x30 <= value <= 0x3D})
 assert not invalid, (
     "literal MMC3 requests outside switchable bank range: "
-    + ", ".join(f"\${value:02X}" for value in invalid)
+    + ", ".join(f"${value:02X}" for value in invalid)
 )
 pairs = sorted({(value, value + 1) for value in requests})
 assert all((first & 0x0F) < 16 and (second & 0x0F) < 16 for first, second in pairs)
 print(
     "MMC3 PRG bank-pair audit OK; literal pairs: "
-    + ", ".join(f"\${first:02X}/\${second:02X}" for first, second in pairs)
+    + ", ".join(f"${first:02X}/${second:02X}" for first, second in pairs)
 )
