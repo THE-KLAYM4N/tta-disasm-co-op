@@ -307,3 +307,12 @@ The campaign initialization path clears P1's `CurHP` to zero when a new game is 
 P1's ordinary `HurtPlayer` path checks for zero HP before decrementing; otherwise it decrements `CurHP`, starts `PlayerInvinTimer`, and enters hurt mode. Ground spikes and falling out of bounds instead set the P1 death flag and clear HP directly. The stomp/extra-life path can increment HP from zero. These paths establish that HP is a collectible/continuation resource in the original game, not a fixed full health pool assumed at spawn.
 
 P2 integration remains gated: initialize its health independently to the parity baseline, then define how P2 earns HP and whether P2 death consumes a shared life, a separate life, or triggers a team-wide failure. Until that policy is explicit, do not decrement P2 health, trigger P2 death, or update the P1 HUD/state as a substitute. The P2 health byte remains independently cleared and the P2 hurt/death timers remain unused.
+
+
+## P2 death/life integration gate (2027-01-02)
+
+The original P1 death pipeline has two distinct layers. `KillPlayer` clears P1 HP and enters `PlayerMode=$03` (death animation). Later, the death fade-out path checks shared `NumLives`: if it is nonzero, it decrements that counter and returns to map initialization; if it is zero, it enters `MainGameMode=$0F` (Game Over) without decrementing it. Thus the original counter represents remaining retries after the current death, not a per-player health pool.
+
+This confirms that simply routing P2 death into `KillPlayer` or the P1 death fade-out would be unsafe: those routines operate on P1 globals, clear `CurHP`, mutate `PlayerMode`, and consume the shared `NumLives` / game-mode transition. P2 must first have an independent death animation/state and a deliberate team policy at the point where a death would be committed.
+
+The co-op design deliberately leaves that policy unresolved rather than silently choosing one: (a) shared team life consumed on either player's death, with a defined survivor/respawn rule; (b) independent player lives, requiring a new counter and HUD/map/Game Over semantics; or (c) revive/respawn without consuming a life. Until a choice is made, P2 death timers remain reserved and disconnected, and no P2 collision may call `KillPlayer`, set `PlayerDeathFlag`, modify `NumLives`, or write P1 game-mode state.
