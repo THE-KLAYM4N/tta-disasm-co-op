@@ -716,14 +716,15 @@ print("USA co-op executable bank placement guards: OK")
 
 # Hazard-aware flat-support classification: reject the same ground-spike tile
 # IDs used by the original P1 CheckPlayerSpikeCollision path.
-safe_start = prg1.index("CoopP2HasSafeFlatSolidSupport_PRG1:")
-safe_end = prg1.index("CoopP2HasSafeFlatSolidSupport_No:", safe_start)
-safe = prg1[safe_start:safe_end]
-assert "jsr CoopP2HasFlatSolidSupport_PRG1" in safe
-assert safe.count("cmp #$94") == 1 and safe.count("cmp #$96") == 1
-assert safe.count("CoopP2CollBottomLeftTile") == 1
-assert safe.count("CoopP2CollBottomRightTile") == 1
-assert safe.index("CoopP2CollBottomLeftTile") < safe.index("CoopP2CollBottomRightTile")
-assert "sec\n\trts" in safe and "clc\n\trts" not in safe
-assert "jsr CoopP2HasSafeFlatSolidSupport_PRG1" not in prg7
+safe_start = prg5.index("CoopP2HasSafeFlatSolidSupport_PRG5:")
+safe_end = prg5.index("CoopP2GetCollisionTypeAtPosition:", safe_start)
+safe = prg5[safe_start:safe_end]
+for field in ("CoopP2CollBottom", "CoopP2CollBottomLeft", "CoopP2CollBottomRight",
+              "CoopP2CollBottomLeftTile", "CoopP2CollBottomRightTile"):
+    assert field in safe
+assert safe.count("cmp #$15") == 3
+assert safe.count("cmp #$94") == 2 and safe.count("cmp #$96") == 2
+assert safe.count("bmi CoopP2HasSafeFlatSolidSupport_No") == 3
+assert "sec\n\trts" in safe and "clc\n\trts" in safe
+assert "jsr CoopP2HasSafeFlatSolidSupport_PRG5" not in prg7
 print("USA P2 spike-aware flat-support classifier guards: OK")
