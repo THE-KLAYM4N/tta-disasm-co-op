@@ -105,4 +105,4 @@ The USA player collision call sites establish these reusable geometric probe ind
 
 ### P2 vertical probe RAM initialization
 
-The co-op reset helper clears offsets `$00-$23` (36 bytes) at CPU `$6000-$6023`. This includes collision types (with out-of-bounds encoded in bit 7) at `$6020-$6021` and tile IDs at `$6022-$6023`. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
+The co-op reset helper clears offsets `$00-$23` (39 bytes) at CPU `$6000-$6026`. This includes collision types (with out-of-bounds encoded in bit 7) at `$6020-$6021` and tile IDs at `$6022-$6023`. The MMC3 PRG-RAM enable remains co-op-build-only; this is the expanded NES 2.0 target, not a claim of retail TLROM-03 RAM compatibility.
