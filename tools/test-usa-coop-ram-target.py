@@ -539,6 +539,9 @@ def run_p2_init(player_x_lo, player_x_hi, player_x, player_y_lo, player_y, playe
         elif op == "bne":
             if not zero:
                 pc = labels[arg]
+        elif op == "bne":
+            if not zero:
+                pc = labels[arg]
         elif op == "clc":
             carry = 0
         elif op == "adc":
@@ -810,16 +813,17 @@ for token in ("CoopModeFlag", "CoopP2Mode", "CoopP2Flags", "CoopP2JoypadDown",
               "and #JOY_A", "lda #$C8", "sta CoopP2YVel",
               "sta CoopP2YVelLo", "adc #$05", "jsr CoopP2IntegrateY_PRG1"):
     assert token in p2_vertical, f"P2 vertical update missing {token}"
-assert not re.search(r"\\b(PlayerY|PlayerYVel|PlayerInAirFlag|JoypadDown)\\b", p2_vertical)
+assert not re.search(r"\b(PlayerY|PlayerYVel|PlayerInAirFlag|JoypadDown)\b", p2_vertical)
 assert "CoopP2UpdateVertical_PRG1" in prg7
 p2_landing_start = prg1.index("CoopP2ResolveTileLanding_PRG1:")
 p2_landing_end = prg1.index("InitCoopPlayer2State_PRG1:", p2_landing_start)
 p2_landing = prg1[p2_landing_start:p2_landing_end]
 for token in ("CoopP2CanLandOnTileSurface_PRG1", "dec CoopP2Y",
               "sta CoopP2YLo", "sta CoopP2YVelLo", "sta CoopP2YVel",
-              "ora #$01", "sta CoopP2Flags"):
+              "ora #$01", "sta CoopP2Flags", "bmi CoopP2ResolveTileLanding_Exit",
+              "and #$FE", "jmp CoopP2ResolveTileLanding_Exit"):
     assert token in p2_landing, f"P2 landing response missing {token}"
-assert not re.search(r"\\b(PlayerY|PlayerYVel|PlayerInAirFlag|PlayerDeathFlag|NumLives)\\b", p2_landing)
+assert not re.search(r"\b(PlayerY|PlayerYVel|PlayerInAirFlag|PlayerDeathFlag|NumLives)\b", p2_landing)
 assert "jsr CoopP2ResolveTileLanding_PRG1" in prg7
 assert prg7.index("jsr CoopP2UpdateVertical_PRG1") < prg7.index("jsr CoopP2ProbeVerticalGeometry_PRG5")
 assert prg7.index("jsr CoopP2ProbeVerticalGeometry_PRG5") < prg7.index("jsr CoopP2ResolveTileLanding_PRG1")
@@ -986,4 +990,19 @@ assert landed and state == (0, 0x20, 0x00, 0, 0, 1)
 landed, state = p2_apply_tile_landing(0x13, 0x00, 0x80, 0x21, 0x00, 0x40, 0x10)
 assert not landed and state[0] == 0x80 and state[3] == 0x40
 print("USA P2 landing response host model: OK")
+# P2 jump edge starts only from grounded state; gravity then advances its velocity.
+def p2_vertical_tick(flags, pressed_a, y_vel):
+    if flags & 1:
+        if not pressed_a:
+            return flags, y_vel, False
+        flags &= 0xFE
+        y_vel = 0xC8
+    y_vel = (y_vel + 0x05) & 0xFF
+    return flags, y_vel, True
+
+assert p2_vertical_tick(1, False, 0) == (1, 0, False)
+assert p2_vertical_tick(1, True, 0) == (0, 0xCD, True)
+assert p2_vertical_tick(0, True, 0xF0) == (0, 0xF5, True)
+print("USA P2 jump/gravity host model: OK")
+
 
