@@ -6489,31 +6489,6 @@ UpdatePlayerSharedFrame_USA_PRG2_NoShake:
 UpdatePlayerSharedFrame_USA_PRG2_Exit:
 	rts
 
-;Apply a previously classified ordinary-tile landing candidate.
-;Caller must preserve/restore carry across the PRG bank switch.
-;Carry set: apply P1-compatible integer Y correction and ground P2.
-;Carry clear: leave P2 state unchanged.
-CoopP2ApplyTileLanding_PRG2:
-	bcc CoopP2ApplyTileLanding_No
-	lda CoopP2Y
-	and #$0F
-	beq CoopP2ApplyTileLanding_Grounded
-	cmp #$01
-	beq CoopP2ApplyTileLanding_AdjustOnce
-	dec CoopP2Y
-CoopP2ApplyTileLanding_AdjustOnce:
-	dec CoopP2Y
-CoopP2ApplyTileLanding_Grounded:
-	lda #$00
-	sta CoopP2YVel
-	lda CoopP2Flags
-	ora #$01
-	sta CoopP2Flags
-	sec
-	rts
-CoopP2ApplyTileLanding_No:
-	clc
-	rts
 .endif
 
 
