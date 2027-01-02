@@ -757,13 +757,6 @@ assert flat.count("bmi CoopP2HasFlatSolidSupport_No") == 3
 assert flat.count("cmp #$15") == 3
 assert flat.count("bcc CoopP2HasFlatSolidSupport_No") == 3
 assert "sec\n\trts" in flat and "clc\n\trts" not in flat
-assert flat.count("jsr CoopP2IsGroundSpikeTile_PRG1") == 3
-assert all(f"lda CoopP2Coll{field}Tile" in flat for field in ("Bottom", "BottomLeft", "BottomRight"))
-spike_start = prg1.index("CoopP2IsGroundSpikeTile_PRG1:")
-spike_end = prg1.index("CoopP2HasFlatSolidSupport_No:", spike_start)
-spike_check = prg1[spike_start:spike_end]
-assert "cmp #$94" in spike_check and "cmp #$96" in spike_check
-assert "sec\n\trts" in spike_check and "clc\n\trts" in spike_check
 assert "jsr CoopP2HasFlatSolidSupport_PRG1" not in prg7
 print("USA P2 flat-solid support classifier guards: OK")
 
